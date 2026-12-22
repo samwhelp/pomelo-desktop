@@ -32,6 +32,7 @@
 #include <unistd.h>
 #include <fcntl.h>
 #include <sys/file.h>
+#include <sys/fsuid.h>
 #include <sys/socket.h>
 #include <sys/stat.h>
 #include <sys/un.h>
@@ -101,6 +102,13 @@ static int setuid_sockets(struct pomelo_server *server, uid_t uid, char *errbuf,
  * /run/user/<uid> 是 logind 在 pam_open_session 時才建立的，所以不能在 SETUID 時順便做。
  * 跟 libwayland 一樣用 .lock 檔避開別的 compositor 正在用的名字。登出後 logind 會把整個目錄刪掉；
  * 監聽中的 fd 沒辦法從 wl_display 拿掉，留著也連不到（檔案已經不在），每次登入多一個 fd 而已。 */
+/* 安全（本機提權的洞，已修）：/run/user/<uid> 是「使用者自己的」資料夾，使用者可以在裡面隨意改名、刪除、建符號連結。
+ * 以前這裡用 root 的身分 bind 之後再 chown(路徑)／chmod(路徑)：路徑是會跟著符號連結走的，使用者只要在 bind 與 chown 之間
+ * 把 socket 檔換成指向 /etc/shadow 之類的符號連結，root 就會把那個檔案改成使用者的（再讀寫就是拿到 root）。
+ * 現在整段操作（開 .lock、unlink、bind）都在「檔案系統身分（fsuid／fsgid）＝使用者」之下做：檔案一建出來就屬於使用者
+ * （umask 0177 → 0600），完全不需要 chown／chmod；而且這段時間 root 對檔案系統只有使用者本來就有的權限，
+ * 換成符號連結也只能碰到使用者自己碰得到的東西。 */
+static int user_socket_in(struct pomelo_server *server, uid_t uid, const char *dir, char *name, size_t n, char *err, size_t errn);
 static int user_socket(struct pomelo_server *server, uid_t uid, char *name, size_t n, char *err, size_t errn)
 {
 	char dir[64];
@@ -110,6 +118,25 @@ static int user_socket(struct pomelo_server *server, uid_t uid, char *name, size
 		snprintf(err, errn, "%s 不存在", dir);
 		return -1;
 	}
+	int sw = geteuid() == 0 && uid != 0;     /* 巢狀測試（一般使用者自己跑）不用也不能切換 */
+	mode_t um = umask(0177);
+	if (sw) {
+		(void)setfsgid(st.st_gid);
+		(void)setfsuid(uid);
+		if ((uid_t)setfsuid((uid_t)-1) != uid) {   /* 傳 -1 只是查目前的值：確認真的切過去了，沒切成功就不做 */
+			(void)setfsuid(0); (void)setfsgid(0); umask(um);
+			snprintf(err, errn, "無法切換檔案系統身分");
+			return -1;
+		}
+	}
+	int r = user_socket_in(server, uid, dir, name, n, err, errn);
+	if (sw) { (void)setfsuid(0); (void)setfsgid(0); }
+	umask(um);
+	return r;
+}
+static int user_socket_in(struct pomelo_server *server, uid_t uid, const char *dir, char *name, size_t n, char *err, size_t errn)
+{
+	(void)uid;
 	for (int i = 0; i < 32; i++) {
 		struct sockaddr_un a = { .sun_family = AF_UNIX };
 		char lock[sizeof a.sun_path + 8];
@@ -121,7 +148,6 @@ static int user_socket(struct pomelo_server *server, uid_t uid, char *name, size
 		unlink(a.sun_path);
 		int fd = socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
 		if (fd < 0 || bind(fd, (struct sockaddr *)&a, sizeof a) || listen(fd, 128) ||
-		    chown(a.sun_path, uid, (gid_t)-1) || chmod(a.sun_path, 0600) || fchown(lfd, uid, (gid_t)-1) ||
 		    wl_display_add_socket_fd(server->wl_display, fd)) {
 			snprintf(err, errn, "%s：%s", a.sun_path, strerror(errno));
 			if (fd >= 0) close(fd);

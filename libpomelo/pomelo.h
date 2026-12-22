@@ -143,6 +143,8 @@ int pm_text_glyph_ids(cairo_t *cr, const char *s, unsigned long *out, int max); 
 #endif
 #define cairo_text_extents(cr, s, e) pm_text_extents((cr), (s), (e))
 #endif
+/* s 的前 max 個位元組以內最長的安全長度（UTF-8 字元邊界，盡量也是字簇邊界；s 較短回傳 strlen） */
+size_t pm_utf8_cut(const char *s, size_t max);
 void pm_ellipsize(cairo_t *cr, const char *s, double maxw, char *out, size_t n);
 /* s 的前 len 個位元組，一行（寬 maxw）放得下多少位元組：盡量在能換行的地方斷——空白後面（英文、韓文、越南文…）、
  * 中日文任何字之間（「，。」不放行首）、泰文字與字之間（不拆開上下的母音與聲調符號）；一個詞比整行還長才硬切。

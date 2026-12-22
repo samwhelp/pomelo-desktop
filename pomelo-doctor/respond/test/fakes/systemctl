@@ -1,0 +1,8 @@
+#!/bin/sh
+# 測試用假 systemctl：只記錄，狀態從 $FAKE_STATE 讀；絕不碰真的 systemd
+echo "systemctl $*" >> "$FAKE_LOG"
+case "$1" in
+  is-enabled) cat "$FAKE_STATE/enabled-$2" 2>/dev/null || echo disabled ;;
+  is-active) cat "$FAKE_STATE/active-$2" 2>/dev/null || echo inactive ;;
+esac
+exit 0

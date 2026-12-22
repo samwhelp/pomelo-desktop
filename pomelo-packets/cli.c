@@ -251,7 +251,7 @@ int pk_cli_main(int argc, char **argv)
 				out("\n");
 				PkConv **cv = malloc((size_t)(an.nconv + 1) * sizeof *cv); for (int k = 0; k < an.nconv; k++) cv[k] = &an.conv[k];
 				qsort(cv, (size_t)an.nconv, sizeof *cv, cmp_conv_by);
-				out(_("主要對話（依流量）：\n"));
+				out("%s", _("主要對話（依流量）：\n"));
 				for (int k = 0; k < an.nconv && k < 5; k++) { char ap[200]; addr_pair(cv[k], ap, sizeof ap); out("  %-6s %s  %llu 封包／%llu 位元組\n", cv[k]->proto == 6 ? "TCP" : cv[k]->proto == 17 ? "UDP" : "IP", ap, (unsigned long long)(cv[k]->pk[0] + cv[k]->pk[1]), (unsigned long long)(cv[k]->by[0] + cv[k]->by[1])); }
 				free(cv);
 				int nex = 0; for (int k = 0; k < 16; k++) nex += an.ex_counts[k];

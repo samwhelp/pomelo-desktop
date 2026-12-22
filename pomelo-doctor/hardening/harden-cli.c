@@ -93,6 +93,16 @@ static int list_cmd(int json)
 			printf(",\"note\":"); jstr(stdout, d[i].note);
 			printf("}");
 		}
+		DrHardAdv adv[DR_HARD_ADV_MAX];
+		int na = dr_hard_advice(adv, DR_HARD_ADV_MAX);
+		printf("],\"advice\":[");
+		for (int i = 0; i < na; i++) {
+			printf("%s{\"id\":", i ? "," : "");
+			jstr(stdout, adv[i].id);
+			printf(",\"head\":"); jstr(stdout, adv[i].head);
+			printf(",\"body\":"); jstr(stdout, adv[i].body);
+			printf("}");
+		}
 		printf("],\"strict\":\"later\"}\n");
 		return 0;
 	}
@@ -107,6 +117,10 @@ static int list_cmd(int json)
 	}
 	printf("\n%s\n", _("要套用：pomelo-doctor --harden basic（或 recommended）；要還原：pomelo-doctor --unharden。「嚴格」等級之後的版本提供。"));
 	printf("%s\n", _("需要你自己決定、這裡不提供套用的：關閉 SSH 密碼登入（沒有金鑰會把自己鎖在外面）、磁碟加密（裝好系統後不能補）、嚴格防火牆（連出去的連線也限制）。"));
+	DrHardAdv adv[DR_HARD_ADV_MAX];
+	int na = dr_hard_advice(adv, DR_HARD_ADV_MAX);
+	if (na) printf("\n%s\n", _("偵測到的提醒（只提醒，主機醫生不會自動改）："));
+	for (int i = 0; i < na; i++) printf("  * %s\n    %s\n", adv[i].head, adv[i].body);
 	return 0;
 }
 

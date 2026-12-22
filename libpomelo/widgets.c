@@ -419,33 +419,55 @@ int pm_ui_button(PmUI *u, const char *label, const char *button)
 	return hit;
 }
 
+/* 按鈕列在寬度 cw 下要排幾排（長翻譯一排放不下就換行）；w[] 給每顆的寬度，row_of[] 回傳各顆在第幾排 */
+static int buttons_layout(cairo_t *cr, const char *const *labels, int n, double cw, double *w, int *row_of)
+{
+	enum { GAP = 8 };
+	int nrows = 1;
+	double acc = 0;
+	pm_font(cr, 13, 0);
+	for (int i = 0; i < n; i++) {
+		w[i] = MAX(76, pm_textw(cr, pm_tr(labels[i])) + 32);
+		if (w[i] > cw) w[i] = cw;
+		if (i && acc + GAP + w[i] > cw) { nrows++; acc = 0; }
+		acc += (acc > 0 ? GAP : 0) + w[i];
+		row_of[i] = nrows - 1;
+	}
+	return nrows;
+}
+
 /* 對話窗底下一排橫的按鈕，靠右；def 是預設按鈕（藍色，按 Enter 也算），-1 = 沒有。回傳按下的 index，沒按回傳 -1 */
 int pm_ui_buttons(PmUI *u, const char *const *labels, int n, int def)
 {
 	u->id++;
 	if (u->group_open) pm_ui_end(u);
 	enum { BH = 28, GAP = 8 };
-	double w[8], total = 0;
+	double w[8];
+	int row_of[8];
 	if (n > 8) n = 8;
-	pm_font(u->cr, 13, 0);
-	for (int i = 0; i < n; i++) {
-		w[i] = MAX(76, pm_textw(u->cr, pm_tr(labels[i])) + 32);
-		total += w[i] + (i ? GAP : 0);
-	}
-	double x = u->x + u->cw - total, y = u->y;
+	int nrows = buttons_layout(u->cr, labels, n, u->cw, w, row_of);
 	int hit = -1;
-	for (int i = 0; i < n; i++) {
-		const char *t = pm_tr(labels[i]);
-		if (clicked_in(u, x, y, w[i], BH)) hit = i;
-		pm_rrect(u->cr, x, y, w[i], BH, 7, 7);
-		pm_rgb(u->cr, i == def ? T->sel : c_ctrl);
-		cairo_fill(u->cr);
-		pm_rgb(u->cr, i == def ? 0xffffff : c_text);
-		pm_text(u->cr, x + (w[i] - pm_textw(u->cr, t)) / 2, y + BH / 2.0, t);
-		x += w[i] + GAP;
+	for (int r = 0; r < nrows; r++) {
+		double rw = 0;
+		int cnt = 0;
+		for (int i = 0; i < n; i++) if (row_of[i] == r) { rw += w[i] + (cnt++ ? GAP : 0); }
+		double x = u->x + u->cw - rw, y = u->y + r * (BH + GAP);
+		for (int i = 0; i < n; i++) {
+			if (row_of[i] != r) continue;
+			char tb[256];
+			pm_font(u->cr, 13, 0);
+			pm_ellipsize(u->cr, pm_tr(labels[i]), w[i] - 12, tb, sizeof tb);
+			if (clicked_in(u, x, y, w[i], BH)) hit = i;
+			pm_rrect(u->cr, x, y, w[i], BH, 7, 7);
+			pm_rgb(u->cr, i == def ? T->sel : c_ctrl);
+			cairo_fill(u->cr);
+			pm_rgb(u->cr, i == def ? 0xffffff : c_text);
+			pm_text(u->cr, x + (w[i] - pm_textw(u->cr, tb)) / 2, y + BH / 2.0, tb);
+			x += w[i] + GAP;
+		}
 	}
 	if (hit < 0 && def >= 0 && (u->key == XK_Return || u->key == XK_KP_Enter)) { hit = def; u->key = 0; }
-	u->y += BH;
+	u->y += nrows * BH + (nrows - 1) * GAP;
 	return hit;
 }
 
@@ -532,9 +554,12 @@ int pm_ask(const char *title, const char *wmclass, cairo_surface_t *(*icon)(int 
 	cairo_surface_t *ms = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, 1, 1);
 	cairo_t *mcr = cairo_create(ms);
 	int th = ask_text_h(mcr, msg, ASK_W - 2 * 24);
+	double bw_[8];
+	int br_[8];
+	int extra_rows = buttons_layout(mcr, buttons, n > 8 ? 8 : n, ASK_W - 2 * 24, bw_, br_) - 1;
 	cairo_destroy(mcr);
 	cairo_surface_destroy(ms);
-	pm_ui_run(title, wmclass, ASK_W, 126 + MAX(0, th - ASK_TL), ask_build, NULL, 0, icon);
+	pm_ui_run(title, wmclass, ASK_W, 126 + MAX(0, th - ASK_TL) + extra_rows * 36, ask_build, NULL, 0, icon);
 	if (ask_ui && ask_win) { XDestroyWindow(dpy, ask_win); XFlush(dpy); }   /* 原生 Wayland 的視窗 pm_ui_run 自己收掉了 */
 	return ask_result;
 }

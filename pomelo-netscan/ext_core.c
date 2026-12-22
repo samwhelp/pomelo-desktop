@@ -662,7 +662,7 @@ void er_note(ExtResult *r, const char *fmt, ...)
 void er_pass(ExtResult *r) { r->pass++; }
 static int cmp_f(const void *a, const void *b) { const ExtFinding *x = a, *y = b; if (x->sev != y->sev) return y->sev - x->sev; int c = strcmp(x->endpoint, y->endpoint); return c ? c : strcmp(x->id, y->id); }
 void er_sort(ExtResult *r) { if (r->n > 1) qsort(r->f, (size_t)r->n, sizeof *r->f, cmp_f); }
-const char *ext_sev_name(int s) { return s >= 5 ? _("嚴重") : s == 4 ? _("高") : s == 3 ? _("中") : s == 2 ? _("低") : _("資訊"); }
+const char *ext_sev_name(int s) { return s >= 5 ? _("嚴重") : s == 4 ? _("{風險}高") : s == 3 ? _("{風險}中") : s == 2 ? _("{風險}低") : _("資訊"); }
 const char *ext_sev_key(int s) { return s >= 5 ? "critical" : s == 4 ? "high" : s == 3 ? "medium" : s == 2 ? "low" : "info"; }
 int ext_exit_code(const ExtResult *r) { return r->counts[ES_CRIT] || r->counts[ES_HIGH] ? 2 : r->counts[ES_MED] ? 1 : 0; }
 

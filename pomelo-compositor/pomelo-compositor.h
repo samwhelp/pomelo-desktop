@@ -239,6 +239,10 @@ void pomelo_cursor_refresh(struct pomelo_server *server);   /* 滑鼠沒動也�
 void pomelo_handle_new_input(struct pomelo_server *server, struct wlr_input_device *device);
 void pomelo_begin_interactive(struct pomelo_view *view, enum pomelo_cursor_mode mode, int edges);
 void pomelo_keymap_set(struct pomelo_server *server, const char *const rmlvo[5]);
+void pomelo_keymap_request(struct pomelo_server *server, const char *layout, const char *variant, const char *options);   /* 協定 set_keyboard */
+void pomelo_keymap_next_group(struct pomelo_server *server);
+void pomelo_kbd_info(unsigned *group, unsigned *count, char *code, size_t n);
+void pomelo_ws_notify_keyboard(void);   /* workspace.c：把目前的鍵盤配置送給綁了協定 v2 的客戶端 */
 
 /* view.c：XWayland 視窗與原生 Wayland 視窗共用的操作 */
 struct wlr_surface *pomelo_view_surface(struct pomelo_view *v);

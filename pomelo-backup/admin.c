@@ -47,9 +47,23 @@ static int export_now(unsigned uid)
 {
 	char base[128], dir[160], tmp[200], f[300];
 	snprintf(base, sizeof base, "/var/lib/pomelo-backup/%u", uid);
+	/* 安全：上層與 base 一律由 root 擁有、別人不能寫。
+	 * 以前 base 的擁有者是那個使用者，而這個函式（每天由 root 的定時器執行）會在 base 底下建暫存目錄、寫檔、chown、rename；
+	 * 擁有 base 的使用者可以在這之間把 .system.tmp 換成符號連結，讓 root 把檔案寫到任意位置（本機提權）。
+	 * 現在只有匯出的檔案本身屬於使用者（0600），資料夾屬於 root，使用者讀得到、改不到資料夾結構。 */
 	if (mkdir("/var/lib/pomelo-backup", 0755) && errno != EEXIST) return 1;
-	if (mkdir(base, 0700) && errno != EEXIST) return 1;
-	if (chown(base, uid, (gid_t)-1)) return 1;
+	{
+		struct stat ls;
+		if (!lstat("/var/lib/pomelo-backup", &ls) && S_ISDIR(ls.st_mode) && ls.st_uid == 0) chmod("/var/lib/pomelo-backup", 0755);   /* umask 077 會讓 mkdir 建出 0700 */
+		if (lstat("/var/lib/pomelo-backup", &ls) || !S_ISDIR(ls.st_mode) || ls.st_uid != 0 || (ls.st_mode & 022)) return 1;
+	}
+	if (mkdir(base, 0755) && errno != EEXIST) return 1;
+	{
+		int bfd = open(base, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);   /* 不跟隨符號連結；舊版留下的使用者擁有的資料夾在這裡改回 root */
+		if (bfd < 0) return 1;
+		if (fchown(bfd, 0, 0) || fchmod(bfd, 0755)) { close(bfd); return 1; }
+		close(bfd);
+	}
 	snprintf(dir, sizeof dir, "%s/system", base);
 	snprintf(tmp, sizeof tmp, "%s/.system.tmp", base);
 	char *rmv[] = { "rm", "-rf", "--", tmp, NULL };
@@ -74,6 +88,7 @@ static int export_now(unsigned uid)
 	char *own2[] = { "chown", "-R", "--no-dereference", ow, tmp, NULL };
 	(void)own;
 	run(own2, NULL);
+	if (chown(tmp, 0, 0) || chmod(tmp, 0755)) return 1;     /* chown -R 連資料夾本身也改了：改回 root（使用者不能在裡面增刪檔案） */
 	char *rm2[] = { "rm", "-rf", "--", dir, NULL };
 	run(rm2, NULL);
 	if (rename(tmp, dir)) return 1;
@@ -91,12 +106,21 @@ static int install_timer(unsigned uid)
 	unit_paths(uid, s, sizeof s, t, sizeof t);
 	FILE *f = fopen(s, "w");
 	if (!f) return 1;
-	fprintf(f, "[Unit]\nDescription=Pomelo Backup: export system settings for uid %u\n\n[Service]\nType=oneshot\nExecStart=%s/pomelo-backup-admin export-now %u\nNice=19\nIOSchedulingClass=idle\n", uid, LIBEXEC, uid);
+	fprintf(f, "[Unit]\nDescription=Pomelo Backup: export system settings for uid %u\n\n[Service]\nType=oneshot\nExecStart=%s/pomelo-backup-admin export-now %u\nNice=19\nIOSchedulingClass=idle\n"
+		"# 沙箱強化（root 單元）：/etc 與 /usr 唯讀（ProtectSystem=full；不用 strict 是因為 rpm -qa 可能要寫資料庫鎖），家目錄看不到；\n"
+		"# 只留 CHOWN（把匯出檔交給使用者）、FOWNER、DAC_READ_SEARCH（讀 /etc 的 0600 檔與 root 的 crontab）；StateDirectory 建好 /var/lib/pomelo-backup（程式會再檢查擁有者與權限）\n"
+		"NoNewPrivileges=yes\nProtectSystem=full\nProtectHome=yes\nPrivateTmp=yes\nPrivateDevices=yes\nStateDirectory=pomelo-backup\n"
+		"ProtectKernelTunables=yes\nProtectKernelModules=yes\nProtectKernelLogs=yes\nProtectClock=yes\nProtectHostname=yes\nProtectControlGroups=yes\n"
+		"CapabilityBoundingSet=CAP_CHOWN CAP_FOWNER CAP_DAC_READ_SEARCH\n"
+		"RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6\nRestrictNamespaces=yes\nRestrictRealtime=yes\nRestrictSUIDSGID=yes\nLockPersonality=yes\nSystemCallArchitectures=native\n"
+		"SystemCallFilter=@system-service\nSystemCallErrorNumber=EPERM\n", uid, LIBEXEC, uid);
 	fclose(f);
+	chmod(s, 0644);          /* umask 077：單元檔明確設成 0644 */
 	f = fopen(t, "w");
 	if (!f) return 1;
 	fprintf(f, "[Unit]\nDescription=Pomelo Backup: daily export of system settings (uid %u)\n\n[Timer]\nOnCalendar=*-*-* 01:30:00\nPersistent=true\nRandomizedDelaySec=15min\n\n[Install]\nWantedBy=timers.target\n", uid);
 	fclose(f);
+	chmod(t, 0644);
 	char unit[100]; snprintf(unit, sizeof unit, "pomelo-backup-system@%u.timer", uid);
 	char *a1[] = { "systemctl", "daemon-reload", NULL }, *a2[] = { "systemctl", "enable", "--now", unit, NULL };
 	run(a1, NULL);
@@ -120,12 +144,17 @@ static int remove_timer(unsigned uid)
 int main(int argc, char **argv)
 {
 	unsigned uid;
+	umask(077);
 	if (argc == 2 && !strcmp(argv[1], "--version")) { puts("pomelo-backup-admin 0.42"); return 0; }
 	if (argc != 3 || !valid_uid(argv[2], &uid)) { fprintf(stderr, "usage: pomelo-backup-admin export-now|install-timer|remove-timer <uid>\n"); return 2; }
 	if (geteuid() != 0) { fprintf(stderr, "pomelo-backup-admin: must run as root (via pkexec)\n"); return 2; }
 	/* pkexec 會設 PKEXEC_UID：只能替「呼叫的使用者自己」操作 */
 	const char *pu = getenv("PKEXEC_UID");
 	if (pu && strtoul(pu, NULL, 10) != uid) { fprintf(stderr, "pomelo-backup-admin: uid mismatch\n"); return 2; }
+	/* 不信任呼叫者的環境（pkexec 雖然會清，直接以 root 或 systemd 以外的方式執行時也一樣）：只留固定的 PATH 與 LC_ALL */
+	clearenv();
+	setenv("PATH", "/usr/sbin:/usr/bin:/sbin:/bin", 1);
+	setenv("LC_ALL", "C", 1);
 	if (!strcmp(argv[1], "export-now")) return export_now(uid);
 	if (!strcmp(argv[1], "install-timer")) return install_timer(uid);
 	if (!strcmp(argv[1], "remove-timer")) return remove_timer(uid);

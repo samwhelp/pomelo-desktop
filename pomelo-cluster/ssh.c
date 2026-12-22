@@ -176,7 +176,14 @@ static int node_exec(const Node *n, const char *script, int sudo, LineFn fn, voi
 	char input[65536];
 	int as_root = sudo && strcmp(n->user[0] ? n->user : "root", "root") != 0;
 	if (n->local && !fake) {
-		/* 本機：腳本寫到檔案，root 用 pkexec */
+		/* 本機：一般使用者的腳本寫到檔案；root 用 pkexec 時不再經過檔案。
+		 * 安全：以前 root 也是 pkexec sh <使用者家目錄裡的檔案>——檔案是使用者可寫的，同一個使用者的其他程式可以在使用者輸入
+		 * 管理員密碼之後、sh 讀檔之前把內容換掉，借這次授權以 root 執行任意指令。改成把腳本當成 sh -c 的參數
+		 * （行程參數建立後別的行程改不了），而且用絕對路徑 /bin/sh（不受使用者的 PATH 影響）。 */
+		if (sudo) {
+			char *argv[] = { "pkexec", "/bin/sh", "-c", (char *)script, NULL };
+			return run_capture(argv, "", 0, fn, arg, timeout_s, NULL, NULL);
+		}
 		char path[700];
 		snprintf(path, sizeof path, "%s/run-XXXXXX", cluster_data_dir());
 		int fd = mkstemp(path);
@@ -185,8 +192,7 @@ static int node_exec(const Node *n, const char *script, int sudo, LineFn fn, voi
 		if (write(fd, script, strlen(script)) < 0) { close(fd); unlink(path); return -1; }
 		close(fd);
 		int rc;
-		if (sudo) { char *argv[] = { "pkexec", "sh", path, NULL }; rc = run_capture(argv, "", 0, fn, arg, timeout_s, NULL, NULL); }
-		else { char *argv[] = { "sh", path, NULL }; rc = run_capture(argv, "", 0, fn, arg, timeout_s, NULL, NULL); }
+		{ char *argv[] = { "sh", path, NULL }; rc = run_capture(argv, "", 0, fn, arg, timeout_s, NULL, NULL); }
 		unlink(path);
 		return rc;
 	}

@@ -191,7 +191,15 @@ int vp_nat_unit(char *out, size_t n, const char *helper)
 	int w = snprintf(out, n,
 		"# 由 pomelo-vpn 產生。只管理自己的 POMELO_VPN_* 鏈：啟動時加入、停止時移除，不碰別人的規則。\n"
 		"[Unit]\nDescription=Pomelo VPN forwarding and NAT rules\nAfter=network.target firewalld.service nftables.service ufw.service\n\n"
-		"[Service]\nType=oneshot\nRemainAfterExit=yes\nExecStart=%s nat-up\nExecStop=%s nat-down\n\n"
+		"[Service]\nType=oneshot\nRemainAfterExit=yes\nExecStart=%s nat-up\nExecStop=%s nat-down\n"
+		/* 沙箱強化：這個單元只做 iptables 增刪 POMELO_VPN_* 鏈，所以：只留 NET_ADMIN／NET_RAW；檔案系統唯讀（/run 要開放，iptables 在那裡建 xtables.lock，
+		 * 已實測 strict 下 /run 也唯讀）；家目錄、裝置、核心參數、模組、日誌、時鐘、主機名稱、cgroup 都鎖起來；只留 netlink／inet／unix 位址族。
+		 * 未加 MemoryDenyWriteExecute：不確定使用者的 iptables 後端（例如 ufw 的 Python 包裝）是否有 JIT；會壞的情況：之後這個單元改去呼叫 ufw／firewall-cmd 這類會寫 /etc 的工具（ProtectSystem=strict 要放寬） */
+		"NoNewPrivileges=yes\nProtectSystem=strict\nReadWritePaths=/run\nProtectHome=yes\nPrivateTmp=yes\nPrivateDevices=yes\n"
+		"ProtectKernelTunables=yes\nProtectKernelModules=yes\nProtectKernelLogs=yes\nProtectClock=yes\nProtectHostname=yes\nProtectControlGroups=yes\n"
+		"CapabilityBoundingSet=CAP_NET_ADMIN CAP_NET_RAW\nRestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK\n"
+		"RestrictNamespaces=yes\nRestrictRealtime=yes\nRestrictSUIDSGID=yes\nLockPersonality=yes\nSystemCallArchitectures=native\n"
+		"SystemCallFilter=@system-service\nSystemCallFilter=~@privileged @resources\nSystemCallErrorNumber=EPERM\n\n"
 		"[Install]\nWantedBy=multi-user.target\n", helper, helper);
 	return w > 0 && (size_t)w < n ? 0 : -1;
 }

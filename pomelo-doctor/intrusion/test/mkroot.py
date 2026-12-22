@@ -25,8 +25,8 @@ def w(path, data="", mode=None, mtime=None, binary=False):
         os.unlink(p)
     with open(p, "wb" if binary else "w") as f:
         f.write(data)
-    if mode is not None:
-        os.chmod(p, mode)
+    # 沒指定權限時用一般系統的 0644（否則依 umask 變成 0664，passwd／group 群組可寫，會被「帳號檔權限」偵測正確地標出來）
+    os.chmod(p, mode if mode is not None else 0o644)
     if mtime is not None:
         os.utime(p, (mtime, mtime))
     return p

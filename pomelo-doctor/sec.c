@@ -17,9 +17,9 @@ const char *dr_sev_name(int sev)
 {
 	switch (sev) {
 	case DR_SEV_CRIT: return _("嚴重");
-	case DR_SEV_HIGH: return _("高");
-	case DR_SEV_MED: return _("中");
-	case DR_SEV_LOW: return _("低");
+	case DR_SEV_HIGH: return _("{風險}高");
+	case DR_SEV_MED: return _("{風險}中");
+	case DR_SEV_LOW: return _("{風險}低");
 	}
 	return _("資訊");
 }
@@ -791,7 +791,7 @@ int dr_risk_score(const DrFindings *f)
 
 const char *dr_risk_name(int risk)
 {
-	return risk >= 75 ? _("嚴重") : risk >= 50 ? _("高") : risk >= 25 ? _("中") : _("低");
+	return risk >= 75 ? _("嚴重") : risk >= 50 ? _("{風險}高") : risk >= 25 ? _("{風險}中") : _("{風險}低");
 }
 
 static void join_ports(const DrSocks *s, int scope, char *out, size_t n, int *count)

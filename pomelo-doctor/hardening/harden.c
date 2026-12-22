@@ -442,6 +442,80 @@ static void detect_sysctl_extra(DrHard *d, const HCtx *c)
 	snprintf(d->what, sizeof d->what, "%s", "/etc/sysctl.d/91-pomelo-hardening-extra.conf");
 }
 
+/* ---- 罕見核心模組不載入（modprobe install 規則） */
+static const char *const RARE_MODS[] = { "dccp", "sctp", "rds", "rds_tcp", "tipc", "ax25", "netrom", "rose", "cramfs", "freevxfs", "jffs2" };
+/* 目前已載入的罕見模組（讀 /proc/modules）；回傳個數，names 收逗號分隔 */
+static int rare_loaded(char *names, size_t n)
+{
+	if (n) names[0] = 0;
+	char *t = hread("/proc/modules", NULL);
+	int cnt = 0;
+	if (!t) return 0;
+	for (char *l = t; *l; ) {
+		char *nl = strchr(l, '\n');
+		size_t ll = nl ? (size_t)(nl - l) : strlen(l);
+		size_t w = strcspn(l, " ");
+		if (w > ll) w = ll;
+		for (size_t i = 0; i < LEN(RARE_MODS); i++)
+			if (strlen(RARE_MODS[i]) == w && !strncmp(l, RARE_MODS[i], w)) {
+				size_t k = strlen(names);
+				if (k + w + 3 < n) snprintf(names + k, n - k, "%s%s", k ? "、" : "", RARE_MODS[i]);
+				cnt++;
+			}
+		if (!nl) break;
+		l = nl + 1;
+	}
+	free(t);
+	return cnt;
+}
+#define RARE_PATH "/etc/modprobe.d/pomelo-hardening-modules.conf"
+static void detect_modules_rare(DrHard *d, const HCtx *c)
+{
+	(void)c;
+	snprintf(d->what, sizeof d->what, "%s", RARE_PATH);
+	int edited, fs = file_state(RARE_PATH, &edited);
+	if (fs == 1) { d->status = HD_ON; set_note(d, edited ? _("已套用（你改過內容，維持你的設定）。") : _("已套用。")); return; }
+	if (fs == 2) { d->status = HD_KEEP; set_note(d, _("已經有一個同名的檔案，不是主機醫生放的，我不會覆蓋它。要的話請自己改，或把它改名後再回來。")); return; }
+	char *t = htemplate("92-pomelo-hardening-modprobe.conf");
+	if (!t) { d->status = HD_NA; set_note(d, _("找不到安全強化的範本檔（套件沒裝好？）。")); return; }
+	free(t);
+	char names[200];
+	if (rare_loaded(names, sizeof names)) {
+		d->status = HD_WARN;
+		d->can_apply = 1;
+		set_note(d, _("這些模組目前已經載入，可能正在使用：%s。套用後不會卸載它們，但下次開機起就不會再載入；確定不需要再套用。"), names);
+	} else {
+		d->status = HD_OFF;
+		d->can_apply = 1;
+		set_note(d, _("還沒套用。目前沒有載入這些罕見的模組。"));
+	}
+}
+
+/* ---- systemd-coredump 不儲存傾印 */
+#define CORE_PATH "/etc/systemd/coredump.conf.d/pomelo-hardening.conf"
+static int coredump_in_use(void)
+{
+	char *t = hread("/proc/sys/kernel/core_pattern", NULL);
+	int r = t && strstr(t, "systemd-coredump") != NULL;
+	free(t);
+	return r || hexists("/usr/lib/systemd/systemd-coredump") || hexists("/lib/systemd/systemd-coredump");
+}
+static void detect_coredump(DrHard *d, const HCtx *c)
+{
+	(void)c;
+	snprintf(d->what, sizeof d->what, "%s", CORE_PATH);
+	int edited, fs = file_state(CORE_PATH, &edited);
+	if (fs == 1) { d->status = HD_ON; set_note(d, edited ? _("已套用（你改過內容，維持你的設定）。") : _("已套用。")); return; }
+	if (fs == 2) { d->status = HD_KEEP; set_note(d, _("已經有一個同名的檔案，不是主機醫生放的，我不會覆蓋它。要的話請自己改，或把它改名後再回來。")); return; }
+	if (!coredump_in_use()) { d->status = HD_NA; set_note(d, _("這台電腦沒有使用 systemd-coredump（Ubuntu 預設用 apport 回報當機，不會留傾印檔），不需要處理。")); return; }
+	char *t = htemplate("93-pomelo-hardening-coredump.conf");
+	if (!t) { d->status = HD_NA; set_note(d, _("找不到安全強化的範本檔（套件沒裝好？）。")); return; }
+	free(t);
+	d->status = HD_OFF;
+	d->can_apply = 1;
+	set_note(d, _("還沒套用。程式當掉時，系統會把整個行程的記憶體存成檔案。"));
+}
+
 /* ---- 自動安裝安全性更新 */
 static const char *auto_files(int fam, char out[3][160], int *n)
 {
@@ -811,6 +885,14 @@ static const HItem ITEMS[] = {
 	  N_("限制一般使用者偵錯別的行程（ptrace）、載入 eBPF 程式、讀 dmesg 與核心位址，並保護 /tmp 裡別人擁有的 FIFO 與檔案；縮小本機帳號提權的路。"),
 	  N_("gdb／strace 要接上不是自己子行程的行程要用 sudo；一般使用者自己跑 bpftrace 之類的會被擋；主機醫生的日誌頁讀 dmesg 要管理員密碼；perf 看不到核心函式名稱；少數舊程式寫入別人在 /tmp 放的檔案會失敗。Docker、k3s 用 root 執行，不受影響。"),
 	  detect_sysctl_extra },
+	{ "modules-rare", 2, N_("不載入罕見的協定與檔案系統核心模組"),
+	  N_("DCCP、SCTP、RDS、TIPC、業餘無線電協定與 cramfs、freevxfs、jffs2 這些模組一般人用不到，卻多次出現本機提權漏洞，而且只要有一般帳號就能觸發自動載入；不讓它們載入就少一大片攻擊面。"),
+	  N_("用到這些的人會失敗：SCTP（電信閘道、Kubernetes 的 SCTP 服務、Asterisk）、業餘無線電（ax25）、嵌入式韌體映像檔（cramfs／jffs2）。光碟（udf）、Mac 磁碟（hfs／hfsplus）、squashfs、隨身碟格式都沒有放進清單，不受影響；已載入的模組要重新開機才消失。"),
+	  detect_modules_rare },
+	{ "coredump", 2, N_("程式當掉時不留記憶體傾印（systemd-coredump）"),
+	  N_("記憶體傾印檔含有當時整個行程的記憶體（密碼、金鑰、解密後的內容）；被讀走就洩漏了。setuid 程式本來就不留傾印，這一項把一般程式的傾印也關掉。"),
+	  N_("之後程式當掉時 coredumpctl 沒有傾印可以分析（日誌仍有當掉的紀錄）；要除錯程式的人請先還原這一項。"),
+	  detect_coredump },
 	{ "firewall-inbound", 2, N_("防火牆：預設擋掉進來的連線"),
 	  N_("防火牆是最後一道門：就算某個程式不小心開了埠，沒有放行的連線也進不來。"),
 	  N_("已建立的連線、本機與 DHCP 都會保留，目前正在用的 SSH 來源也會放行；但你之後想從別台電腦連進這台的服務（SSH 之外的網站、遠端桌面、檔案分享…）要自己再放行。Docker／k3s／虛擬機的轉送規則可能受影響，所以偵測到它們時預設不勾選。"),
@@ -873,6 +955,100 @@ int dr_hard_detect(DrHard *out, int max)
 		snprintf(d->side, sizeof d->side, "%s", _(ITEMS[i].side));
 		ITEMS[i].detect(d, &c);
 		d->restorable = index_has(ITEMS[i].id, NULL);
+	}
+	return n;
+}
+
+/* ---------------------------------------------------------------- 第三層：偵測到才提醒（只讀、不改任何東西） */
+
+/* 檔案裡有沒有「沒被註解掉」而且含 needle 的行；first 收第一個符合的行（截短） */
+static int file_has_line(const char *path, const char *needle, char *first, size_t n)
+{
+	char *t = hread(path, NULL);
+	int hit = 0;
+	if (!t) return 0;
+	for (char *l = t; *l; ) {
+		char *nl = strchr(l, '\n');
+		if (nl) *nl = 0;
+		char *p = l;
+		while (*p == ' ' || *p == '\t') p++;
+		if (*p != '#' && strstr(p, needle)) {
+			hit = 1;
+			if (first && n) snprintf(first, n, "%.*s", (int)(n - 1), p);
+			break;
+		}
+		if (!nl) break;
+		l = nl + 1;
+	}
+	free(t);
+	return hit;
+}
+
+/* 掃資料夾裡（不遞迴）的檔案：sudoers.d 與 polkit rules.d */
+static int dir_files(const char *dir, char names[][120], int max)
+{
+	char full[700];
+	DIR *d = opendir(hp(full, sizeof full, dir));
+	int n = 0;
+	if (!d) return 0;
+	struct dirent *e;
+	while ((e = readdir(d)) && n < max) {
+		if (e->d_name[0] == '.' || strlen(e->d_name) > 100) continue;
+		snprintf(names[n++], 120, "%s", e->d_name);
+	}
+	closedir(d);
+	return n;
+}
+
+int dr_hard_advice(DrHardAdv *out, int max)
+{
+	int n = 0;
+	char names[64][120], line[200], path[300], list[300];
+	/* 1. sudoers：NOPASSWD（不用密碼就能變 root；任何一個被入侵的一般帳號就直接是 root） */
+	list[0] = 0;
+	int hits = 0, nf = 0;
+	if (file_has_line("/etc/sudoers", "NOPASSWD", line, sizeof line)) { hits++; snprintf(list, sizeof list, "/etc/sudoers"); }
+	nf = dir_files("/etc/sudoers.d", names, 64);
+	for (int i = 0; i < nf; i++) {
+		snprintf(path, sizeof path, "/etc/sudoers.d/%s", names[i]);
+		if (file_has_line(path, "NOPASSWD", line, sizeof line)) { if (strlen(list) + strlen(path) + 3 < sizeof list) snprintf(list + strlen(list), sizeof list - strlen(list), "%s%s", list[0] ? "、" : "", path); hits++; }
+	}
+	if (hits && n < max) {
+		snprintf(out[n].id, sizeof out[n].id, "sudo-nopasswd");
+		snprintf(out[n].head, sizeof out[n].head, "%s", _("sudo 不用密碼（NOPASSWD）"));
+		snprintf(out[n].body, sizeof out[n].body, _("在 %s 偵測到 NOPASSWD：這些帳號不用輸入密碼就能變成 root，任何一個程式或網頁漏洞只要拿到那個帳號就等於拿到整台電腦。雲端主機與自動化帳號常見，確定需要的話請限制成「只能執行特定幾個指令」，而不是 ALL。主機醫生不代你修改 sudoers（改錯會讓你無法再用 sudo）。"), list);
+		n++;
+	}
+	/* 2. polkit：自訂規則沒有限定動作就直接放行（polkit.Result.YES 又沒有 action.id） */
+	list[0] = 0;
+	hits = 0;
+	nf = dir_files("/etc/polkit-1/rules.d", names, 64);
+	for (int i = 0; i < nf; i++) {
+		size_t l = strlen(names[i]);
+		if (l < 6 || strcmp(names[i] + l - 6, ".rules")) continue;
+		snprintf(path, sizeof path, "/etc/polkit-1/rules.d/%s", names[i]);
+		if (file_has_line(path, "Result.YES", NULL, 0) && !file_has_line(path, "action.id", NULL, 0)) {
+			if (strlen(list) + strlen(path) + 3 < sizeof list) snprintf(list + strlen(list), sizeof list - strlen(list), "%s%s", list[0] ? "、" : "", path);
+			hits++;
+		}
+	}
+	if (hits && n < max) {
+		snprintf(out[n].id, sizeof out[n].id, "polkit-wide");
+		snprintf(out[n].head, sizeof out[n].head, "%s", _("polkit 規則可能放行所有動作"));
+		snprintf(out[n].body, sizeof out[n].body, _("%s 有「直接放行」的規則，而且沒有用 action.id 限定是哪個動作：符合條件的使用者可以不輸入密碼做任何需要管理員的事。請確認這是你要的；通常應該只放行一兩個特定動作。主機醫生不代你修改 polkit 規則。"), list);
+		n++;
+	}
+	/* 3. 用戶命名空間：開著（多數發行版預設）而且沒有 AppArmor 限制；Flatpak、瀏覽器沙箱、rootless 容器需要它，所以只提醒 */
+	char *mu = hread("/proc/sys/user/max_user_namespaces", NULL);
+	char *ar = hread("/proc/sys/kernel/apparmor_restrict_unprivileged_userns", NULL);
+	int userns_on = mu && atol(mu) > 0, restricted = ar && atoi(ar) == 1;
+	free(mu);
+	free(ar);
+	if (userns_on && !restricted && n < max) {
+		snprintf(out[n].id, sizeof out[n].id, "userns");
+		snprintf(out[n].head, sizeof out[n].head, "%s", _("一般使用者可以建立用戶命名空間"));
+		snprintf(out[n].body, sizeof out[n].body, "%s", _("近年有不少本機提權漏洞要先靠一般帳號建立用戶命名空間才能觸發。但 Flatpak、瀏覽器與小柚瀏覽器的沙箱、rootless Docker／Podman 都需要它，關掉會讓它們壞掉，所以主機醫生不代你決定。如果這台電腦不跑這些：把 /proc/sys/user/max_user_namespaces 設成 0（寫在 /etc/sysctl.d/ 的檔案裡）。"));
+		n++;
 	}
 	return n;
 }
@@ -981,6 +1157,21 @@ static int tx_file(HTx *t, const char *path)
 	snprintf(nm, sizeof nm, "f%d.bak", t->n);
 	ent_add(t, 'F', path, "saved", nm, 0);
 	return 0;
+}
+/* 安全：以 root 改使用者可控制的路徑（~/.ssh 裡的檔案、還原時的舊權限）的權限。
+ * 以前是 lstat 後再 chmod(路徑)：兩者之間使用者可以把檔案換成指向 /etc/shadow 之類的符號連結，
+ * 套用時只會「收緊」權限（影響小），但還原時會把舊權限（例如 0644）套到被換進來的目標上，讓不該被讀的檔案變成任何人可讀。
+ * 改成 open(O_NOFOLLOW)＋fstat＋fchmod：最後一段是符號連結就直接拒絕（ELOOP），改的一定是剛才檢查的那個 inode。
+ * 回傳 0 成功；-1 失敗；want_uid >= 0 時檔案擁有者必須相符（還原系統檔時傳 -1）。 */
+static int safe_fchmod(const char *path, mode_t mode, int want_uid)
+{
+	int fd = open(path, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_NOCTTY | O_CLOEXEC);
+	if (fd < 0) return -1;
+	struct stat st;
+	int r = -1;
+	if (!fstat(fd, &st) && (S_ISREG(st.st_mode) || S_ISDIR(st.st_mode)) && (want_uid < 0 || (int)st.st_uid == want_uid)) r = fchmod(fd, mode);
+	close(fd);
+	return r;
 }
 static void tx_mode(HTx *t, const char *abs_path, mode_t oldm, mode_t newm)
 {
@@ -1105,6 +1296,8 @@ static int apply_item(const HItem *it, HTx *t, int uid, const HCtx *c, char *err
 {
 	const char *id = it->id;
 	if (!strcmp(id, "net-sysctl")) return apply_sysctl(t, "/etc/sysctl.d/90-pomelo-hardening.conf", "90-pomelo-hardening.conf", id, err, en);
+	if (!strcmp(id, "modules-rare")) return put_template(t, RARE_PATH, "92-pomelo-hardening-modprobe.conf", id, err, en);
+	if (!strcmp(id, "coredump")) return put_template(t, CORE_PATH, "93-pomelo-hardening-coredump.conf", id, err, en);
 	if (!strcmp(id, "sysctl-extra")) return apply_sysctl(t, "/etc/sysctl.d/91-pomelo-hardening-extra.conf", "91-pomelo-hardening-extra.conf", id, err, en);
 
 	if (!strcmp(id, "auto-updates")) {
@@ -1178,7 +1371,7 @@ static int apply_item(const HItem *it, HTx *t, int uid, const HCtx *c, char *err
 			if (lstat(bad[i], &st) || S_ISLNK(st.st_mode)) continue;
 			mode_t nm = S_ISDIR(st.st_mode) ? 0700 : (st.st_mode & 0100) ? 0700 : 0600;   /* 本來就有執行位元的檔（少見）：只留給自己 */
 			tx_mode(t, bad[i], st.st_mode, nm);
-			if (chmod(bad[i], nm)) { snprintf(err, en, _("改 %s 的權限失敗：%s"), bad[i], strerror(errno)); return -1; }
+			if (safe_fchmod(bad[i], nm, test_mode() ? -1 : uid)) { snprintf(err, en, _("改 %s 的權限失敗：%s"), bad[i], strerror(errno)); return -1; }
 		}
 		return 0;
 	}
@@ -1190,7 +1383,7 @@ static int apply_item(const HItem *it, HTx *t, int uid, const HCtx *c, char *err
 		if (!test_mode() && (int)st.st_uid != uid) { snprintf(err, en, "%s", _("家目錄不是這個帳號的")); return -1; }
 		mode_t nm = (st.st_mode & 07777) & (mode_t)~S_IRWXO;
 		tx_mode(t, home, st.st_mode, nm);
-		if (chmod(home, nm)) { snprintf(err, en, _("改家目錄權限失敗：%s"), strerror(errno)); return -1; }
+		if (safe_fchmod(home, nm, test_mode() ? -1 : uid)) { snprintf(err, en, _("改家目錄權限失敗：%s"), strerror(errno)); return -1; }
 		return 0;
 	}
 
@@ -1354,7 +1547,7 @@ static int restore_one(const char *name, const char *id, FILE *out)
 			if (lstat(fullp, &st) || S_ISLNK(st.st_mode)) continue;
 			unsigned cur = (unsigned)(st.st_mode & 07777), want_now = (unsigned)strtoul(x->c, NULL, 8), old = (unsigned)strtoul(x->b, NULL, 8);
 			if (cur != want_now) { size_t l = strlen(notes); snprintf(notes + l, sizeof notes - l, _("%s 的權限套用後被你改過，沒有動它；"), x->a); continue; }
-			if (chmod(fullp, (mode_t)old)) fails++;
+			if (safe_fchmod(fullp, (mode_t)old, -1)) fails++;
 		} else if (x->kind == 'S') {
 			if (!strcmp(x->b, "1")) hrun3("systemctl", "enable", x->a, 30000);
 			if (!strcmp(x->c, "1")) hrun3("systemctl", "start", x->a, 30000);

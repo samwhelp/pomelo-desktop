@@ -229,8 +229,8 @@ int pk_open(PkCap *c, const char *path, char *err, size_t en)
 	int fd = open(path, O_RDONLY | O_CLOEXEC);
 	if (fd < 0) { snprintf(err, en, _("無法開啟檔案：%s"), strerror(errno)); return -1; }
 	struct stat st;
-	if (fstat(fd, &st) || !S_ISREG(st.st_mode)) { close(fd); snprintf(err, en, _("不是一般檔案")); return -1; }
-	if (st.st_size < 24) { close(fd); snprintf(err, en, _("檔案太小，不是封包擷取檔")); return -1; }
+	if (fstat(fd, &st) || !S_ISREG(st.st_mode)) { close(fd); snprintf(err, en, "%s", _("不是一般檔案")); return -1; }
+	if (st.st_size < 24) { close(fd); snprintf(err, en, "%s", _("檔案太小，不是封包擷取檔")); return -1; }
 	void *m = mmap(NULL, (size_t)st.st_size, PROT_READ, MAP_PRIVATE, fd, 0);
 	close(fd);
 	if (m == MAP_FAILED) { snprintf(err, en, _("無法映射檔案：%s"), strerror(errno)); return -1; }
@@ -239,20 +239,20 @@ int pk_open(PkCap *c, const char *path, char *err, size_t en)
 	if (c->buf[0] == 0x1f && c->buf[1] == 0x8b) {
 		uint8_t *o; size_t on;
 		int r = gunzip_mem(c->buf, c->buflen, &o, &on, (size_t)2 << 30);
-		if (r == -2) { snprintf(err, en, _("系統沒有 zlib（libz.so.1），不支援 .gz；請先解壓縮")); pk_cap_clear(c); return -1; }
-		if (r) { snprintf(err, en, _("解壓縮失敗，或解壓後超過 2 GB 上限")); pk_cap_clear(c); return -1; }
+		if (r == -2) { snprintf(err, en, "%s", _("系統沒有 zlib（libz.so.1），不支援 .gz；請先解壓縮")); pk_cap_clear(c); return -1; }
+		if (r) { snprintf(err, en, "%s", _("解壓縮失敗，或解壓後超過 2 GB 上限")); pk_cap_clear(c); return -1; }
 		munmap(c->buf, c->maplen);
 		c->buf = o; c->buflen = c->bufcap = on; c->mapped = 0; c->maplen = 0;
 		snprintf(c->path, sizeof c->path, "%s", path);
-		if (on < 24) { snprintf(err, en, _("解壓後太小")); pk_cap_clear(c); return -1; }
+		if (on < 24) { snprintf(err, en, "%s", _("解壓後太小")); pk_cap_clear(c); return -1; }
 	}
 	uint32_t magic = g32(c->buf, 0);
 	int r = -1;
 	if (magic == 0xa1b2c3d4 || magic == 0xa1b23c4d) r = parse_pcap(c, 0, magic == 0xa1b23c4d);
 	else if (magic == 0xd4c3b2a1 || magic == 0x4d3cb2a1) r = parse_pcap(c, 1, magic == 0x4d3cb2a1);
 	else if (magic == 0x0A0D0D0A) r = parse_pcapng(c);
-	else { snprintf(err, en, _("不認得的檔案格式（只支援 pcap 與 pcapng）")); pk_cap_clear(c); return -1; }
-	if (r) { snprintf(err, en, _("檔案損毀")); pk_cap_clear(c); return -1; }
+	else { snprintf(err, en, "%s", _("不認得的檔案格式（只支援 pcap 與 pcapng）")); pk_cap_clear(c); return -1; }
+	if (r) { snprintf(err, en, "%s", _("檔案損毀")); pk_cap_clear(c); return -1; }
 	if (c->mapped) madvise(c->buf, c->buflen, MADV_SEQUENTIAL);
 	snprintf(c->path, sizeof c->path, "%s", path);
 	return 0;
@@ -333,14 +333,14 @@ int pk_write(const PkCap *c, const char *path, const uint32_t *idx, size_t n, in
 		}
 	}
 	int bad = ferror(f);
-	if (fclose(f) || bad) { snprintf(err, en, _("寫入失敗")); return -1; }
+	if (fclose(f) || bad) { snprintf(err, en, "%s", _("寫入失敗")); return -1; }
 	return 0;
 }
 
 /* gpg 對稱加密：密碼從管線傳給 gpg（不放在命令列），不經 shell；輸出 path.gpg，成功後刪除明文 */
 int pk_encrypt_file(const char *path, const char *pass, char *err, size_t en)
 {
-	if (!pass || !*pass) { snprintf(err, en, _("沒有密碼")); return -1; }
+	if (!pass || !*pass) { snprintf(err, en, "%s", _("沒有密碼")); return -1; }
 	char out[600]; snprintf(out, sizeof out, "%s.gpg", path);
 	int pf[2]; if (pipe(pf)) return -1;
 	pid_t pid = fork();
@@ -355,7 +355,7 @@ int pk_encrypt_file(const char *path, const char *pass, char *err, size_t en)
 	if (write(pf[1], pass, strlen(pass)) < 0) {}
 	close(pf[1]);
 	int st = 0; waitpid(pid, &st, 0);
-	if (!WIFEXITED(st) || WEXITSTATUS(st)) { snprintf(err, en, WEXITSTATUS(st) == 127 ? _("系統沒有安裝 gpg，無法加密") : _("gpg 加密失敗")); return -1; }
+	if (!WIFEXITED(st) || WEXITSTATUS(st)) { snprintf(err, en, "%s", WEXITSTATUS(st) == 127 ? _("系統沒有安裝 gpg，無法加密") : _("gpg 加密失敗")); return -1; }
 	chmod(out, 0600); unlink(path);
 	return 0;
 }

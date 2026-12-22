@@ -1145,7 +1145,7 @@ int pm_sbom_match(PmSbom *s)
 
 const char *pm_vuln_sev_name(int sev)
 {
-	static const char *n[] = { N_("不明"), N_("低"), N_("中"), N_("高"), N_("嚴重") };
+	static const char *n[] = { N_("不明"), N_("{風險}低"), N_("{風險}中"), N_("{風險}高"), N_("嚴重") };
 	return _(n[sev < 0 || sev > 4 ? 0 : sev]);
 }
 

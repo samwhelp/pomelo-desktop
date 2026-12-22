@@ -1029,7 +1029,7 @@ static char *ctl_update_apply(void)
 		spawn_detached(ta);
 		return strdup(_("已在終端機裡開始安裝更新，請在那裡輸入管理員密碼"));
 	}
-	char *argv[16] = { "pkexec", "env", "DEBIAN_FRONTEND=noninteractive", "LC_ALL=C" };
+	char *argv[16] = { "pkexec", "/usr/bin/env", "DEBIAN_FRONTEND=noninteractive", "LC_ALL=C" };
 	for (int i = 0; pa[i] && i < 11; i++) argv[4 + i] = pa[i];
 	note_msg("正在安裝更新：請在跳出來的視窗輸入管理員密碼，可能要幾分鐘…");
 	char tail[700];

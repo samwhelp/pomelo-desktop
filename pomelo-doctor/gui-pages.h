@@ -48,6 +48,7 @@ static void ring(cairo_t *cr, double cx, double cy, double r, double frac, unsig
 static void spark(cairo_t *cr, double x, double y, double w, double h, const time_t *t, const double *v, int n, unsigned col, time_t from, time_t to);
 #include "gui-diag.h"
 #include "gui-sec.h"
+#include "respond/gui-respond.h"
 #include "intrusion/gui-intr.h"
 #include "backup-card.h"
 #include "intrusion/gui-logs.h"
@@ -72,7 +73,7 @@ static void page_virus(cairo_t *cr, double cx, double cw) { widget_page(cr, cx, 
 static void page_sbom(cairo_t *cr, double cx, double cw) { widget_page(cr, cx, cw, build_sbom); }
 #include "gui-check.h"
 
-static int jobs_busy(void) { return cj.running || sample_running || fixfd >= 0 || dj_busy() || sj_busy() || checkq_busy() || vs_state == VS_SCAN || job > 0 || sb_loading || sb_updating || ix_busy() || lg_busy() || rs_busy() || hd_busy(); }
+static int jobs_busy(void) { return cj.running || sample_running || fixfd >= 0 || dj_busy() || sj_busy() || checkq_busy() || vs_state == VS_SCAN || job > 0 || sb_loading || sb_updating || ix_busy() || lg_busy() || rs_busy() || hd_busy() || rq_busy(); }
 
 static int jobs_tick(PmUI *u)
 {
@@ -115,6 +116,7 @@ static int jobs_tick(PmUI *u)
 	if (lg_tick()) ch = 1;
 	if (rs_tick()) ch = 1;
 	if (hd_tick()) ch = 1;
+	if (rq_tick()) ch = 1;
 	return ch;
 }
 

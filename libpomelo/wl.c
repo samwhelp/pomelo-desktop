@@ -22,6 +22,7 @@
 #include <linux/input-event-codes.h>
 #include <wayland-client.h>
 #include <xkbcommon/xkbcommon.h>
+#include <xkbcommon/xkbcommon-compose.h>
 #include "xdg-shell-client-protocol.h"
 #include "xdg-decoration-unstable-v1-client-protocol.h"
 #include "text-input-unstable-v3-client-protocol.h"
@@ -106,6 +107,8 @@ static struct zwlr_foreign_toplevel_manager_v1 *ftl_mgr;
 static uint32_t ws_name;   /* 多桌面的全域物件 */
 static struct pomelo_workspace_manager_v1 *ws_mgr;
 static int ws_count, ws_cur, ws_changed;
+static unsigned ws_ver, kb_group, kb_count;   /* ws_ver：協定版本；kb_*：鍵盤群組（版本 2） */
+static char kb_code[8];
 static int tl_changed;
 static struct ext_session_lock_v1 *lock_obj;
 static int lock_state;   /* 0 等待、1 鎖好了、-1 被拒絕或結束 */
@@ -1130,6 +1133,28 @@ static unsigned x_state(void)
 	return s;
 }
 
+/* 死鍵與 Compose 鍵（us:intl 的 ' " ~ ^ ` 等）：xkb 只給 dead_* 的 keysym、沒有字元，要用戶端自己組合
+ * （GTK、Qt 都自己做；libpomelo 的程式在這裡做，不然 Pomelo 自己的程式打不出 é）。
+ * Compose 表很大（載入約十幾 ms），所以第一次碰到死鍵或 Compose 鍵才建，平常按鍵完全不碰它。 */
+static struct xkb_compose_table *comp_table;
+static struct xkb_compose_state *comp_state;
+static int comp_tried;
+static int is_dead_sym(xkb_keysym_t k) { return (k >= 0xfe50 && k <= 0xfe8f) || k == 0xff20; }   /* dead_grave…dead_*、Multi_key */
+static struct xkb_compose_state *compose_get(void)
+{
+	if (!comp_tried) {
+		comp_tried = 1;
+		const char *loc = getenv("LC_ALL");
+		if (!loc || !*loc) loc = getenv("LC_CTYPE");
+		if (!loc || !*loc) loc = getenv("LANG");
+		if (!loc || !*loc) loc = "en_US.UTF-8";
+		if (xkb) comp_table = xkb_compose_table_new_from_locale(xkb, loc, XKB_COMPOSE_COMPILE_NO_FLAGS);
+		if (!comp_table && xkb) comp_table = xkb_compose_table_new_from_locale(xkb, "en_US.UTF-8", XKB_COMPOSE_COMPILE_NO_FLAGS);
+		if (comp_table) comp_state = xkb_compose_state_new(comp_table, XKB_COMPOSE_STATE_NO_FLAGS);
+	}
+	return comp_state;
+}
+
 /* button＝鍵盤的 evdev 代碼（KEY_*，虛擬機器、遠端桌面要原始掃描碼用）；x＝1 表示是按住不放的重複 */
 static void key_event(uint32_t key, long t, int up, int repeat)
 {
@@ -1141,6 +1166,25 @@ static void key_event(uint32_t key, long t, int up, int repeat)
 		e.textlen = xkb_state_key_get_utf8(xstate, key + 8, e.text, sizeof e.text);
 		if (e.textlen < 0 || e.textlen >= (int)sizeof e.text) e.textlen = 0;
 		e.text[e.textlen] = 0;
+		/* 死鍵組合：組字中的按鍵不送文字；組好了送組好的字元；組不起來（例如 ' 後面接 x）就丟掉這一鍵，跟 GTK 一樣 */
+		if (!repeat && (comp_state || is_dead_sym(e.key))) {
+			struct xkb_compose_state *cs = compose_get();
+			if (cs && xkb_compose_state_feed(cs, e.key) == XKB_COMPOSE_FEED_ACCEPTED) {
+				switch (xkb_compose_state_get_status(cs)) {
+				case XKB_COMPOSE_COMPOSING: e.textlen = 0; e.text[0] = 0; break;
+				case XKB_COMPOSE_COMPOSED: {
+					int n = xkb_compose_state_get_utf8(cs, e.text, sizeof e.text);
+					e.textlen = n > 0 && n < (int)sizeof e.text ? n : 0;
+					e.text[e.textlen] = 0;
+					xkb_keysym_t r = xkb_compose_state_get_one_sym(cs);
+					if (r != XKB_KEY_NoSymbol) e.key = r;
+					xkb_compose_state_reset(cs);
+					break; }
+				case XKB_COMPOSE_CANCELLED: e.textlen = 0; e.text[0] = 0; xkb_compose_state_reset(cs); break;
+				default: break;
+				}
+			}
+		}
 	}
 	push(&e);
 }
@@ -2108,7 +2152,7 @@ static void reg_global(void *d, struct wl_registry *r, uint32_t name, const char
 	else if (!strcmp(iface, wp_viewporter_interface.name))
 		viewporter = wl_registry_bind(r, name, &wp_viewporter_interface, 1);
 	else if (!strcmp(iface, zwlr_foreign_toplevel_manager_v1_interface.name)) { ftl_name = name; ftl_ver = MIN(ver, 3); }
-	else if (!strcmp(iface, pomelo_workspace_manager_v1_interface.name)) ws_name = name;
+	else if (!strcmp(iface, pomelo_workspace_manager_v1_interface.name)) { ws_name = name; ws_ver = MIN(ver, 2); }
 	else if (!strcmp(iface, zwlr_layer_shell_v1_interface.name))
 		layer_shell = wl_registry_bind(r, name, &zwlr_layer_shell_v1_interface, MIN(ver, 4));
 	else if (!strcmp(iface, zxdg_output_manager_v1_interface.name)) {
@@ -2244,18 +2288,35 @@ static void ws_window(void *d, struct pomelo_workspace_manager_v1 *m, uint32_t i
 			return;
 		}
 }
-static const struct pomelo_workspace_manager_v1_listener ws_listener = { ws_state, ws_window };
+static void ws_keyboard(void *d, struct pomelo_workspace_manager_v1 *m, uint32_t group, uint32_t count, const char *code)
+{
+	(void)d; (void)m;
+	kb_group = group; kb_count = count;
+	snprintf(kb_code, sizeof kb_code, "%s", code);
+	ws_changed = 1;   /* 面板收到 PMW_WORKSPACE 就重畫 */
+}
+static const struct pomelo_workspace_manager_v1_listener ws_listener = { ws_state, ws_window, ws_keyboard };
 
 int pmwl_workspace_start(void)
 {
 	if (!pmwl_connect() || !ws_name) return 0;
 	if (ws_mgr) return 1;
-	ws_mgr = wl_registry_bind(reg, ws_name, &pomelo_workspace_manager_v1_interface, 1);
+	ws_mgr = wl_registry_bind(reg, ws_name, &pomelo_workspace_manager_v1_interface, ws_ver ? ws_ver : 1);
 	pomelo_workspace_manager_v1_add_listener(ws_mgr, &ws_listener, NULL);
 	pomelo_workspace_manager_v1_sync(ws_mgr);   /* 視窗清單已經先綁好：現有的視窗一次補上 */
 	wl_display_roundtrip(wd);
 	return 1;
 }
+/* 鍵盤配置（協定版本 2）：群組數大於 1 才回傳 1（單一配置不用顯示）；code 是 EN、RU、AR、HE、TH、HI、BN… */
+int pmwl_keyboard_info(char *code, size_t n, int *group, int *count)
+{
+	if (!ws_mgr || kb_count < 2) return 0;
+	if (code && n) snprintf(code, n, "%s", kb_code);
+	if (group) *group = (int)kb_group;
+	if (count) *count = (int)kb_count;
+	return 1;
+}
+void pmwl_keyboard_next(void) { if (ws_mgr && ws_ver >= 2) { pomelo_workspace_manager_v1_next_keyboard_group(ws_mgr); wl_display_flush(wd); } }
 int pmwl_workspace_info(int *count, int *current)
 {
 	if (!ws_mgr || ws_count <= 0) return 0;

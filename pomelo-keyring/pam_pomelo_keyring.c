@@ -78,6 +78,7 @@ PAM_EXTERN int pam_sm_open_session(pam_handle_t *h, int flags, int argc, const c
 		if (nul >= 0) { dup2(nul, 1); dup2(nul, 2); }
 		/* 換成使用者的身分（順序：群組 → 使用者） */
 		if (initgroups(pwd->pw_name, pwd->pw_gid) || setgid(pwd->pw_gid) || setuid(pwd->pw_uid)) _exit(1);
+		if (pwd->pw_uid != 0 && setuid(0) == 0) _exit(1);   /* 安全：確認真的丟掉 root 了（不能再切回去） */
 		if (chdir(pwd->pw_dir)) { /* 家目錄不在也沒關係 */ }
 		clearenv();
 		setenv("HOME", pwd->pw_dir, 1);

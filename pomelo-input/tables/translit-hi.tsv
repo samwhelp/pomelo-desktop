@@ -1,0 +1,88 @@
+# 印地文（天城文）拼音式：ITRANS／Google 風格羅馬字。格式見 docs/輸入法.md
+# 子音打完會自動接連接符（k＝क्），後面接母音就換成母音符號（ka＝क）；單字最後的連接符送出時拿掉（ram＝रम）；
+# ^ 明確的連接符（jagat^＝जगत्）、_ 分隔（k_h＝क्ह，kh＝ख）。規則是機器整理的，待母語者校對。
+@id	translit-hi
+@name	印地文（拼音式）
+@badge	अ
+@mode	indic
+@virama	्
+a	अ	V	-
+aa	आ	V	ा
+A	आ	V	ा
+i	इ	V	ि
+ii	ई	V	ी
+ee	ई	V	ी
+I	ई	V	ी
+u	उ	V	ु
+uu	ऊ	V	ू
+oo	ऊ	V	ू
+U	ऊ	V	ू
+Ri	ऋ	V	ृ
+RRi	ऋ	V	ृ
+e	ए	V	े
+ai	ऐ	V	ै
+o	ओ	V	ो
+au	औ	V	ौ
+ae	ऍ	V	ॅ
+ao	ऑ	V	ॉ
+k	क	C	
+kh	ख	C	
+g	ग	C	
+gh	घ	C	
+Ng	ङ	C	
+c	च	C	
+ch	च	C	
+chh	छ	C	
+Ch	छ	C	
+j	ज	C	
+jh	झ	C	
+JN	ञ	C	
+T	ट	C	
+Th	ठ	C	
+D	ड	C	
+Dh	ढ	C	
+N	ण	C	
+t	त	C	
+th	थ	C	
+d	द	C	
+dh	ध	C	
+n	न	C	
+p	प	C	
+ph	फ	C	
+f	फ़	C	
+b	ब	C	
+bh	भ	C	
+m	म	C	
+y	य	C	
+r	र	C	
+l	ल	C	
+L	ळ	C	
+v	व	C	
+w	व	C	
+sh	श	C	
+Sh	ष	C	
+shh	ष	C	
+s	स	C	
+h	ह	C	
+x	क्ष	C	
+ksh	क्ष	C	
+kSh	क्ष	C	
+tr	त्र	C	
+gy	ज्ञ	C	
+GY	ज्ञ	C	
+jn	ज्ञ	C	
+q	क़	C	
+z	ज़	C	
+Dr	ड़	C	
+Dhr	ढ़	C	
+R	ड़	C	
+Rh	ढ़	C	
+G	ग़	C	
+K	ख़	C	
+M	ं	M	
+MM	ँ	M	
+H	ः	M	
+^		H	
+|	।	T	
+||	॥	T	
+OM	ॐ	T	

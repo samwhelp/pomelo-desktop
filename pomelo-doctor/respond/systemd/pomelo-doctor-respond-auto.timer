@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# 選用的自動防護計時器：安裝後預設不啟用；只有使用者用 pomelo-doctor --respond enable（或畫面上的開關）並確認後才 enable。
+[Unit]
+Description=Pomelo Host Doctor optional automatic protection (timer)
+Documentation=man:pomelo-doctor(1)
+ConditionPathExists=/etc/pomelo/respond.conf
+
+[Timer]
+OnBootSec=3min
+OnUnitInactiveSec=2min
+AccuracySec=20s
+Persistent=false
+
+[Install]
+WantedBy=timers.target

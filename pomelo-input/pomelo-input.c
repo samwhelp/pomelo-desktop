@@ -51,12 +51,20 @@ static long shift_down_at = -1;           /* Shift 單獨按下的時間（輕�
 static int other_key_since_shift;
 
 /* 所有的引擎；啟用的（input.engines，依序輪流）而且載入得了的才會用 */
-static const Engine *const all_engines[] = { &eng_chewing, &eng_rime_pinyin, &eng_rime_cangjie, &eng_rime_quick, &eng_rime_jyutping, &eng_anthy, &eng_hangul, &eng_viet };
-#define NENG (int)(sizeof all_engines / sizeof all_engines[0])
-static int enabled[NENG], nenabled;       /* all_engines 的索引 */
+static const Engine *all_engines[MAXENG];
+static int neng;
+#define NENG neng
+static int enabled[MAXENG], nenabled;     /* all_engines 的索引 */
 static int cur_eng = -1;                  /* 目前的（all_engines 的索引；-1 = 沒有啟用任何輸入法） */
 
-_Static_assert(NENG <= MAXENG, "ic.h 的 MAXENG 不夠");
+/* 內建的引擎＋tables 資料夾的 tsv 產生的音譯引擎（eng-translit.c） */
+static void init_engines(void)
+{
+	static const Engine *const base[] = { &eng_chewing, &eng_rime_pinyin, &eng_rime_cangjie, &eng_rime_quick, &eng_rime_jyutping, &eng_anthy, &eng_hangul, &eng_viet, &eng_thai };
+	if (neng) return;
+	for (unsigned i = 0; i < sizeof base / sizeof base[0] && neng < MAXENG; i++) all_engines[neng++] = base[i];
+	for (int i = 0; i < translit_count && neng < MAXENG; i++) all_engines[neng++] = translit_engines[i];
+}
 static IC *cur_ic;                        /* 目前有焦點的輸入環境（XIM 或 IBus） */
 
 /* 設定 */
@@ -96,11 +104,15 @@ static const char *default_engines(void)
 	if (!strncmp(l, "ja", 2)) return "anthy";
 	if (!strncmp(l, "ko", 2)) return "hangul";
 	if (!strncmp(l, "vi", 2)) return "viet";
+	if (!strncmp(l, "hi", 2)) return "translit-hi";
+	if (!strncmp(l, "bn", 2)) return "translit-bn";
+	if (!strncmp(l, "th", 2)) return "thai";
 	return "";
 }
 
 static void load_conf(void)
 {
+	init_engines();
 	pm_conf_load();
 	snprintf(conf_kb, sizeof conf_kb, "%s", pm_conf_get("input.kb", "KB_DEFAULT"));
 	snprintf(conf_hangul_kb, sizeof conf_hangul_kb, "%s", pm_conf_get("input.hangul_kb", "2"));
@@ -118,7 +130,7 @@ static void load_conf(void)
 			if (!strcmp(all_engines[i]->id, t) && all_engines[i]->load()) {
 				int dup = 0;
 				for (int k = 0; k < nenabled; k++) dup |= enabled[k] == i;
-				if (!dup && nenabled < NENG) enabled[nenabled++] = i;
+				if (!dup && nenabled < MAXENG) enabled[nenabled++] = i;
 			}
 	const char *want = pm_conf_get("input.engine", "");
 	cur_eng = nenabled ? enabled[0] : -1;
@@ -519,7 +531,9 @@ static void next_engine(void)
 
 static xcb_keysym_t keysym_of(xcb_key_press_event_t *e)
 {
-	xcb_keysym_t k0 = xcb_key_symbols_get_keysym(syms, e->detail, 0), k1 = xcb_key_symbols_get_keysym(syms, e->detail, 1);
+	int col = ((e->state >> 13) & 3) * 2;   /* 第二組以後的鍵盤配置（us,ru 的 ru）在 keysym 表的後面幾欄 */
+	xcb_keysym_t k0 = xcb_key_symbols_get_keysym(syms, e->detail, (uint8_t)col), k1 = xcb_key_symbols_get_keysym(syms, e->detail, (uint8_t)(col + 1));
+	if (col && k0 == XCB_NO_SYMBOL) { col = 0; k0 = xcb_key_symbols_get_keysym(syms, e->detail, 0); k1 = xcb_key_symbols_get_keysym(syms, e->detail, 1); }
 	int shift = !!(e->state & XCB_MOD_MASK_SHIFT), lock = !!(e->state & XCB_MOD_MASK_LOCK);
 	if (k0 >= 'a' && k0 <= 'z') return (shift ^ lock) ? k1 : k0;
 	return shift && k1 != XCB_NO_SYMBOL ? k1 : k0;

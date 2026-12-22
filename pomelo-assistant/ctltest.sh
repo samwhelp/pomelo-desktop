@@ -187,9 +187,9 @@ r=$(a '{"action":"storage_eject","target":"Samsung"}'); ok "內建磁碟不能�
 r=$(a '{"action":"storage_eject"}'); ok "沒說是哪一個、而且有兩個外接裝置：不猜" 'echo "$r" | grep -q "不只一個" && [ "$(logn)" = "$before" ]'
 r=$(a '{"action":"storage_eject","target":"/dev/sda; id"}'); ok "裝置名稱夾帶指令拒絕" 'echo "$r" | grep -q "找不到這個外接裝置" && [ "$(logn)" = "$before" ]'
 export POMELO_CTL_UPGRADABLE='bash	5.2-1;curl	8.5-2'
-r=$(a '{"action":"update_apply"}'); ok "系統更新：確認後走 pkexec（假的），帶有 -y 的 upgrade" 'grep -q "^pkexec env DEBIAN_FRONTEND=noninteractive LC_ALL=C \(apt-get\|dnf\) upgrade -y$" "$CTL_LOG" && echo "$r" | grep -q "已安裝更新（2 個套件）"'
+r=$(a '{"action":"update_apply"}'); ok "系統更新：確認後走 pkexec（假的），帶有 -y 的 upgrade" 'grep -q "^pkexec /usr/bin/env DEBIAN_FRONTEND=noninteractive LC_ALL=C \(apt-get\|dnf\) upgrade -y$" "$CTL_LOG" && echo "$r" | grep -q "已安裝更新（2 個套件）"'
 : > "$CTL_LOG"
-r=$(POMELO_PKG=dnf a '{"action":"update_apply"}'); ok "系統更新（dnf 系統：Fedora、Rocky）：同一條路，指令換成 dnf upgrade -y" 'grep -q "^pkexec env DEBIAN_FRONTEND=noninteractive LC_ALL=C dnf upgrade -y$" "$CTL_LOG"'
+r=$(POMELO_PKG=dnf a '{"action":"update_apply"}'); ok "系統更新（dnf 系統：Fedora、Rocky）：同一條路，指令換成 dnf upgrade -y" 'grep -q "^pkexec /usr/bin/env DEBIAN_FRONTEND=noninteractive LC_ALL=C dnf upgrade -y$" "$CTL_LOG"'
 unset POMELO_CTL_TEST_YES
 : > "$CTL_LOG"
 r=$(a '{"action":"update_apply"}'); ok "系統更新沒按確定：不動" 'echo "$r" | grep -q "使用者不同意" && [ "$(logn)" = 0 ]'

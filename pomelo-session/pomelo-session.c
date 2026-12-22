@@ -85,10 +85,13 @@ static pid_t launch_sh(const char *cmd)
 }
 
 /* 等待程式結束（用於短命的設定指令） */
-static void run_wait(char *const argv[])
+static int run_wait(char *const argv[])
 {
 	pid_t pid = launch(argv);
-	if (pid > 0) waitpid(pid, NULL, 0);
+	int st = 0;
+	if (pid <= 0) return -1;
+	waitpid(pid, &st, 0);
+	return WIFEXITED(st) ? WEXITSTATUS(st) : -1;
 }
 
 /* 這個使用者是否已有同名的行程在執行（比對 /proc/<pid>/comm） */
@@ -250,10 +253,27 @@ static void start_services(int compositor)
 
 	/* 鍵盤配置 */
 	const char *layout = pm_conf_get("input.layout", NULL);
-	if (layout && have("setxkbmap")) {
-		/* 含逗號是多配置（例如 us,ara）：加 Alt+Shift 切換 */
-		if (strchr(layout, ',')) { char *a[] = { "setxkbmap", "-layout", (char *)layout, "-option", "grp:alt_shift_toggle", NULL }; run_wait(a); }
-		else { char *a[] = { "setxkbmap", (char *)layout, NULL }; run_wait(a); }
+	if (layout) {
+		/* 含逗號是多配置（例如 us,ara）：加群組切換鍵（預設 Alt+Shift，input.group_toggle 可改） */
+		int multi = strchr(layout, ',') != NULL;
+		const char *opt = multi ? pm_conf_get("input.group_toggle", "grp:alt_shift_toggle") : "";
+		if (!opt || (multi && (strncmp(opt, "grp:", 4) || strlen(opt) > 40 || strspn(opt, "abcdefghijklmnopqrstuvwxyz0123456789_:") != strlen(opt))))
+			opt = "grp:alt_shift_toggle";
+		/* 原生 Wayland：請 pomelo-compositor 換它自己的 keymap（setxkbmap 在沒有 DISPLAY 的環境無效）；
+		 * 失敗（舊 compositor、沒有 pomelo-msg）或 X11 工作階段才用 setxkbmap */
+		/* 變體 input.variant：多配置時用逗號對齊 layout（us,ru 配 ",phonetic"）；只收 xkb 名稱字元 */
+		const char *variant = pm_conf_get("input.variant", "");
+		if (!variant || strspn(variant, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_,-") != strlen(variant) || strlen(variant) > 60)
+			variant = "";
+		int done = 0;
+		if (compositor && getenv("WAYLAND_DISPLAY") && have("pomelo-msg")) {
+			char *a[] = { "pomelo-msg", "keyboard", "set", (char *)layout, (char *)variant, (char *)opt, NULL };
+			done = run_wait(a) == 0;
+		}
+		if (!done && have("setxkbmap")) {
+			char *a[] = { "setxkbmap", "-layout", (char *)layout, "-variant", (char *)variant, "-option", (char *)opt, NULL };
+			run_wait(a);
+		}
 	}
 
 	if (!strcmp(im_fw, "pomelo")) {

@@ -347,7 +347,7 @@ static void build(PmUI *u)
 	cairo_t *cr = u->cr;
 	W_ = u->w; H_ = u->h; mx_ = u->mx; my_ = u->my;
 	now_ = time(NULL);
-	modal_open = fix_modal_open() || rs_ask.on || hd_modal_open();
+	modal_open = fix_modal_open() || rs_ask.on || hd_modal_open() || rq_modal_open();
 	wheel_ = pm_ui_wheel_steps;
 	pm_ui_wheel_steps = 0;
 	pm_font(cr, 13, 0);
@@ -389,6 +389,7 @@ static void build(PmUI *u)
 	fix_draw_modal(cr);
 	rs_modal(cr);
 	hd_draw_modal(cr);
+	rq_draw_modal(cr);
 	if (frames == 1) pm_ui_redraw(u);
 }
 

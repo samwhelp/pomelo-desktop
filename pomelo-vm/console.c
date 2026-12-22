@@ -1283,7 +1283,7 @@ static void usb_attach(const UsbDev *u)
 	if (access(node, R_OK | W_OK)) {
 		char uid[16], out[512];
 		snprintf(uid, sizeof uid, "%u", (unsigned)getuid());
-		char *argv[] = { "pkexec", "chown", uid, node, NULL };
+		char *argv[] = { "pkexec", "/usr/bin/chown", uid, node, NULL };
 		busy(_("等待授權…"));
 		run_argv(argv, out, sizeof out);
 		busy(NULL);

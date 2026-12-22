@@ -1,0 +1,50 @@
+# 烏克蘭文拼音式（烏克蘭國家標準的羅馬字轉寫為基礎，不分大小寫）。格式見 docs/輸入法.md
+# h г、g ґ、y и、i і、yi ї、ye є、yu ю、ya я、zh ж、kh х、ts ц、ch ч、sh ш、shch щ、' ь、'' ʼ（撇號）、j й、x кс；_ 分隔。
+# 規則是機器整理的，待母語者校對。
+@id	translit-uk
+@name	烏克蘭文（拼音式）
+@badge	Ї
+@mode	simple
+@case	fold
+a	а	T
+b	б	T
+v	в	T
+w	в	T
+h	г	T
+g	ґ	T
+d	д	T
+e	е	T
+ye	є	T
+ie	є	T
+zh	ж	T
+z	з	T
+y	и	T
+i	і	T
+yi	ї	T
+ji	ї	T
+j	й	T
+k	к	T
+l	л	T
+m	м	T
+n	н	T
+o	о	T
+p	п	T
+r	р	T
+s	с	T
+t	т	T
+u	у	T
+f	ф	T
+kh	х	T
+ts	ц	T
+c	ц	T
+ch	ч	T
+sh	ш	T
+shch	щ	T
+''	ʼ	T
+'	ь	T
+yu	ю	T
+iu	ю	T
+ya	я	T
+ia	я	T
+x	кс	T
+q	к	T

@@ -1,0 +1,77 @@
+# 阿拉伯文羅馬字音譯（Arabizi 風格）。格式見 docs/輸入法.md
+# 數字代子音：2 ء、3 ع、5 خ、6 ط、7 ح、8 غ、9 ق（3' غ、6' ظ、9' ص）；短母音（a e i o u）不寫，單字開頭的母音寫 ا，
+# 長母音要打兩次（aa ا、ee／ii ي、oo／uu و）；emphatic 子音用大寫（S ص、D ض、T ط、Z ظ）；t' ة；, ; ? 換成阿拉伯文標點。
+# 單獨的數字（3、2026）原樣送出。規則是機器整理的，待母語者校對。
+@id	translit-ar
+@name	阿拉伯文（羅馬字音譯）
+@badge	ع
+@mode	simple
+@digits	literal-if-pure
+a		T
+e		T
+i		T
+o		T
+u		T
+a	ا	S
+e	ا	S
+i	إ	S
+o	ا	S
+u	ا	S
+aa	ا	T
+A	أ	T
+Aa	آ	T
+ii	ي	T
+ee	ي	T
+oo	و	T
+uu	و	T
+ou	و	T
+ai	ي	T
+aw	و	T
+b	ب	T
+p	ب	T
+t	ت	T
+th	ث	T
+j	ج	T
+g	ج	T
+7	ح	T
+kh	خ	T
+5	خ	T
+7'	خ	T
+d	د	T
+dh	ذ	T
+r	ر	T
+z	ز	T
+s	س	T
+sh	ش	T
+S	ص	T
+9'	ص	T
+D	ض	T
+T	ط	T
+6	ط	T
+Z	ظ	T
+6'	ظ	T
+3	ع	T
+gh	غ	T
+3'	غ	T
+8	غ	T
+f	ف	T
+v	ف	T
+q	ق	T
+9	ق	T
+k	ك	T
+c	ك	T
+l	ل	T
+m	م	T
+n	ن	T
+h	ه	T
+w	و	T
+y	ي	T
+2	ء	T
+'	ء	T
+t'	ة	T
+I	إ	T
+x	كس	T
+ch	تش	T
+,	،	P
+;	؛	P
+?	؟	P

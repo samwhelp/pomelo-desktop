@@ -1,0 +1,10 @@
+#!/bin/sh
+# 測試用假 usermod：在假根目錄的 /etc/shadow 前面加／拿掉 !（跟 passwd -l／-u 等價）；FAKE_USERMOD_FAIL 設了就失敗
+echo "usermod $*" >> "$FAKE_LOG"
+[ -n "$FAKE_USERMOD_FAIL" ] && exit 1
+op=$1; shift; [ "$1" = "--" ] && shift; u=$1
+case "$op" in
+  -L) sed -i "s/^$u:\([^!*]\)/$u:!\1/" "$FAKE_ROOT/etc/shadow" ;;
+  -U) sed -i "s/^$u:!/$u:/" "$FAKE_ROOT/etc/shadow" ;;
+esac
+exit 0

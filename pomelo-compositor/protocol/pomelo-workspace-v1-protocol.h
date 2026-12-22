@@ -34,6 +34,7 @@ struct pomelo_workspace_manager_v1;
  * 桌面編號從 0 開始。視窗用 wlr-foreign-toplevel 的 handle 在這位客戶端那邊的物件 id 指定
  * （wl_proxy_get_id），因此要先綁 zwlr_foreign_toplevel_manager_v1 才有視窗可以指。
  * 這是特權協定：沙箱裡的程式看不到。
+ * 版本 2 加上鍵盤配置：set_keyboard、next_keyboard_group 與 keyboard 事件（pomelo-language／pomelo-session／面板用）。
  * @section page_iface_pomelo_workspace_manager_v1_api API
  * See @ref iface_pomelo_workspace_manager_v1.
  */
@@ -43,6 +44,7 @@ struct pomelo_workspace_manager_v1;
  * 桌面編號從 0 開始。視窗用 wlr-foreign-toplevel 的 handle 在這位客戶端那邊的物件 id 指定
  * （wl_proxy_get_id），因此要先綁 zwlr_foreign_toplevel_manager_v1 才有視窗可以指。
  * 這是特權協定：沙箱裡的程式看不到。
+ * 版本 2 加上鍵盤配置：set_keyboard、next_keyboard_group 與 keyboard 事件（pomelo-language／pomelo-session／面板用）。
  */
 extern const struct wl_interface pomelo_workspace_manager_v1_interface;
 #endif
@@ -112,10 +114,33 @@ struct pomelo_workspace_manager_v1_interface {
 	 */
 	void (*sync)(struct wl_client *client,
 		     struct wl_resource *resource);
+	/**
+	 * 換鍵盤配置（xkb 的 layout、variant、options；空字串＝不指定）
+	 *
+	 * layout 可以用逗號放多個（us,ru），options 例如
+	 * grp:alt_shift_toggle。只收 xkb
+	 * 名稱用得到的字元，其他字元的請求會被忽略。
+	 * 原生 Wayland 的程式立刻拿到新的 keymap。
+	 * @since 2
+	 */
+	void (*set_keyboard)(struct wl_client *client,
+			     struct wl_resource *resource,
+			     const char *layout,
+			     const char *variant,
+			     const char *options);
+	/**
+	 * 切到下一個鍵盤群組（跟按 Alt+Shift 一樣；只有一個配置時沒有作用）
+	 *
+	 * 
+	 * @since 2
+	 */
+	void (*next_keyboard_group)(struct wl_client *client,
+				    struct wl_resource *resource);
 };
 
 #define POMELO_WORKSPACE_MANAGER_V1_STATE 0
 #define POMELO_WORKSPACE_MANAGER_V1_WINDOW 1
+#define POMELO_WORKSPACE_MANAGER_V1_KEYBOARD 2
 
 /**
  * @ingroup iface_pomelo_workspace_manager_v1
@@ -125,6 +150,10 @@ struct pomelo_workspace_manager_v1_interface {
  * @ingroup iface_pomelo_workspace_manager_v1
  */
 #define POMELO_WORKSPACE_MANAGER_V1_WINDOW_SINCE_VERSION 1
+/**
+ * @ingroup iface_pomelo_workspace_manager_v1
+ */
+#define POMELO_WORKSPACE_MANAGER_V1_KEYBOARD_SINCE_VERSION 2
 
 /**
  * @ingroup iface_pomelo_workspace_manager_v1
@@ -162,6 +191,14 @@ struct pomelo_workspace_manager_v1_interface {
  * @ingroup iface_pomelo_workspace_manager_v1
  */
 #define POMELO_WORKSPACE_MANAGER_V1_SYNC_SINCE_VERSION 1
+/**
+ * @ingroup iface_pomelo_workspace_manager_v1
+ */
+#define POMELO_WORKSPACE_MANAGER_V1_SET_KEYBOARD_SINCE_VERSION 2
+/**
+ * @ingroup iface_pomelo_workspace_manager_v1
+ */
+#define POMELO_WORKSPACE_MANAGER_V1_NEXT_KEYBOARD_GROUP_SINCE_VERSION 2
 
 /**
  * @ingroup iface_pomelo_workspace_manager_v1
@@ -183,6 +220,17 @@ static inline void
 pomelo_workspace_manager_v1_send_window(struct wl_resource *resource_, uint32_t toplevel_id, uint32_t workspace)
 {
 	wl_resource_post_event(resource_, POMELO_WORKSPACE_MANAGER_V1_WINDOW, toplevel_id, workspace);
+}
+
+/**
+ * @ingroup iface_pomelo_workspace_manager_v1
+ * Sends an keyboard event to the client owning the resource.
+ * @param resource_ The client's resource
+ */
+static inline void
+pomelo_workspace_manager_v1_send_keyboard(struct wl_resource *resource_, uint32_t group, uint32_t count, const char *code)
+{
+	wl_resource_post_event(resource_, POMELO_WORKSPACE_MANAGER_V1_KEYBOARD, group, count, code);
 }
 
 #ifdef  __cplusplus

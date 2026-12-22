@@ -1,0 +1,1703 @@
+# Podręcznik użytkownika Pomelo ({{名稱}})
+
+Pomelo {{版本}}　·　{{日期}}
+
+> Tłumaczenie maszynowe, niesprawdzone przez osobę, dla której polski jest językiem ojczystym. W razie rozbieżności między tą stroną a podręcznikiem w tradycyjnym języku chińskim (使用手冊.md) obowiązuje podręcznik chiński.
+
+Pomelo to lekki, oszczędny pulpit X11, który zawiera:
+- Górny pasek menu, Dok, program uruchamiający i wyszukiwanie.
+- Ustawienia systemu, menedżer plików, terminal, edytor tekstu.
+- Kalkulator, przeglądarkę obrazów, Paint, odtwarzacz multimedialny, czytnik PDF, menedżer archiwów.
+- Metody wprowadzania (Zhuyin, Pinyin, Cangjie, Quick, Jyutping, japońska, koreańska, wietnamska), zrzuty ekranu i nagrywanie ekranu.
+- Asystenta AI „Pomi” oraz własny ekran logowania.
+
+Cały pulpit nie wymaga GNOME, a w stanie bezczynności zajmuje w pamięci zaledwie kilkadziesiąt MB.
+
+Ten podręcznik opisuje, jak zainstalować, używać i usunąć Pomelo w systemie {{名稱}}.
+
+![Pulpit Pomelo: u góry pasek menu, na dole Dok](圖/01-桌面.png)
+<!--if rpm-->
+
+Zrzuty ekranu w podręczniku zostały wykonane w Ubuntu; w systemie {{名稱}} wyglądają tak samo.
+<!--endif-->
+<!--if debian-->
+
+Zrzuty ekranu w podręczniku zostały wykonane w Ubuntu; w systemie {{名稱}} wyglądają tak samo.
+<!--endif-->
+
+---
+
+## 1. Wymagania systemowe
+
+- **Komputer**: {{電腦}} ({{架構}}).
+- **Pamięć**:
+  - 2 GB lub więcej.
+  - Do korzystania z asystenta Pomi zalecane jest 8 GB lub więcej; lekki model zajmuje podczas pracy około 1,3 GB.
+- **Wyświetlanie**: po zalogowaniu przez ekran logowania Pomelo rdzeniem obrazu jest własny kompozytor Wayland Pomelo (pomelo-compositor):
+  programy obsługujące Wayland, takie jak GTK i Firefox, wyświetlają się bezpośrednio przez Wayland (od 0.40), podobnie jak wszystkie programy ustawień Pomelo, Centrum sterowania, powiadomienia, program uruchamiający
+  i ekran blokady (od 0.40); pozostałe programy (pasek menu, Dok, menedżer plików, terminal…) wyświetlają się przez wbudowany XWayland;
+  po wybraniu Pomelo na dotychczasowym ekranie logowania (GDM itp.) działa na systemowym X11 (Xorg).
+- **Maszyny wirtualne** (opcjonalnie): procesor musi mieć wirtualizację sprzętową (Intel VT-x/AMD-V, włączaną w ustawieniach BIOS), w przeciwnym razie będzie dużo wolniej;
+  pamięci musi wystarczyć jednocześnie dla tego komputera i dla maszyny wirtualnej (np. do uruchomienia maszyny wirtualnej z 4 GB zalecane jest 8 GB lub więcej), a miejsce na dysku zależy od rozmiaru dysku wirtualnego.
+- **Kontenery** (opcjonalnie): Docker jest instalowany osobno od Pomelo; przy pierwszym uruchomieniu programu „Kontenery” jest przycisk „Zainstaluj”.
+<!--if ubuntu-->
+- **Wersja systemu**: Ubuntu 24.04, 26.04. Każda z tych dwóch wersji ma własny pakiet instalacyjny; pobierz ten, w którego nazwie numer wersji jest taki sam jak w Twoim systemie.
+  Sprawdzenie własnej wersji: `lsb_release -d`
+<!--endif-->
+<!--if debian-->
+- **Wersja systemu**: Debian 13 (trixie). Sprawdzenie własnej wersji: `cat /etc/debian_version` (wyświetli 13.x)
+- **sudo**: jeśli podczas instalacji Debiana ustawiono hasło roota, Twoje konto domyślnie nie może używać `sudo`. Najpierw przełącz się na roota poleceniem `su -`,
+  wykonaj `usermod -aG sudo twoje-konto`, wyloguj się i zaloguj ponownie, a `sudo` będzie działać (lub wykonaj polecenia instalacji bezpośrednio jako root).
+<!--endif-->
+<!--if fedora-->
+- **Wersja systemu**: Fedora 44, 45. Każda z tych dwóch wersji ma własny pakiet instalacyjny; pobierz ten, w którego nazwie numer wersji jest taki sam jak w Twoim systemie. Sprawdzenie własnej wersji: `cat /etc/fedora-release`
+<!--endif-->
+<!--if rocky-->
+- **Wersja systemu**: Rocky Linux 9 (9.8 lub nowszy), działa też z AlmaLinux 9 i RHEL 9. Sprawdzenie własnej wersji: `cat /etc/rocky-release`
+- **Potrzebne są dwa dodatkowe repozytoria**: silnik Zhuyin libchewing i inne składniki są w EPEL, a składniki programistyczne w CRB. Kroki instalacji włączają je razem.
+<!--endif-->
+
+## 2. Instalacja
+
+Najpierw rozpakuj pakiet instalacyjny i przejdź do rozpakowanego folderu:
+
+<!--if ubuntu-->
+```
+tar xzf pomelo-{{版本}}-ubuntu24.04-amd64.tar.gz      # zamień nazwę pliku na pobrany przez siebie
+cd pomelo-{{版本}}-ubuntu24.04
+sudo apt install ./*.deb
+```
+
+Aby zainstalować możliwie minimalnie (bez żadnych pakietów zalecanych):
+
+```
+sudo apt install --no-install-recommends ./*.deb
+```
+<!--endif-->
+<!--if debian-->
+```
+tar xzf pomelo-{{版本}}-debian13-amd64.tar.gz
+cd pomelo-{{版本}}-debian13
+sudo apt install --no-install-recommends libwebkitgtk-6.0-4 gstreamer1.0-plugins-good gstreamer1.0-libav
+sudo apt install ./*.deb
+```
+
+Pierwsze polecenie apt instaluje w trybie minimalnym silnik stron przeglądarki Pomi: WebKitGTK w Debianie „zaleca” cały zestaw wtyczek audio i wideo oraz narzędzi graficznych
+(ImageMagick, Ghostscript… około 300 MB, niepotrzebnych przeglądarce). Pozostałe pakiety są instalowane normalnie, razem z zalecanymi.
+
+Aby zainstalować możliwie minimalnie (bez żadnych pakietów zalecanych):
+
+```
+sudo apt install --no-install-recommends ./*.deb
+```
+<!--endif-->
+<!--if fedora-->
+```
+tar xzf pomelo-{{版本}}-fedora<44 lub 45>-x86_64.tar.gz
+cd pomelo-{{版本}}-fedora<44 lub 45>
+sudo dnf install ./*.rpm
+```
+
+Aby zainstalować możliwie minimalnie (bez żadnych pakietów zalecanych):
+
+```
+sudo dnf install --setopt=install_weak_deps=False ./*.rpm
+```
+<!--endif-->
+<!--if rocky-->
+```
+sudo dnf install epel-release
+sudo dnf config-manager --set-enabled crb
+tar xzf pomelo-{{版本}}-rocky9.8-x86_64.tar.gz
+cd pomelo-{{版本}}-rocky9.8
+sudo dnf install ./*.rpm
+```
+
+Aby zainstalować możliwie minimalnie (bez żadnych pakietów zalecanych):
+
+```
+sudo dnf install --setopt=install_weak_deps=False ./*.rpm
+```
+<!--endif-->
+
+Instalacja **nie** zastępuje dotychczasowego pulpitu ani ekranu logowania. Dotychczasowy pulpit nadal istnieje i przy logowaniu możesz wybrać, którego użyć.
+
+### Trzy rzeczy, które warto zrobić po instalacji
+
+1. **Najpierw zaktualizuj system.** Świeża instalacja często zawiera luki, które są już publicznie znane i dla których poprawki już wyszły. Otwórz „Oprogramowanie” → aktualizacje systemu i zaktualizuj wszystko (lub `sudo apt upgrade`/`sudo dnf upgrade`).
+2. **Przejdź do „Lekarz systemu” → „Utwardzanie zabezpieczeń” i zastosuj poziom „Zalecane”.** Przy każdej pozycji najpierw zostanie wyjaśnione, który plik zostanie zmieniony, dlaczego i jakie mogą być skutki uboczne; dopiero gdy ją zaznaczysz, klikniesz „Zatwierdź” i podasz hasło administratora, coś zostanie zmienione, przed zmianą automatycznie powstaje kopia zapasowa, a w każdej chwili można wszystko przywrócić jednym kliknięciem.
+3. **Zajmij się wymienionymi przypomnieniami.** Logowanie przez SSH hasłem, szyfrowanie dysku i ścisłe reguły zapory sieciowej są tylko zgłaszane i nie zostaną zmienione za Ciebie; sam musisz zdecydować (na przykład na serwerze zmień logowanie na wyłącznie kluczem).
+
+Po wykonaniu tych kroków ryzyko wyraźnie maleje, ale nie można zagwarantować pełnego bezpieczeństwa; później nadal trzeba regularnie aktualizować. Wiersz poleceń: `pomelo-doctor --hardening`.
+
+<!--if rpm-->
+**O SELinux**: przed instalacją zalecamy sprawdzić, czy jest polecenie `semanage` (`command -v semanage`; jeśli go nie ma, wykonaj `sudo dnf install policycoreutils-python-utils`).
+Podczas instalacji ekranu logowania Pomelo używa ono tego polecenia do ustawienia właściwych etykiet bezpieczeństwa.
+<!--endif-->
+
+**Aktualizacja**: pobierz nowszy pakiet instalacyjny i zainstaluj go tymi samymi poleceniami; wszystkie Twoje ustawienia zostaną zachowane.
+
+Folder „開發用” w pakiecie instalacyjnym zawiera pakiet z plikami nagłówkowymi (libpomelo-dev) do pisania programów dla Pomelo; do zwykłego użytku nie trzeba go instalować.
+
+## 3. Pierwsze logowanie
+
+### Z dotychczasowego ekranu logowania
+
+Najpierw wyloguj się, a potem na ekranie logowania wybierz sesję „Pomelo”:
+
+- **GDM** (domyślny w {{預設登入畫面}}): kliknij swoją nazwę użytkownika, potem ikonę koła zębatego w prawym dolnym rogu, wybierz „Pomelo” i wpisz hasło.
+- **LightDM, SDDM**: wybierz „Pomelo” w menu sesji na ekranie logowania.
+
+Ekran logowania zapamięta Twój wybór i następnym razem od razu wejdziesz do Pomelo.
+
+### Przejście na ekran logowania Pomelo (opcjonalnie)
+
+Pomelo ma własny ekran logowania: duży zegar, awatar, tło z Twoją tapetą, a w pamięci zajmuje na stałe około 2 MB. Przed zamianą **koniecznie najpierw go wypróbuj**:
+
+```
+sudo pomelo-dm-switch try      # otwiera ekran logowania Pomelo na Ctrl+Alt+F7 do wypróbowania, nic nie zmienia w ustawieniach
+sudo pomelo-dm-switch on       # jeśli wszystko w porządku, używaj go przy każdym uruchomieniu
+sudo pomelo-dm-switch off      # powrót do dotychczasowego (GDM, LightDM, SDDM)
+```
+
+**Jeśli nie możesz się zalogować**:
+1. Naciśnij Ctrl+Alt+F3 i zaloguj się na ekranie tekstowym.
+2. Wykonaj `sudo pomelo-dm-switch off`.
+3. Wykonaj `sudo reboot`, aby uruchomić komputer ponownie.
+
+Tło ekranu logowania, zegar, rozmiar tekstu, to, czy pokazywać listę użytkowników, automatyczne logowanie i komunikat u dołu ekranu ustawisz w „Ustawienia systemu → Ekran logowania”.
+
+![Ekran logowania Pomelo (bez listy użytkowników, z tłem gradientowym i komunikatem powitalnym)](圖/07-登入畫面.png)
+
+<!--if rpm-->
+> Ekran logowania Pomelo w systemie {{名稱}} nie został jeszcze w pełni przetestowany na fizycznym komputerze (zwłaszcza przy włączonym SELinux);
+> najpierw wypróbuj go poleceniem `try`, a dopiero gdy logowanie działa prawidłowo, użyj `on`.
+<!--endif-->
+<!--if debian-->
+> Ekran logowania Pomelo w systemie {{名稱}} został dotąd przetestowany tylko na maszynie wirtualnej; najpierw wypróbuj go poleceniem `try`, a dopiero gdy logowanie działa prawidłowo, użyj `on`.
+<!--endif-->
+
+## 4. Poznaj pulpit
+
+- **Pasek menu (na górze ekranu)**
+  - **Ikona Pomelo po lewej stronie**: informacje o tym komputerze, ustawienia systemu, zablokowanie ekranu, uśpienie, wyłączenie itd.
+    - To menu można edytować: kliknij ikonę prawym przyciskiem myszy → „Edytuj menu…”.
+    - Możesz dodać często używane programy, strony internetowe lub polecenia.
+  - **Nazwa bieżącego programu**: kliknięcie pozwala zminimalizować, zmaksymalizować i zamknąć okno.
+  - **Pasek stanu po prawej**: metoda wprowadzania (注/英), urządzenia zewnętrzne, sieć, głośność, bateria, zegar, Centrum sterowania.
+    - W Centrum sterowania możesz szybko przełączać Wi-Fi, Bluetooth, tryb ciemny i Nie przeszkadzać oraz regulować jasność i głośność.
+    - Tutaj są też ikony programów działających w tle (na przykład Telegram, Nextcloud, Slack, Discord): lewy przycisk zwykle otwiera program, a prawy jego menu.
+- **Dok (na dole ekranu)**
+  - Zawiera przypięte programy i programy, które aktualnie działają.
+  - Kliknięcie ikony prawym przyciskiem pozwala zachować ją w Doku lub usunąć.
+  - **Przeciąganie**: programy przypięte w Doku można przeciągać w lewo i w prawo, aby zmienić ich kolejność (inne ikony robią miejsce); przeciągnięcie poza Dok (w rogu ikony pojawia się czerwony krzyżyk) i puszczenie usuwa ją z Doku.
+    Nieprzypiętych działających programów i Kosza nie można przeciągać. Programy można też przeciągnąć do Doku z programu uruchamiającego lub z „Ustawienia systemu → Menu aplikacji”.
+  - Na samym prawym końcu jest Kosz.
+- **Program uruchamiający (Super+A)**
+  - Wyświetla wszystkie programy i pozwala szukać (podczas pisania przeszukiwane są wszystkie kategorie).
+  - U góry są karty kategorii: **Wszystkie, Narzędzia, Biuro, Dokumenty, Rozrywka, Produktywność, Inne** (kategorie bez programów nie są pokazywane). Klikaj myszą lub przełączaj Tab/Shift+Tab.
+    Programy są przypisywane automatycznie według własnego typu (na przykład arkusz kalkulacyjny i prezentacja to Biuro; edytor dokumentów, edytor tekstu i czytnik PDF to Dokumenty; multimedia i obrazy to Rozrywka;
+    przeglądarka, asystent, kontenery i maszyny wirtualne to Produktywność; pliki, terminal, oprogramowanie i kalkulator to Narzędzia; strony ustawień są w Inne).
+  - Jeśli podział Ci nie odpowiada: kliknij ikonę prawym przyciskiem i wybierz z listy kategorii poniżej (zostanie zaznaczona i zapamiętana na następny raz); wybierz „Kategoryzuj automatycznie”, aby przywrócić stan domyślny.
+  - Kliknij ikonę prawym przyciskiem → „Edytuj…”, aby zmienić nazwę, ikonę lub ukryć ją na liście.
+  - **Przeciąganie**: przeciągnij ikonę na karty kategorii u góry (karta się podświetli), aby zmienić kategorię; przeciągnięcie w obrębie kategorii w inne miejsce (pojawia się linia wstawiania) zmienia kolejność,
+    i zostaje zapamiętane na następny raz; przeciągnięcie na pasek Doku u dołu (pojawia się tylko podczas przeciągania) zachowuje program w Doku. Puszczenie bez przeciągania otwiera program. Naciśnij Esc, aby anulować przeciąganie.
+    Na karcie „Wszystkie” i podczas wyszukiwania pisaniem programy są ułożone według nazwy i nie można zmienić kolejności.
+  - Menu prawego przycisku: Otwórz, Zachowaj w Doku/Usuń z Doku, Edytuj…, Ukryj w menu, Usuń… (tylko programy dodane przez Ciebie; programy dostarczone przez system są szare, użyj „Ukryj w menu”), Przenieś do kategorii.
+    Kliknięcie prawym przyciskiem w pustym miejscu: „Dodaj aplikację lub polecenie…”, „Edytuj menu aplikacji…” (otwiera od razu tę stronę w Ustawieniach systemu).
+- **Wyszukiwanie (Super+Spacja)**
+  - Wpisz tekst, aby znaleźć programy, pliki i polecenia, a także od razu policzyć działanie matematyczne.
+  - Po wpisaniu pytania wybierz „Zapytaj asystenta”, a pytanie zostanie przekazane Pomi.
+- **Pulpit (na tapecie)**
+  - Kliknięcie prawym przyciskiem pozwala zmienić tapetę, dostosować wygląd, pulpit i Dok, ustawienia ekranu albo otworzyć terminal i Ustawienia systemu.
+- **Okna**
+  - Przyciski minimalizacji, maksymalizacji i zamknięcia są w prawym górnym rogu. Aby przenieść je z powrotem na lewo: „Ustawienia systemu → Wygląd → Przyciski okna”.
+  - Dwukrotne kliknięcie paska tytułu maksymalizuje lub przywraca okno.
+  - Super+Tab pokazuje wszystkie okna.
+
+Super to klawisz Windows na klawiaturze.
+
+![Menu Pomelo w lewym górnym rogu](圖/02-Pomelo選單.png)　![Centrum sterowania](圖/05-控制中心.png)
+
+Po lewej: menu Pomelo w lewym górnym rogu. Po prawej: Centrum sterowania.
+
+![Program uruchamiający (Super+A): kliknij ikonę prawym przyciskiem, aby edytować](圖/03-啟動器.png)
+
+![Wyszukiwanie (Super+Spacja): jeśli nic nie znajdziesz, możesz od razu zapytać Pomi](圖/04-搜尋.png)
+
+### Wiele pulpitów (pulpity wirtualne)
+
+Pomelo ma domyślnie **4 pulpity** (w „Ustawienia systemu → Wiele pulpitów” można zmienić na 2–10). Każdy pulpit ma własny zestaw okien i po przełączeniu widać tylko okna tego pulpitu;
+pasek menu, Dok, tapeta, Pomi i powiadomienia są na każdym pulpicie. Maksymalizacja, pełny ekran i położenie okien są zapamiętywane osobno dla każdego pulpitu, a każdy pulpit pamięta też, którego okna ostatnio używano.
+
+- **Sprawdzenie, na którym jesteś pulpicie**: pośrodku paska menu jest rząd kropek (ta wydłużona to bieżący pulpit). Kliknij kropkę, aby przełączyć; przewijanie kółkiem nad kropkami przełącza na poprzedni/następny; kliknięcie małego kwadratu z lewej otwiera „Przegląd pulpitów”; prawy przycisk pokazuje listę pulpitów.
+- **Nowo otwarte okno** pojawia się na bieżącym pulpicie (okna dialogowe idą za oknem głównym). W ustawieniach można to zmienić na „umieszczaj z oknami tego samego programu na jednym pulpicie”.
+- **Animacja przełączania**: okna starego i nowego pulpitu przesuwają się na boki przez około 0,2 s; jeśli kręci Ci się w głowie albo komputer jest wolniejszy, wyłącz ją w ustawieniach.
+- **Dok**: domyślnie pokazuje (i oznacza jako uruchomione) tylko okna bieżącego pulpitu; po włączeniu w ustawieniach „Dok pokazuje okna ze wszystkich pulpitów” kliknięcie programu z innego pulpitu automatycznie tam przełącza.
+  Kliknij ikonę w Doku prawym przyciskiem, aby „Przenieś na pulpit N” jej okno lub „Pokaż na wszystkich pulpitach”.
+- **Alt+Tab** domyślnie przełącza tylko między oknami bieżącego pulpitu; po włączeniu w ustawieniach „Alt+Tab przełącza także na okna na innych pulpitach” przełącza także na nie.
+
+| Klawisz lub gest | Funkcja |
+|---|---|
+| Ctrl+Alt+← / Ctrl+Alt+→ | Przełącza na poprzedni / następny pulpit (na końcu nie zawija) |
+| Super+1～9 | Przeskakuje od razu na pulpit 1～9 |
+| Super+Alt+1～9 | Przenosi bieżące okno na ten pulpit (domyślnie podąża za nim; w ustawieniach można zmienić tak, by zostawało) |
+| Ctrl+Alt+Shift+← / → | Przenosi bieżące okno na poprzedni / następny pulpit |
+| Super+Tab, Super+E lub Ctrl+Alt+↑ | Przegląd pulpitów (naciśnij jeszcze raz lub Esc, aby wyjść) |
+| Przesunięcie trzema lub czterema palcami w lewo/prawo na gładziku | Przełącza pulpity razem z palcami; przesunięcie trzema palcami w górę otwiera przegląd pulpitów |
+| Prawy przycisk na pasku tytułu okna | „Przenieś na pulpit 1/2/3…” (bieżący jest zaznaczony i nie można go wybrać), „Przenieś na nowy pulpit”, „Pokaż na wszystkich pulpitach”, „Zamknij okno” |
+
+> Do przenoszenia okna na pulpit służy Super+**Alt**+cyfra, a nie Super+Shift+cyfra: Super+Shift+3/4/5 to już skróty zrzutów ekranu.
+> Dotychczasowe „Super+1～9 przechodzi do karty o danym numerze” w terminalu zostaje zastąpione przełączaniem pulpitów; do kart używaj Ctrl+Tab, Ctrl+PageUp/PageDown lub kliknij kartę.
+
+**Przegląd pulpitów**: każdy pulpit jest narysowany jako mały pulpit, w którym są pomniejszone widoki okien na żywo (nie statyczne obrazy; wideo i terminal nadal się poruszają), a bieżący pulpit ma niebieską obwódkę.
+Kliknij mały pulpit, aby tam przełączyć; kliknij miniaturę okna, aby przełączyć na pulpit, na którym jest, i je wywołać; **przeciągnij** miniaturę okna na inny pulpit, aby je tam przenieść;
+przycisk „Dodaj pulpit” u dołu dodaje pulpit (do 10); prawy przycisk na małym pulpicie pozwala „Zamknij ten pulpit” (musi być najpierw pusty, a późniejsze pulpity przesuwają się do przodu); prawy przycisk na miniaturze okna otwiera menu „Przenieś na pulpit”.
+Można też wybierać klawiszami strzałek + Enter oraz klawiszami cyfr 1～9; Esc zamyka.
+
+**Asystent** rozumie mowę i tekst: „przełącz na drugi pulpit”, „przenieś to okno na pulpit trzeci”, „na którym jestem teraz pulpicie”, „następny pulpit”, „pokaż wszystkie pulpity”, „dodaj pulpit”, „pokaż to okno na wszystkich pulpitach”.
+
+**Wiersz poleceń** (do skryptów): `pomelo-msg workspace goto 2`, `next`, `prev`, `move 3` (okno podąża za nim, z `--stay` nie podąża), `stick`/`unstick`/`toggle-stick`, `add`, `remove N`, `current` (wypisuje bieżący pulpit), `count`; `pomelo-msg overview` otwiera/zamyka przegląd pulpitów.
+Numeracja pulpitów zaczyna się od 1. Dla programów X11 (na przykład wmctrl, xdotool) Pomelo udostępnia także zgodnie ze standardem EWMH `_NET_NUMBER_OF_DESKTOPS`, `_NET_CURRENT_DESKTOP`, `_NET_WM_DESKTOP` (0xFFFFFFFF = wszystkie pulpity), `_NET_DESKTOP_NAMES`,
+więc polecenia takie jak `wmctrl -s 1` i `wmctrl -r :ACTIVE: -t 2` nadal działają.
+
+**Wiele ekranów**: wszystkie ekrany przełączają pulpity razem (każdy ekran pokazuje ten sam numer pulpitu). Przegląd pulpitów jest pokazywany na ekranie, na którym jest mysz.
+**Po ponownym zalogowaniu i ponownym uruchomieniu** pulpity, na których były okna, nie są przywracane (okna i tak się zamykają); w trakcie sesji pulpit okna jest stale pamiętany. Stary menedżer okien X11 (pomelo-wm) nie ma wielu pulpitów.
+
+## 5. Popularne skróty klawiszowe
+
+| Klawisz | Funkcja |
+|---|---|
+| Super+Spacja | Wyszukiwanie (programy, pliki, polecenia, można pisać po chińsku) |
+| Super+A | Program uruchamiający (wszystkie programy) |
+| Super+Tab | Przegląd pulpitów (wszystkie pulpity i okna, zob. „Wiele pulpitów” powyżej) |
+| Ctrl+Alt+← / → | Przełącza na poprzedni / następny pulpit (Super+1～9 przeskakuje bezpośrednio, Super+Alt+1～9 przenosi okno) |
+| Alt+Tab | Przełącza okna (domyślnie tylko na bieżącym pulpicie) |
+| Super+Return | Terminal |
+| Super+Q | Zamyka okno |
+| Super+M | Minimalizuje |
+| Super+↑ / Super+↓ | Maksymalizuje / przywraca |
+| Super+← / Super+→ | Przyciąga do lewej / prawej połowy |
+| Super+Ctrl+F | Pełny ekran |
+| Super+L | Blokuje ekran (jeśli na ekranie jest tylko ciemne tło bez pola hasła, naciśnij dowolny klawisz, a się pojawi) |
+| Super+Shift+Space | Wywołuje asystenta Pomi |
+| Super+Shift+V | Rozmowa głosowa z Pomi (po wypowiedzeniu wysyła się automatycznie) |
+| Super+Shift+3 | Zrzut całego ekranu (zapisywany w „Obrazy”) |
+| Super+Shift+4 | Zrzut zaznaczonego przeciągnięciem obszaru (spacja przełącza na wskazanie okna kliknięciem) |
+| Super+Shift+5 | Pasek narzędzi zrzutów i nagrywania |
+| Dodatkowo Ctrl przy zrzucie | Tylko kopiuje do schowka, bez zapisu pliku |
+| Odtwarzanie/pauza, poprzedni, następny utwór na klawiaturze | Steruje odtwarzaczem multimedialnym |
+| Klawisz kalkulatora na klawiaturze | Otwiera kalkulator |
+| Super+Shift+R | Uruchamia Pomelo ponownie (gdy jest problem z paskiem menu lub Dokiem) |
+| Super+Shift+Q | Wylogowanie |
+
+**Terminal**: Ctrl+Shift+C/Ctrl+Shift+V kopiuje i wkleja (po zaznaczeniu tekstu można też wkleić środkowym przyciskiem myszy), Ctrl+Shift+T nowa karta,
+Ctrl+Shift+N nowe okno, Ctrl+Shift+plus/minus/0 powiększa i pomniejsza tekst, Ctrl+Shift+K czyści ekran. Prawy przycisk otwiera menu, w którym są wszystkie te funkcje,
+a także można otworzyć bieżący folder w menedżerze plików; po zaznaczeniu adresu internetowego można od razu otworzyć link. Gdy program w terminalu (na przykład vim, htop)
+sam chce używać myszy, prawy przycisk jest przekazywany temu programowi, a wtedy przytrzymanie Shift i prawy przycisk otwiera menu terminala.
+
+## 6. Ustawienia systemu
+
+Otwórz je z menu Pomelo w lewym górnym rogu → „Ustawienia systemu…” (jest też w menu prawego przycisku na pulpicie). W polach tekstowych programu ustawień (hasło Wi-Fi, adresy, nazwy…)
+można kopiować i wklejać Ctrl+C/Ctrl+V, a prawy przycisk daje Wytnij, Kopiuj, Wklej, Wyczyść wszystko (w polu hasła można tylko wklejać). Zawartość:
+
+![Ustawienia systemu](圖/06-系統設定.png)
+
+
+- **Ogólne**: informacje o tym komputerze, aktualizacje oprogramowania, pamięć masowa, data i godzina, zarządzanie urządzeniami.
+- **Lekarz systemu (dawna kontrola kondycji)**: sprawdza cały komputer naraz, pokazuje trendy historyczne, diagnozuje, dlaczego jest wolno, i daje przegląd zabezpieczeń (zob. „Lekarz systemu i kontrola kondycji” poniżej). Strona „Kontrola kondycji” została włączona do Lekarza systemu, a wejście w Ustawieniach systemu otwiera go bezpośrednio.
+- **Wygląd**: tryb ciemny, kolor akcentu, rozmiar tekstu, położenie przycisków okna, cienie i animacje okien.
+  - „Cienie i animacje okien” są wbudowane: od 0.35 rysuje je bezpośrednio rdzeń obrazu Pomelo (pomelo-compositor), okna mają miękkie cienie i zaokrąglone rogi,
+    a otwieranie i zamykanie okien oraz menu odbywa się z płynnym przenikaniem; jest to zawsze włączone i nie trzeba instalować picom.
+    Przełącznik jest tu tylko wtedy, gdy używasz starej ścieżki X11 (pomelo-wm, na przykład z innym menedżerem logowania lub startx): przy pierwszym włączeniu zostanie zainstalowany
+    picom (trzeba podać hasło); aby samemu dostosować, skopiuj `/usr/share/pomelo/picom.conf` do `~/.config/pomelo/picom.conf` i edytuj.
+<!--if rocky-->
+    Rocky 9 nie ma pakietu picom (EPEL też go nie ma), więc na starej ścieżce X11 nie można tego włączyć; domyślny pomelo-compositor ma cienie i animacje tak samo.
+<!--endif-->
+- **Tapeta, pulpit i Dok, pasek menu** (w tym edycja menu Pomelo w lewym górnym rogu).
+- **Ekran**: rozdzielczość, obrót, układ wielu ekranów. Jeśli w ciągu 15 sekund po zmianie nie klikniesz „Zachowaj”, ustawienia zostaną automatycznie przywrócone.
+  - **Zewnętrzny ekran**: podłączony podczas sesji od razu się włącza: jeśli był wcześniej skonfigurowany, stosowany jest zapamiętany układ, a jeśli nie, jest umieszczany obok ekranu głównego (jeśli prawa strona jest zajęta, to po lewej, u góry, u dołu).
+    Po odłączeniu okna, które były na tym ekranie, wracają na ekran główny.
+  - Każdy ekran ma na górze pasek menu; Dok jest zwykle na ekranie głównym, a po przesunięciu myszy na sam dół innego ekranu Dok przenosi się tam.
+- **Szukaj**, **Menu aplikacji** (edycja programów widocznych w programie uruchamiającym i wyszukiwaniu, użycie opisano niżej), **Asystent**, **Powiadomienia**.
+  - **Menu aplikacji**: po lewej są kategorie (Wszystkie, Narzędzia, Biuro, Dokumenty, Rozrywka, Produktywność, Inne, Ukryte, każda z liczbą programów), po prawej programy z tej kategorii,
+    w prawym górnym rogu można przełączać widok **lista** lub **ikony**, w lewym górnym rogu jest wyszukiwanie, a sekcja **Dok** na samym dole to programy aktualnie przypięte w Doku. Wszystko można **przeciągać**:
+    - Przeciągnij program na kategorię po lewej → zmienia kategorię (przeciągnięcie na „Ukryte” ukrywa go w menu; przeciągnięcie z „Ukryte” na kategorię cofa ukrycie i umieszcza w tej kategorii).
+    - Przeciągnij w inne miejsce w tej samej kategorii (pojawia się niebieska linia wstawiania) → zmienia kolejność, a karty kategorii w programie uruchamiającym też idą według tej kolejności; te, których nie układano, są dalej, według nazwy.
+    - Przeciągnij do sekcji Dok na dole → zachowuje w Doku; przeciąganie w lewo i w prawo w sekcji Dok → zmienia kolejność; przeciągnięcie poza sekcję Dok → usuwa z Doku. Dok zmienia się natychmiast.
+    - Podczas przeciągania jest półprzezroczysta ikona podążająca za kursorem, cel, który się podświetla, linia wstawiania i mała etykieta wyjaśniająca, co się stanie po puszczeniu; Esc anuluje.
+    - **Prawy przycisk** (na programie): Otwórz, Edytuj… (Enter), Zmień nazwę… (F2), Kopiuj jako program własny, Zachowaj w Doku/Usuń z Doku, Ukryj w menu/Cofnij ukrycie,
+      Przenieś do kategorii (bieżąca jest zaznaczona), Przywróć domyślne systemowe (tylko po zmianie programu systemowego), Usuń… (Delete; można usunąć tylko programy dodane przez Ciebie, po potwierdzeniu, razem z jego ustawieniami w Doku, kategorii i kolejności;
+      programy dostarczone przez system są szare, użyj zamiast tego „Ukryj w menu”).
+      W pustym miejscu: Dodaj aplikację lub polecenie… (Ctrl+N), Pokaż ukryte programy, Przywróć wszystko… (nazwy, ikony, ukrycie, kategorie i kolejność wszystkich programów wracają do domyślnych systemowych, a programy dodane przez Ciebie i Dok pozostają bez zmian).
+      Na kategorii po lewej: Sortuj według nazwy (czyści własną kolejność); na „Ukryte”: Cofnij ukrycie wszystkich. W sekcji Dok: Przesuń w lewo, Przesuń w prawo, Usuń z Doku, Przywróć domyślny Dok, Wyczyść Dok.
+    - **Klawiatura**: klawisze strzałek przesuwają zaznaczenie, Home/End, Enter edytuje, F2 zmienia nazwę, Delete ukrywa (w przypadku programu dodanego przez Ciebie usuwa, po potwierdzeniu), Ctrl+N dodaje, Esc anuluje przeciąganie lub zaznaczenie.
+    - **Dodawanie**: „Nowy…” w prawym górnym rogu lub Ctrl+N; wpisz nazwę, polecenie (wymagane), opis, ikonę, kategorię, „Karta programu uruchamiającego”, czy uruchamiać w terminalu, a po zapisaniu program jest w programie uruchamiającym i wyszukiwaniu.
+      Programy dodane przez Ciebie są zapisywane w `~/.local/share/applications/pomelo-custom-*.desktop` (ze znacznikiem `X-Pomelo-Custom=true`); nazwa i polecenie nie mogą być puste ani zawierać znaków sterujących, takich jak nowy wiersz.
+      Zmiana programu systemowego (nazwy, ukrycia, kategorii…) powoduje tylko umieszczenie kopii w Twoim własnym folderze i nie zmienia plików systemu; „Przywróć” to usunięcie tej kopii.
+    - Obecnie są tylko wymienione wyżej sześć kategorii i nie można tworzyć własnych.
+    - Zapisane w `~/.config/pomelo/settings.conf`: `launcher.cat.<ID programu>` (kategoria 0～5, brak oznacza automatyczną), `launcher.order.<0～5>` (ID programów tej kategorii oddzielone przecinkami, ustawione na początku),
+      `dock.apps` (programy przypięte w Doku; gdy wszystkie usunięto, zapisuje się `-`), `appmenu.grid` (1 = widok ikon).
+- **Dźwięk**, **Kamera** (kamera wideo), **Klawiatura**, **Mysz i gładzik**, **Czas przed ekranem**.
+- **Użytkownicy i grupy**, **Ekran logowania**, **Drukarki i skanery**, **Sieć**, **Bluetooth**, **Zasilanie**.
+
+Ustawienia wymagające uprawnień administratora otwierają okno z hasłem.
+
+![Wygląd: tryb ciemny, kolor akcentu, rozmiar tekstu, położenie przycisków okna](圖/11-外觀.png)
+
+### Sieć, Wi-Fi dla przedsiębiorstw i VPN
+
+Ustawienia systemu → „Sieć”: u góry są karty sieciowe (przewodowa, Wi-Fi), poniżej po kolei VPN i pobliskie sieci Wi-Fi; każda pozycja ma menu prawego przycisku (karta sieciowa: Szczegóły; Wi-Fi: Połącz, Zapomnij tę sieć; VPN: Połącz/Rozłącz, Łącz automatycznie, Edytuj, Usuń).
+
+- **Wi-Fi dla przedsiębiorstw (WPA-Enterprise)**: sieci na liście ze znacznikiem „Enterprise” i napisem 802.1X pod spodem, do których loguje się kontem firmowym lub szkolnym. Pierwsze kliknięcie otwiera stronę ustawień:
+  metoda EAP (PEAP lub TTLS), uwierzytelnianie fazy 2 (MSCHAPv2 lub PAP), tożsamość, hasło, tożsamość anonimowa (opcjonalnie) oraz certyfikat serwera (CA) —
+  najbezpieczniej wybrać plik certyfikatu od administratora sieci; po wybraniu „Nie weryfikuj” ktoś może podszyć się pod tę sieć i wyłudzić hasło, na ekranie pojawi się czerwone ostrzeżenie, a przy łączeniu zapytamy jeszcze raz.
+  Gdy połączenie się nie uda (na przykład błędne hasło), nie zostanie błędna konfiguracja, a po poprawieniu można od razu spróbować ponownie.
+- **VPN**: obsługiwane są WireGuard i OpenVPN (nie L2TP, PPTP, IPsec; takie VPN już istniejące w NetworkManager nadal są wyświetlane i można je łączyć, rozłączać i usuwać).
+  - **Importowanie**: kliknij „Importuj konfigurację WireGuard” i wybierz `.conf` albo „Importuj konfigurację OpenVPN” i wybierz `.ovpn` (w sesji X11 można też przeciągnąć plik bezpośrednio do okna).
+    Po zaimportowaniu strona ustawień tego VPN otwiera się automatycznie.
+  - **Strona ustawień**: duży przycisk u góry łączy/rozłącza; „Łącz automatycznie”; „Po połączeniu kieruj cały ruch przez VPN” (po wyłączeniu przez VPN idzie tylko ruch do sieci wewnątrz VPN;
+    w WireGuard cały ruch jest kierowany tylko wtedy, gdy AllowedIPs w pliku konfiguracji zawiera 0.0.0.0/0); nazwa i DNS; jeśli OpenVPN wymaga nazwy użytkownika i hasła, wpisz je w „Nazwa użytkownika i hasło”.
+    Dopiero po włączeniu „Zapamiętaj hasło” zostanie zapisane; jeśli nie jest zapamiętywane, trzeba je wpisywać przy każdym połączeniu.
+  - **Obsługa haseł**: hasła do VPN i Wi-Fi dla przedsiębiorstw nie pojawiają się w parametrach poleceń (nie widać ich w `ps`): zapisywane idą przez standardowe wejście edytora nmcli,
+    a tylko łączone bez zapisywania idą przez plik tymczasowy z uprawnieniami 0600 (w `$XDG_RUNTIME_DIR`, po użyciu usuwany). Hasła OpenVPN zawierającego przecinek lub ukośnik odwrotny nie da się zapamiętać (ograniczenie formatu nmcli), więc wyłącz „Zapamiętaj hasło”.
+  - **Brakujące pakiety**: OpenVPN wymaga `network-manager-openvpn` (w Fedorze i Rocky nazywa się `NetworkManager-openvpn`; zainstaluj tylko podstawowy, bez wersji `-gnome`).
+    Jeśli go nie ma, miejsce importu OpenVPN zamienia się w przycisk „Zainstaluj” (instaluje z uprawnieniami administratora). WireGuard wymaga tylko modułu WireGuard w jądrze (jest w Linuksie od 5.6), nie trzeba instalować osobnego pakietu.
+<!--if rocky-->
+    `NetworkManager-openvpn` i `openvpn` w Rocky 9 są w EPEL; jeśli EPEL nie jest włączone, najpierw wykonaj `sudo dnf install epel-release`.
+<!--endif-->
+
+### Lekarz systemu i kontrola kondycji
+
+Kontrola kondycji została włączona do „Lekarza systemu” (Menu aplikacji → Lekarz systemu; otwierają go także „Lekarz systemu (kontrola stanu)” w Ustawieniach systemu, „Sprawdź sieć” w ustawieniach sieci,
+„Znajdź przyczynę” w Monitorze aktywności i „Sprawdź baterię” na stronie zasilania). Na karcie „Kontrola” kliknij „Sprawdź teraz”, a w ciągu około 20 sekund do dwóch minut sprawdzonych zostanie osiem kategorii;
+na górze karta stanu podaje wniosek i postęp, a poniżej każda kategoria ma osobną kartę; czerwony oznacza wymagające działania, pomarańczowy — warte uwagi; kliknij, aby zobaczyć, co znaleziono w każdej pozycji, dlaczego to ważne i co zalecamy zrobić.
+Każda pełna kontrola trafia do historii: karta „Trend” pokazuje przebieg i prognozy, karta „Diagnozuj” znajduje przyczynę spowolnienia, a karta „Bezpieczeństwo” — połączenia, logowania i zaporę.
+Wiersz poleceń: `pomelo-doctor --check [kategorie…] [--json] [--admin]` (dawne `pomelo-system --check` przekazuje do niego).
+
+![Kontrola kondycji: wniosek i stan ośmiu kategorii](圖/40-健康檢查.png)
+
+- **Sieć**: sprawdza od tego komputera aż do internetu (usługa sieciowa → przełącznik Wi-Fi → karta sieciowa → IP → router → DNS → internet),
+  mówi, gdzie się urywa; sprawdza też, czy Wi-Fi jest szyfrowane, siłę sygnału, zatłoczenie kanału, VPN i serwer proxy. „Sprawdź sieć” w ustawieniach sieci to ta sama kontrola.
+- **Zabezpieczenia**: aktualizacje zabezpieczeń, zapora, które usługi są dostępne z sieci (niebezpieczne, jak bazy danych i interfejs zarządzania Dockera, są oznaczone na czerwono),
+  ustawienia logowania SSH, grupa docker, automatyczne logowanie, automatyczna blokada ekranu, szyfrowanie dysku, bezpieczny rozruch, AppArmor/SELinux,
+  programy uruchamiane automatycznie przy logowaniu, podejrzane programy (uruchamiane z folderu tymczasowego, podszywające się pod jądro systemu, znane koparki kryptowalut), klucze prywatne SSH bez ochrony hasłem.
+  Po kliknięciu „Sprawdź też te (wymagane hasło administratora)” sprawdzane są także: konta bez hasła, hasła zaszyfrowane starą metodą, ustawienia sudo bez wpisywania hasła,
+  programy setuid nienależące do żadnego pakietu i liczba nieudanych logowań SSH w ciągu ostatnich 24 godzin. Ta część tylko odczytuje, wynik zawiera wyłącznie wnioski (nazwy kont), a hasła nie są odczytywane.
+- **Aktualizacje systemu i oprogramowania**: czy wersja systemu jest jeszcze wspierana (po zakończeniu wsparcia nie ma aktualizacji zabezpieczeń), ile jest aktualizacji, jak dawno odświeżono listę pakietów,
+  czy włączone są automatyczne aktualizacje zabezpieczeń, czy są pakiety zainstalowane do połowy, czy trzeba uruchomić ponownie, aby dokończyć aktualizację, aktualizacje oprogramowania sprzętowego.
+- **Uruchamianie i stabilność**: usługi, które nie wystartowały lub ciągle się restartują, ostatnie awarie programów, błędy odczytu i zapisu dysku, jak długo trwa rozruch i najwolniejsze kroki,
+  czy dziennik systemowy nie jest za duży, czy dysk nie jest prawie pełny, czy czas jest automatycznie korygowany.
+- **Usługi systemowe**: jeśli zainstalowane są SSH, Apache, Nginx, MySQL/MariaDB, PostgreSQL, Docker, Redis, MongoDB, Samba,
+  sprawdza, czy działają, czy porty, które powinny nasłuchiwać, nasłuchują, i czy nie ulegają ciągłym awariom; kiedy wygasają certyfikaty stron; czy kontenery Dockera nie restartują się w kółko.
+  Gdy „strona się nie otwiera”, zacznij od tego miejsca.
+- **Wolny komputer**: pomiar przez 1,5 sekundy, czy nie wyrabia procesor, pamięć czy dysk i który program; czy procesor nie przegrzewa się i nie zwalnia,
+  czy w tle nie trwa aktualizacja lub indeksowanie, czy ostatnio system nie zakończył siłą programów z powodu braku pamięci. „Znajdź przyczynę” w Monitorze aktywności to też to.
+- **Sprzęt i sterowniki**: procesor, pamięć, płyta główna i BIOS tego komputera; czy karta graficzna używa sterownika (jeśli nie, obraz jest rysowany procesorem i jest wolniej),
+  urządzenia bez sterownika, brakujące oprogramowanie sprzętowe, brak wyjścia dźwięku, częste nieudane połączenia USB, kondycja dysku.
+- **Bateria** (laptop): kondycja (jaki ułamek pierwotnej pojemności pozostał), liczba cykli ładowania, limit ładowania. Strona „Zasilanie i blokada ekranu” też ma „Sprawdź baterię”.
+- **Dysk**: kondycja i porządkowanie są w „Pamięć masowa”, a kliknięcie tu otwiera ją.
+
+Kontrola tylko odczytuje. Pozycje z metodą naprawy mają po prawej przycisk (na przykład „Włącz zaporę”, „Użyj publicznego DNS”, „Zachowaj tylko ostatnie 500 MB” dziennika);
+po kliknięciu u góry ekranu najpierw pojawi się pytanie „Czy …?” z opisem, co zostanie zrobione, a wykona się dopiero po potwierdzeniu; wymagające uprawnień administratora otwierają okno z hasłem.
+
+**Skanowanie antywirusowe**: na karcie „Skanowanie antywirusowe” po lewej stronie Lekarza systemu (dawna strona skanowania antywirusowego z Ustawień systemu została tam przeniesiona); można też kliknąć prawym przyciskiem folder w menedżerze plików → „Skanuj antywirusowo…” albo powiedzieć Pomi „przeskanuj antywirusowo”.
+Używany jest otwartoźródłowy ClamAV, a przy pierwszym użyciu zapytamy, czy go zainstalować (program około 30 MB, definicje wirusów około 230 MB, po instalacji aktualizują się automatycznie w tle).
+Wybierz skanowanie „Pobrane”, całego folderu domowego lub urządzenia zewnętrznego; podczas skanowania priorytet jest obniżony, więc nie przeszkadza w używanych programach; zużywa około 1～1,5 GB pamięci.
+Znalezione pliki można poddać „Kwarantannie” (przeniesienie do obszaru kwarantanny z odebranymi uprawnieniami, później można je przywrócić) albo trwale usunąć w obszarze kwarantanny (po potwierdzeniu).
+ClamAV najlepiej wykrywa wirusy dla Windows i warto nim przeskanować pendrive’y lub pobrane pliki, zanim zostaną dane komuś na komputerze z Windows; działa tylko po kliknięciu skanowania,
+nie monitoruje stale w tle, a skuteczność wykrywania jest niższa niż w komercyjnych programach antywirusowych, więc traktuj to jako dodatkową warstwę ochrony. Strona skanowania antywirusowego pokazuje, ile dni temu zaktualizowano definicje wirusów,
+po ponad tygodniu przypomina, a „Aktualizuj definicje wirusów” aktualizuje je od razu.
+
+**Lista pakietów (SBOM)**: karta „Pakiety i luki” po lewej stronie Lekarza systemu (dawna strona listy pakietów z Ustawień systemu została tam przeniesiona). Lista pokazuje, jakie pakiety są zainstalowane na tym komputerze — nazwa, wersja, licencja, jednozdaniowy opis,
+z możliwością wyszukiwania; „Eksportuj” zapisuje w folderze „Pobrane” plik CycloneDX 1.5 JSON (standardowy format często używany w narzędziach bezpieczeństwa i audytach) lub CSV.
+Aby sprawdzić, czy zainstalowane pakiety mają znane luki (CVE), kliknij „Pobierz dane o lukach”: cała publiczna lista luk samej dystrybucji zostanie pobrana na ten komputer
+(Ubuntu około 11 MB, Debian około 6 MB, Rocky około 6 MB) i porównana lokalnie, bez wysyłania Twojej listy pakietów; aby później odświeżyć dane, kliknij jeszcze raz,
+po ponad tygodniu przypomina. Wynik porównania jest dwojakiego rodzaju: **Dostępna aktualizacja** (czerwona lampka) oznacza, że poprawka już wyszła i należy zainstalować aktualizację oprogramowania; **dystrybucja nie wydała jeszcze poprawki**
+(niebieska lampka) to zwykle niskie ryzyko lub ocena w toku, a po wydaniu poprawki pojawi się w aktualizacjach oprogramowania. Po kliknięciu pakietu widać dla każdego CVE powagę, opis i wersję z poprawką,
+a „Szczegóły” otwiera stronę luki w dystrybucji. Kontrola zabezpieczeń zyskuje też pozycję „Znane luki”. Terminal: `pomelo-system --sbom` (tekst),
+`--sbom --json` (CycloneDX), `--sbom --csv`, `--sbom --update` (aktualizuje dane o lukach).
+<!--if fedora-->
+Fedora nie ma publicznych danych o lukach dla poszczególnych pakietów, więc porównanie opiera się na informacjach o aktualizacjach dnf i może wypisać tylko luki, dla których poprawka już jest.
+<!--endif-->
+<!--if rocky-->
+W Rocky najpierw włącz repozytorium EPEL (`sudo dnf install epel-release`), aby można było zainstalować ClamAV.
+<!--endif-->
+
+Sprawdzać można też w terminalu: `pomelo-system --check` (wszystko), `pomelo-system --check network security` (tylko wybrane kategorie),
+a z `--json` wynik jest w formie czytelnej dla programów.
+
+### Wygaszacz ekranu
+
+Po pewnym czasie bezczynności Pomelo zakrywa ekran obrazem (chroni prywatność i pozwala odpocząć panelowi). W **Ustawienia systemu → Wygaszacz ekranu** (lub poleceniem `pomelo-screensaver --settings`) możesz:
+
+- Włączyć lub wyłączyć go oraz wybrać „Uruchom po bezczynności przez” (1, 2, 5, 10, 15, 30 minut lub nigdy).
+- Wybrać jeden z siatki miniatur: **Zegar** (powoli się porusza, aby uniknąć wypalenia ekranu), **Pokaz slajdów ze zdjęć** (folder „Obraz” lub wybrany przez Ciebie; obsługa JPEG, PNG, WebP, GIF, uszkodzone obrazy są automatycznie pomijane),
+  **Pomi**, **Płynące kolory**, **Rozgwieżdżone niebo**, **Bąbelki**, **Wiadomość tekstowa**, **Czysta czerń** lub za każdym razem **Losowy**. Kliknij „Podgląd”, aby zobaczyć go na pełnym ekranie, a dowolny klawisz zamyka podgląd.
+- Wybrać, czy przy wyjściu wymagane jest hasło: domyślnie „Zgodnie z czasem blokady”; przy „Zawsze pytaj o hasło” po poruszeniu myszą najpierw pojawia się ekran blokady, a pulpit nie jest odsłonięty.
+- Na baterii można go nie uruchamiać albo zmienić na czystą czerń; nie uruchamia się podczas odtwarzania wideo ani w programach na pełnym ekranie; niewielkie drżenie myszy (wstrząs biurka) go nie budzi.
+
+Kolejność po bezczynności to: **wygaszacz ekranu → blokada ekranu → wyłączenie ekranu → hibernacja**; czasy pierwszych trzech widać zarówno na stronie „Zasilanie i blokada ekranu”, jak i „Wygaszacz ekranu”,
+a przy sprzecznych ustawieniach (na przykład ekran wyłącza się wcześniej niż startuje wygaszacz) pojawia się podpowiedź. Polecenia: `pomelo-screensaver --preview --kind nazwa-zegara`, `--list`, `--lock-now`.
+Możesz też powiedzieć Pomi „uruchom wygaszacz ekranu”, „zmień wygaszacz ekranu na zdjęcia”, „uruchom wygaszacz ekranu za 10 minut”.
+
+## 7. Metody wprowadzania
+
+Pomelo ma własne metody wprowadzania, które działają od razu po instalacji; nie trzeba osobno instalować fcitx ani ibus.
+
+- **Przełączanie między metodą wprowadzania a angielskim**: stuknij Shift jeden raz lub naciśnij Ctrl+Spacja. Po prawej stronie paska menu widać bieżącą metodę wprowadzania (na przykład „注”), a przy angielskim „EN”.
+- **Wybór znaków**: po wpisaniu zhuyin naciśnij spację lub ↓, aby otworzyć kandydatów. Naciśnij 1～9, aby wybrać; można też przesuwać podświetlenie klawiszami ←→ i zatwierdzić Enter,
+  albo kliknąć myszą i przewijać kółkiem. Gdy nie ma kandydatów, Enter wysyła tekst.
+- **Pełna szerokość/połowa szerokości**: Shift+Spacja.
+- **Ustawienia**: „Ustawienia systemu → Język i wprowadzanie”, gdzie można wybrać układ klawiatury zhuyin (standardowy, Hsu, Eten, Pinyin…) i liczbę kandydatów na stronę.
+
+![Po wpisaniu zhuyin naciśnij ↓, aby otworzyć kandydatów, i naciśnij 6, aby zamienić na „柚”](圖/10-注音輸入.png)
+
+**Metody wprowadzania dla innych języków**: kliknij je w „Pomelo Input” w „Język i wprowadzanie”, aby je włączyć; można włączyć kilka jednocześnie
+i przełączać je kolejno klawiszami Ctrl+Shift+Spacja albo kliknąć wskaźnik po prawej stronie paska menu, aby wybrać.
+- **Pinyin (uproszczony), Cangjie, Quick, Jyutping**: przy pierwszym włączeniu najpierw instalowany jest silnik Rime (otwiera się terminal i trzeba podać hasło), a następnie ze strony internetowej pobierany jest słownik
+  (Pinyin około 10 MB, Jyutping około 22 MB), po pobraniu włącza się automatycznie; przed pierwszym pisaniem przygotowanie słownika zajmuje kilkanaście sekund.
+- **Japoński**: wpisz romaji (na przykład nihongo), naciśnij spację, aby zamienić na kanji, i Enter, aby wysłać; ←→ przechodzi do innego segmentu, Shift+←→ zmienia długość segmentu, F7 zamienia na katakanę.
+- **Koreański**: dwuzestawowy (domyślny), trójzestawowy lub romanizacja.
+- **Wietnamski**: Telex (domyślny) lub VNI; na przykład wpisanie w Telex „Vieetj Nam” daje „Việt Nam”. Nie trzeba instalować osobno.
+- Jeśli sam jeszcze nie wybrano, zostanie włączona jedna zgodnie z językiem interfejsu: dla tradycyjnego chińskiego zhuyin, dla uproszczonego chińskiego pinyin, dla Hongkongu Cangjie i Quick, a dla japońskiego, koreańskiego i wietnamskiego ich własne metody wprowadzania.
+<!--if rocky-->
+- Rocky 9 nie ma silnika Rime, więc Pinyin, Cangjie, Quick i Jyutping nie działają.
+<!--endif-->
+
+Programy Qt (na przykład VLC, VirtualBox) także umożliwiają pisanie (od 0.33, przez wbudowaną w Qt wtyczkę IBus, bez osobnej instalacji).
+Przy ekranie logowania Pomelo programy wyświetlane bezpośrednio przez Wayland, takie jak GTK, Qt, Firefox i przeglądarka Pomi, także umożliwiają pisanie (od 0.40), a pasek wyboru znaków również podąża za kursorem tekstu;
+pola haseł są automatycznie pomijane przy konwersji. Przy dotychczasowym ekranie logowania programy GTK4 piszą przez mały pakiet ibus-gtk4 (instalowany razem z przeglądarką Pomi).
+
+**Ograniczenie**: programy w wersjach Flatpak i Snap (na przykład VLC zainstalowany ze sklepu z oprogramowaniem) mają własne środowisko i nie mogą jeszcze używać metody wprowadzania Pomelo.
+Aby pisać po chińsku w tych programach, użyj zamiast tego:
+<!--if deb-->
+Fcitx 5 (`sudo apt install fcitx5 fcitx5-chewing`), a potem w „Język i wprowadzanie” zmień platformę metod wprowadzania na Fcitx 5.
+<!--endif-->
+<!--if fedora-->
+Fcitx 5 (`sudo dnf install fcitx5 fcitx5-chewing fcitx5-gtk3 fcitx5-qt5`), a potem w „Język i wprowadzanie” zmień platformę metod wprowadzania na Fcitx 5.
+<!--endif-->
+<!--if rocky-->
+IBus (`sudo dnf install ibus ibus-chewing`; Chewing jest w EPEL; Rocky 9 nie ma Fcitx 5), a potem w „Język i wprowadzanie” zmień platformę metod wprowadzania na IBus.
+<!--endif-->
+
+**Język interfejsu**:
+- Zmień go w „Język i wprowadzanie”; zadziała po ponownym zalogowaniu. Dostępnych jest 14 języków: chiński tradycyjny, angielski, chiński uproszczony, japoński, koreański, francuski, niemiecki, hiszpański, włoski, portugalski brazylijski, rosyjski, wietnamski, tajski, indonezyjski.
+- Tajski interfejs wymaga tajskiej czcionki (domyślna Noto Sans CJK nie ma tajskich glifów i bez tajskiej czcionki cały interfejs będzie składał się z kwadratów): przy instalacji `pomelo-desktop` jest ona zalecana razem z nim (w Debianie/Ubuntu `fonts-tlwg-loma-ttf`, w Fedorze/Rocky `google-noto-sans-thai-fonts`; może też być Noto Sans Thai z `fonts-noto-core`); kto instaluje tylko pojedynczy pakiet, musi dodać ją sam.
+- **Układ tekstu (0.43)**: arabski, hebrajski, hindi, bengalski, tajski i wietnamski są składane za pomocą HarfBuzz/FriBidi (pismo łączone, ligatury, nakładanie znaków tonów i samogłosek, kolejność od prawej do lewej);
+  wymagane są odpowiednie czcionki Noto (`fonts-noto-core` w Debianie/Ubuntu; `google-noto-sans-arabic-fonts`, `-hebrew-`, `-devanagari-`, `-bengali-`, `-thai-fonts` w Fedorze/Rocky; są zalecane razem przy instalacji `libpomelo0`),
+  a tekst bez czcionki jest wyświetlany jako kwadraty, bez awarii. Gdy językiem interfejsu jest arabski lub hebrajski, cały interfejs jest odbity od prawej do lewej (przyciski, pasek boczny, paski przewijania, pasek menu i Dok zamieniają się stronami);
+  edytor tekstu (pomelo-edit) obsługuje edycję od prawej do lewej i tekstu mieszanego: kierunek każdego wiersza określa pierwszy znak o silnym kierunku, można też przełączać Ctrl＋lewy Shift (od lewej do prawej) lub Ctrl＋prawy Shift (od prawej do lewej), a ponowne naciśnięcie wraca do automatycznego; klawisze strzałek lewo/prawo podążają za kierunkiem na ekranie. Edytor dokumentów, arkusz i prezentacja na razie gwarantują tylko „poprawne wyświetlanie”, a przesuwanie kursora i zaznaczanie nie jest jeszcze kompletne; terminal nie obsługuje kierunku od prawej do lewej. Gdy językiem interfejsu jest arabski, strona „Język i wprowadzanie” ma przełącznik „Używaj wschodnich cyfr arabskich” (domyślnie wyłączony, używa 0–9; po włączeniu cyfry na ekranie są wyświetlane jako ٠–٩, zmieniają się też cyfry w nazwach plików i ścieżkach; działa po ponownym zalogowaniu). Szczegóły w `docs/多語系與文字排版.md`.
+<!--if deb-->
+- Języki, których system jeszcze nie ma, są generowane przez otwarcie terminala z `sudo locale-gen`.
+<!--endif-->
+<!--if rpm-->
+- Dla języków, których system jeszcze nie ma, otwiera się terminal, aby zainstalować odpowiedni `glibc-langpack-język`.
+<!--endif-->
+
+## 8. Asystent „Pomi”
+
+Pomi to mały robot, który spaceruje po pulpicie, a za nim stoi sztuczna inteligencja działająca na Twoim komputerze. To, co mówisz, nie jest wysyłane do internetu; połączenie z siecią jest nawiązywane tylko przy sprawdzaniu pogody i wyszukiwaniu w przeglądarce (jeśli chcesz, aby mógł więcej, możesz sam włączyć „mózg online”, zob. koniec tego rozdziału).
+
+- **Pierwsze użycie**: przejdź do „Ustawienia systemu → Asystent” i kliknij „Pobierz”, aby pobrać model AI.
+  - Wersja lekka ma około 1,1 GB; na komputerach z 12 GB pamięci lub więcej domyślnie jest wersja standardowa, około 2,5 GB.
+  - Wystarczy pobrać raz.
+- **Wywołanie**: kliknij Pomi, naciśnij Super+Shift+Space albo wpisz pytanie w wyszukiwaniu i wybierz „Zapytaj asystenta”.
+- **Mówienie**: kliknij mikrofon po prawej stronie pola wprowadzania w dymku lub naciśnij Super+Shift+V i powiedz od razu „otwórz terminal”, „ustaw głośność na 30”.
+  - Po wypowiedzeniu zrób chwilę przerwy (około sekundy), a wyśle się automatycznie; aby skończyć wcześniej, kliknij mikrofon jeszcze raz, a aby zrezygnować, naciśnij Esc.
+  - Przy pierwszym użyciu kliknij „Pobierz” przy „Wprowadzanie głosowe (mikrofon)” w ustawieniach asystenta (około 264 MB); potem wszystko działa całkowicie offline: dźwięk jest rozpoznawany tylko na Twoim komputerze i po rozpoznaniu usuwany.
+  - W ustawieniach możesz kliknąć „Wypróbuj”, aby przetestować mikrofon; możesz też zmienić na „po wysłuchaniu najpierw wstaw do pola wprowadzania” i wysłać Enter po sprawdzeniu lub poprawieniu.
+  - Obsługiwane są mandaryński, kantoński, angielski, japoński i koreański. Gdy słowo zostanie usłyszane jako homofon (na przykład „終端機” jako „中斷劑”), nazwy programów, popularne polecenia
+    i nazwy plików w „Dokument”, „Pulpit” i „Pobrane” są automatycznie poprawiane.
+
+  ![Pomi słucha: pole wprowadzania rusza się razem z dźwiękiem, a po krótkiej przerwie wysyła się automatycznie](圖/22-小柚用說的.png)
+- **Sprawdzenie komputera**: przy pierwszym otwarciu Pomi ma przyciski „Uruchom kontrolę bezpieczeństwa”, „Sprawdź mój komputer”, „Co jest nie tak z siecią?”, „Dlaczego mój komputer jest wolny?”, które możesz kliknąć od razu;
+  możesz też powiedzieć „nie mogę wejść do internetu”, „czy są aktualizacje”, „uruchamianie jest wolne”, „strona się nie otwiera”, „kondycja baterii”. Pomi uruchamia odpowiednią kategorię „Kontroli kondycji”
+  i zestawia dla Ciebie pozycje wymagające działania lub uwagi wraz z zaleceniami; po powiedzeniu „otwórz kontrolę kondycji” otwiera się Lekarz systemu, gdzie na karcie „Kontrola” możesz kliknąć przyciski napraw.
+  Sama kontrola to napisany program, a nie AI wymyślająca polecenia, więc wynik nie jest zgadywany.
+- **Szybkie polecenia**: popularne wyrażenia nie czekają na model i są wykonywane natychmiast. Na przykład:
+  - Otwieranie programów, stron, plików: „otwórz terminal”, „otwórz przeglądarkę i wejdź na Yahoo”, „otwórz ofertę w Dokumentach”, „otwórz dokument zadania”
+  - Zamykanie i przełączanie programów: „zamknij terminal”, „zamknij przeglądarkę”, „przełącz na Firefoksa”, „zminimalizuj kalkulator” (jeśli ten sam program ma kilka okien, zamykane są razem)
+  - Dopisywanie tekstu na końcu pliku tekstowego: „dopisz na końcu zadania.txt kup mleko”, „dodaj ‘zapłacić rachunek za telefon’ na końcu zadań”;
+    jeśli powiesz tylko „dopisz tekst na końcu dokumentu a”, Pomi zapyta, co dodać. „Ten plik” oznacza plik aktualnie oglądany w edytorze tekstu.
+  - Zmiana ustawień: „ustaw głośność na 30”, „włącz tryb ciemny”
+  - Przypomnienia i wyszukiwanie: „przypomnij mi o przerwie za 10 minut”, „jaki jest dzisiaj dzień tygodnia”, „pogoda w Tajpej”
+  - Powitania i proste pytania: „cześć”, „kim jesteś”, „jakim jesteś modelem”, „co potrafisz”, „dziękuję”
+  - Gdy znalezionych zostanie kilka plików, są wypisywane; kliknij jeden lub powiedz „drugi”, aby otworzyć.
+- **Złożone pytania**: pozostałe pytania obsługuje model; na zwykłym komputerze około 1～5 sekund.
+- **Przy działaniach na plikach najpierw pytamy**: przed utworzeniem, dopisaniem tekstu na końcu pliku, skopiowaniem, przeniesieniem lub wyrzuceniem do kosza zawsze najpierw pojawia się okno potwierdzenia.
+  - Istniejące pliki nie są nadpisywane ani od razu usuwane.
+  - Tekst można dopisać tylko na końcu zwykłych plików tekstowych (.txt, .md itp.); Word i PDF nie mogą jeszcze być zmieniane. Jeśli plik w edytorze tekstu ma niezapisane zmiany, Pomi poprosi Cię, abyś najpierw zapisał.
+- **Styl i dźwięk**: w ustawieniach asystenta możesz wybrać:
+  - Sześć schematów kolorów, każdy z wersją ciemną.
+  - Kolor oczu, efekty dźwiękowe.
+  - Czytanie odpowiedzi na głos. Za pierwszym razem trzeba pobrać około 90 MB mowy offline. Chiński głos jest kobiecy, z akcentem kontynentalnym; dla japońskiego i tajskiego na razie nie ma mowy offline.
+
+- **Mózg online (opcjonalnie, domyślnie wyłączony)**: w sekcji „Mózg” w „Ustawienia systemu → Asystent” zmień „Lokalny (domyślnie)” na „Online”, a Pomi będzie mógł używać AI online do odpowiadania na złożone pytania,
+  a także zrobić więcej: wyszukiwać informacje, czytać strony internetowe, czytać wskazane przez Ciebie pliki tekstowe, zmieniać tapetę oraz (tylko po osobnym zaznaczeniu) wykonywać polecenia.
+  - Potrzebny jest własny klucz API: działają usługi zgodne z OpenAI (OpenAI, OpenRouter, Groq, DeepSeek lub własny Ollama itp.), Claude (Anthropic) i Google Gemini.
+    Zarejestruj się na stronie dostawcy, utwórz klucz API, ustaw płatność, wklej klucz w „Klucz API” w ustawieniach i kliknij „Testuj połączenie”, aby potwierdzić.
+  - Przed przełączeniem na „Online” najpierw pojawia się wyjaśnienie, a włączenie następuje dopiero po Twojej zgodzie; w każdej chwili można wrócić do trybu lokalnego. Pytania, które wpisujesz, i informacje, które Pomi odczytuje, aby odpowiedzieć (nazwy plików, stan systemu, treść stron…), są wysyłane do wybranego dostawcy;
+    popularne polecenia, takie jak „otwórz terminal” i „ustaw głośność na 30”, nadal są obsługiwane tylko na Twoim komputerze. Pomi nie dołącza automatycznie całego pliku, schowka ani zrzutów ekranu; przed odczytem pliku zawsze najpierw pyta.
+  - Klucz jest zapisywany tylko na Twoim komputerze (w `~/.config/pomelo`, czytelny tylko dla Twojego konta). Usługi online zwykle rozliczają się według użycia, a koszty ponosi Twoje konto.
+  - Działania takie jak instalacja pakietów, wyłączenie komputera, zapis plików, zmiana tapety i wykonywanie poleceń zawsze najpierw pokazują okno potwierdzenia, nawet jeśli zażąda ich AI online, a Ty klikasz.
+  - Bez połączenia z siecią automatycznie przełącza się na model lokalny (można to wyłączyć w ustawieniach). Szczegóły w „Mózg online” w `docs/AI小幫手.md`.
+
+![Pomi: „jaki jest dzisiaj dzień tygodnia” odpowiada od razu; gdy znaleziono dwie oferty, wypisuje je do wyboru](圖/08-小柚.png)
+
+## 9. Zrzuty ekranu i nagrywanie ekranu
+
+- **Super+Shift+3**: cały ekran.
+- **Super+Shift+4**: zaznaczony obszar.
+- **Super+Shift+5**: pasek narzędzi (zrzuty i nagrywanie).
+- **Super+Ctrl+Esc**: zatrzymanie nagrywania.
+
+Zrzuty ekranu są zapisywane w folderze „Obraz”, nagrania w folderze „Wideo”. Po zrobieniu zrzutu w prawym dolnym rogu pojawia się miniatura; kliknij ją, aby otworzyć;
+kliknij miniaturę prawym przyciskiem i wybierz „Edytuj w Paint”, aby dodać strzałki, tekst lub przyciąć (zob. „Paint” w rozdziale 10).
+
+![Pasek narzędzi zrzutów ekranu i nagrywania (Super+Shift+5)](圖/09-截圖工具.png)
+
+**Nagrywanie ekranu**
+
+Trzy przyciski z czerwoną kropką pośrodku paska narzędzi służą do nagrywania: „Nagraj cały ekran”, „Nagraj okno”, „Nagraj zaznaczenie”.
+
+- Nagrywanie okna: kliknij okno, które chcesz nagrać. Nagrywane jest położenie i rozmiar okna w chwili kliknięcia; jeśli podczas nagrywania przeciągniesz okno gdzie indziej lub zmienisz jego rozmiar, obraz nie podąży
+  (aby podążał, nagraj cały ekran albo zmontuj później).
+- Podczas nagrywania w prawym górnym rogu paska menu jest czerwony licznik czasu; jedno kliknięcie zatrzymuje nagrywanie. Prawy przycisk na liczniku otwiera pełne menu: zatrzymaj nagrywanie, wstrzymaj (wznów) nagrywanie,
+  pokaż folder z nagraniem w „Pliki”, porzuć i usuń to nagranie. Po wstrzymaniu licznik robi się pomarańczowy i staje; czas wstrzymania nie jest nagrywany;
+  po zatrzymaniu części przed i po są automatycznie łączone w jeden plik.
+- Po nagraniu w prawym dolnym rogu pojawia się miniatura (z przyciskiem odtwarzania pośrodku); kliknij, aby odtworzyć; prawy przycisk daje „Otwórz”, „Pokaż w ‘Pliki’”, „Usuń”.
+- Przycisk „Opcje” na pasku narzędzi otwiera okno ustawień: miejsce zapisu, odliczanie, mikrofon, dźwięk komputera, kursor myszy, liczba klatek na sekundę (15/30/60),
+  format pliku (Automatycznie, MP4, WebM, MKV), jakość (mały plik, standardowa, wysoka); jeśli komputer ma kamerę wideo (`/dev/video*`), jest też „Pokaż kamerę podczas nagrywania”,
+  z wyborem czterech rogów (lewy górny, prawy górny, lewy dolny, prawy dolny) i rozmiaru (mały, średni, duży); obraz z kamery jest nakładany w rogu nagrania. Ustawienia są zapamiętywane.
+- Formaty: MP4 to H.264+AAC, WebM to VP9+Opus (format wolny), a MKV może zawierać wszystko. „Automatycznie” wybiera MP4;
+  jeśli ffmpeg na komputerze nie ma kodera H.264, zapisze jako WebM i po zakończeniu nagrywania poinformuje o tym w powiadomieniu. Jeśli wybrany format jest niedostępny, również zostanie automatycznie wybrany użyteczny, zamiast się nie udać.
+- W razie problemów powiadomienie po polsku wyjaśnia: nie znaleziono mikrofonu lub kamery (ten tor nie jest wtedy nagrywany, reszta normalnie), brak miejsca na dysku (sprawdzane przed nagrywaniem;
+  gdy dysk prawie się zapełni w trakcie, plik zostanie poprawnie zapisany i nagrywanie zatrzymane, a nagrana część zostaje), nieoczekiwane zakończenie ffmpeg (to, co już nagrano, zostaje). Po błędzie nie zostają pliki o rozmiarze 0 bajtów ani nieodtwarzalne.
+
+Nagrywanie wymaga ffmpeg, który instalujesz sam osobno (Pomelo nie instaluje go wstępnie). Przy pierwszym nagrywaniu zostaniesz zapytany; kliknięcie „Zainstaluj” otwiera terminal i instaluje
+<!--if deb-->
+(`ffmpeg`; wersje w Ubuntu i Debianie zawierają libx264 i mogą zapisywać MP4).
+<!--endif-->
+<!--if fedora-->
+(`ffmpeg-free` z oficjalnego repozytorium Fedory, bez libx264; H.264 używa OpenH264; jest też VP9/Opus i można zapisywać MP4 oraz WebM).
+<!--endif-->
+<!--if rocky-->
+(najpierw dodaje EPEL i CRB, a potem instaluje `ffmpeg-free`, bez libx264; H.264 używa OpenH264; jest też VP9/Opus i można zapisywać MP4 oraz WebM).
+<!--endif-->
+
+## 10. Edytor tekstu, kalkulator, kalendarz, przeglądarka obrazów, Paint, odtwarzacz multimedialny i czytnik PDF
+
+Te programy są w programie uruchamiającym. Dwukrotne kliknięcie w menedżerze plików plików tekstowych, zdjęć, muzyki, filmów i PDF także automatycznie otwiera je w tych programach.
+
+**Edytor tekstu**
+
+![Edytor tekstu: u góry pasek menu i karty, po lewej lista plików](圖/15-文字編輯器.png)
+
+- Pasek menu u góry ma „Plik”, „Edycja”, „Widok” (można je otworzyć także Alt+F/E/V lub F10, a ←/→ przełącza menu).
+- Każdy plik ma kartę: Ctrl+N nowa karta, Ctrl+W zamknięcie, Ctrl+Tab przełączanie, Alt+1～9 od razu na kartę o danym numerze. Gdy z menedżera plików otworzysz kolejny plik tekstowy, zostanie dodany do tego samego okna;
+  aby otworzyć osobne okno, użyj „Plik → Nowe okno”.
+- Lista plików po lewej to drzewo folderów; kliknięcie otwiera plik; prawy przycisk pozwala utworzyć plik w folderze. Ctrl+B pokazuje lub ukrywa ją, a przeciągnięcie krawędzi zmienia szerokość.
+- Wyszukiwanie i zamiana: Ctrl+F szuka (wszystkie dopasowania są zaznaczone, z napisem „które/łącznie”, a Aa rozróżnia wielkość liter), F3/Shift+F3 następne/poprzednie,
+  Ctrl+H zamienia („Zamień” zmienia bieżące, „Zamień wszystko” zmienia wszystko naraz, a w razie pomyłki naciśnij Ctrl+Z, aby cofnąć).
+- Inne: Ctrl+A zaznacza wszystko, Ctrl+L przechodzi do wiersza o danym numerze, Ctrl+O otwiera plik (ścieżkę można uzupełnić klawiszem Tab), Ctrl+plus/minus rozmiar czcionki;
+  w „Widok” można wyłączyć automatyczne zawijanie wierszy i numery wierszy lub użyć czcionki o stałej szerokości.
+- Stare pliki tekstowe w Big5 są automatycznie konwertowane na poprawny chiński, a przy zapisie nadal zapisywane z powrotem w Big5; pliki z windowsowymi końcami wierszy (CRLF) również są zapisywane jako CRLF.
+- Jeśli plik został zmieniony przez inny program (na przykład gdy poprosisz Pomi o dopisanie tekstu na końcu), niezmienione karty są automatycznie przeładowywane i naciśnięciem Ctrl+Z można wrócić do poprzedniej zawartości;
+  jeśli masz tu też niezapisane zmiany, u dołu pojawi się przypomnienie „Zapis nadpisze zmiany wprowadzone gdzie indziej”.
+
+**Kalkulator**
+
+![Kalkulator: tryb naukowy, liczy w trakcie pisania](圖/12-計算機.png)
+
+- Całe działanie można wpisać bezpośrednio z klawiatury, na przykład `12*(3+4)`; górny wiersz od razu policzy wynik, a Enter lub = zatwierdza.
+- Przełącznik „Podstawowy/Naukowy”: tryb naukowy ma nawiasy, potęgi, pierwiastki, funkcje trygonometryczne, logarytmy, silnię, π; w prawym górnym rogu widać, czy używane są stopnie, czy radiany (przełączanie DEG/RAD).
+- `200+10%` zostanie obliczone jako 220 (200 plus 10% z 200).
+- Ikona zegara w prawym górnym rogu to historia obliczeń; kliknij pozycję, aby użyć jej wyniku. Ctrl+C kopiuje wynik, a Ctrl+V pozwala wkleić działanie.
+
+**Kalendarz**
+
+![Kalendarz: widok miesiąca z kalendarzem księżycowym, terminami słonecznymi i wydarzeniami wielodniowymi; po lewej mini kalendarz i lista kalendarzy](圖/45-行事曆.png)
+
+- U góry można przełączać „miesiąc, tydzień, dzień, Plan dnia” (Ctrl+1～4), „Dziś” i strzałki zmieniają datę, a kliknięcie daty w mini kalendarzu po lewej przeskakuje do niej; T wraca do dzisiaj, N dodaje wydarzenie, Ctrl+F szuka.
+- Dodawanie wydarzenia: „+ Nowe” w prawym górnym rogu, naciśnij N, dwukrotnie kliknij komórkę daty w widoku miesiąca albo w widoku tygodnia/dnia przeciągnij od razu przedział czasu (po puszczeniu otwiera się okno edycji).
+  Wydarzenie może mieć miejsce, notatki, cały dzień, strefę czasową, powtarzanie (codziennie, co tydzień w wybrane dni tygodnia, co miesiąc, co rok, z datą końcową lub liczbą powtórzeń), przypomnienia (od kilku minut do kilku dni przed wydarzeniem, można ustawić kilka).
+- Istniejące wydarzenia: dwukrotne kliknięcie edytuje, przeciągnięcie przenosi na inny czas lub datę, przeciągnięcie dolnej krawędzi zmienia długość, prawy przycisk (edytuj, kopiuj, utwórz duplikat, usuń, zmień kolor kalendarza).
+  W przypadku wydarzeń cyklicznych najpierw padnie pytanie „Tylko to” czy „Wszystkie wydarzenia”.
+- Po lewej można utworzyć wiele kalendarzy (osobisty, praca…), każdy z własnym kolorem, a kliknięcie kółka pokazuje lub ukrywa; dane to standardowe pliki `.ics` w `~/.local/share/pomelo/calendar/`,
+  a dwukrotne kliknięcie w menedżerze plików pliku `.ics` pochodzącego skądinąd (Google, wyeksportowanego z Nextcloud, załącznika poczty) otwiera okno importu.
+- Widok miesiąca zaznacza tajwańskie święta państwowe, dni wolne za święta i dni pracujące do odpracowania, a także kalendarz księżycowy i 24 terminy słoneczne (można wyłączyć w ustawieniach); kliknięcie daty i godziny w prawym górnym rogu paska menu wyświetla mini kalendarz z wydarzeniami tego dnia.
+- Przypomnieniami od zalogowania na pulpit zajmuje się program działający w tle, więc także przy zamkniętym oknie kalendarza pojawi się powiadomienie, a kliknięcie go otwiera to wydarzenie; przypomnienia pominięte, gdy komputer był uśpiony lub wyłączony, zostaną nadrobione jednorazowo po uruchomieniu.
+- Asystent: „jutro o piętnastej zebranie”, „co mam dzisiaj w kalendarzu”, „co jest w przyszłym tygodniu”. Wiersz poleceń: `pomelo-calendar --add "tytuł" --start "2026-11-20 14:00" --remind 10m`, `pomelo-calendar --list --json`.
+- Opcjonalnie można synchronizować przez CalDAV z serwerami takimi jak Nextcloud, Radicale, Synology, Fastmail (Ustawienia → CalDAV). Pełny opis (format plików, wiersz poleceń, źródła danych o świętach, obsługa synchronizacji i konfliktów) w `docs/行事曆.md`.
+
+**Lekarz systemu** (Menu aplikacji → Lekarz systemu; „Lekarz systemu (kontrola stanu)” w Ustawieniach systemu; dawna kontrola kondycji została włączona do jego karty „Kontrola”)
+
+- Kontrola: wyniki poszczególnych pozycji i przyciski napraw dla ośmiu kategorii kontroli kondycji komputera (sieć, zabezpieczenia, aktualizacje, stabilność, usługi, wydajność, sprzęt, bateria) oraz eksport wyników.
+- Skanowanie antywirusowe, Pakiety i luki: po lewej każde ma osobną kartę (dawne strony skanowania antywirusowego i listy pakietów z Ustawień systemu zostały tu przeniesione, funkcje bez zmian).
+- Przegląd: ocena kondycji, ocena ryzyka, za ile dni dysk się zapełni, trzy najważniejsze sprawy (z naprawą jednym kliknięciem, przed naprawą zawsze najpierw pytamy); „Sprawdź teraz” uruchamia pełną kontrolę ośmiu kategorii.
+- Trend: wykresy liniowe dysku, pamięci, czasu rozruchu i oceny kontroli, do wyboru 7/30/90/180 dni; czerwone punkty to dni wyraźnie nietypowe; kliknij punkt na wykresie, aby zobaczyć pakiety dodane lub zaktualizowane w okolicy tego dnia, zmiany wersji jądra i usługi, które się nie powiodły; prawy przycisk zmienia wskaźnik, zapisuje jako obraz, eksportuje raport. Gdy danych jest mniej niż 7 dni lub wahania są zbyt duże, od razu mówi „Za mało danych”, nie przewiduje na oślep.
+- Diagnozuj: gdy komputer zwalnia, kliknij „Rozpocznij diagnozę” (około 1 sekundy); wypisuje najbardziej prawdopodobne przyczyny, dowody i zalecenia oraz porównuje ze zwykłym stanem tego komputera; po zaznaczeniu „Analizuj także uruchamianie” zobaczysz, która usługa podczas rozruchu była najwolniejsza.
+- Bezpieczeństwo: lista zadań, połączenia sieciowe (kto nasłuchuje, kto się łączy), dzienniki logowania (nieudane, brute force, sudo), zapora (można włączyć, wyłączyć, zezwolić na port lub go zablokować), ustawienia i uprawnienia, połączone w jedną ocenę ryzyka. Pozycje wymagające uprawnień administratora są wykonywane dopiero po kliknięciu „Skanuj jako administrator” (tylko odczyt).
+- Ustawienia: częstotliwość próbkowania, liczba dni przechowywania historii, powiadomienia, czy zapisywać nazwy procesów (domyślnie nie), eksport raportów HTML/PDF (można zanonimizować). Dane są przechowywane tylko na tym komputerze.
+- Asystent: „komputer jest bardzo wolny”, „dlaczego wszystko się tnie”, „uruchamianie zrobiło się wolniejsze”, „na jak długo jeszcze wystarczy dysk”, „jak wygląda kontrola w tym miesiącu”. Wiersz poleceń: `pomelo-doctor --help`.
+- Kontrola włamania, dziennik, reakcja: zob. następny rozdział.
+- Utwardzanie zabezpieczeń: doprowadza system do bezpieczniejszego stanu. To, co jest od razu po instalacji (ochrona sieciowa jądra), nie wpływa na Dockera, maszyny wirtualne i VPN; pozostałe pozycje (automatyczna instalacja aktualizacji zabezpieczeń, SSH bez logowania roota, zaostrzone uprawnienia, zapora domyślnie blokująca połączenia przychodzące itp.) dzielą się na dwa poziomy: „Podstawowe” i „Zalecane”, a przy każdej pozycji najpierw jest jasno napisane, który plik zostanie zmieniony, dlaczego i jakie mogą być skutki uboczne; dopiero gdy ją zaznaczysz, klikniesz „Zatwierdź” i jeszcze raz wpiszesz hasło administratora, coś zostanie zmienione, przed zmianą automatycznie powstaje kopia zapasowa, a w każdej chwili można wszystko przywrócić jednym kliknięciem. Wyłączenie logowania hasłem przez SSH, szyfrowanie dysku i ścisła zapora są tylko zgłaszane, a decyzja należy do Ciebie. Pomi może powiedzieć, w jakim jesteś stanie, ale nigdy nie zatwierdza za Ciebie. Wiersz poleceń: `pomelo-doctor --hardening`. Pełny opis w `docs/主機醫生.md`.
+
+### Kontrola włamania, dziennik i reakcja na atak
+
+Trzy karty „Kontrola włamania”, „Dziennik” i „Reakcja” po lewej stronie Lekarza systemu służą do odpowiedzi na pytania „czy ktoś włamał się do mojego komputera?” i „co robić, jeśli ktoś się włamał?”.
+
+**Kontrola włamania**: kliknij „Rozpocznij kontrolę” (około 3～5 sekund, tylko odczyt, z najniższym priorytetem); szuka: czy pliki systemowe nie zostały podmienione, różnych miejsc, w których koń trojański przetrwa ponowne uruchomienie (harmonogramy, usługi, pliki startowe powłoki, ld.so.preload, PAM, sudoers, klucze SSH, nowe konta…),
+podejrzanych lub ukrytych procesów, nietypowych połączeń sieciowych, podejrzanych modułów jądra, dziwnych rzeczy w systemie plików. Wynik najpierw podaje wniosek w jednym zdaniu i powagę (czerwony = wysoka, pomarańczowy = średnia, niebieski = niska),
+a każda pozycja po rozwinięciu ma „Dlaczego to ważne”, „Dowód”, „Zalecane działanie” i przyciski (oznacz jako normalne, dodaj do osi czasu, zobacz w dzienniku). „Pełna kontrola” weryfikuje wszystkie pliki systemowe (wolniej); „Kontrola administratora” sprawdza też część roota i innych użytkowników (tylko odczyt, pyta o hasło administratora).
+Raz w tygodniu automatycznie wykonywana jest lekka kontrola, a przy silnym podejrzeniu otrzymasz powiadomienie.
+
+**Zwróć uwagę na ograniczenia tej kontroli**: jest wykonywana na tym samym komputerze i może powiedzieć tylko „znaleziono ślady” albo „nie znaleziono znanych śladów”, nie gwarantuje, że do włamania nie doszło —
+zaawansowane włamania (na przykład rootkit na poziomie jądra) mogą oszukać kontrole wykonywane lokalnie. Gdy podejrzewasz włamanie, sprawdź jeszcze raz z zewnętrznego, czystego środowiska (płyta rozruchowa).
+
+**Dziennik**: gromadzi w jednym miejscu dzienniki systemowe, dzienniki logowania (auth.log/secure, wtmp, btmp), komunikaty jądra, dzienniki zapory i pakietów, z filtrami według czasu, poziomu, usługi i słowa kluczowego; 14 rodzajów zdarzeń bezpieczeństwa (nieudane logowanie, udane logowanie, sudo, nowe konto, zmiana hasła, klucze SSH, start i zatrzymanie usług, błędy jądra, moduły, zapora, pakiety, harmonogramy…) jest oznaczanych kolorami i ikonami;
+kliknij wiersz, aby zobaczyć rozbite pola i kontekst przed i po; prawy przycisk pozwala skopiować, filtrować według tego źródłowego IP lub usługi, dodać do „Osi czasu zdarzeń” albo oznaczyć jako dowód; można też eksportować (z możliwością anonimizacji). „Oś czasu zdarzeń” układa oznaczone przez Ciebie zdarzenia na jednej osi czasu i automatycznie znajduje powiązane zdarzenia tego samego użytkownika, tego samego źródłowego IP lub w ciągu 10 minut przed i po.
+
+**Reakcja**: jeśli faktycznie doszło do włamania, ta strona prowadzi Cię sześcioma krokami: najpierw nie wyłączaj komputera ani nie usuwaj plików → tymczasowo odłącz od sieci (najpierw zapyta) → utwórz paczkę dowodową (z SHA-256, może być szyfrowana, bez skrótów haseł i kluczy prywatnych) → zmień wszystkie hasła i klucze → zainstaluj ponownie lub przywróć z czystego środowiska → zgłoś i poproś o pomoc.
+Ta strona robi tylko dwie rzeczy: zachowuje dowody i tymczasowo odłącza od sieci, i żadna z nich nie dzieje się automatycznie.
+
+Wiersz poleceń: `pomelo-doctor --intrusion [--deep] [--json] [--brief]` (kod wyjścia 0 = nie znaleziono znanych śladów, 1 = ślady niskiego/średniego stopnia, 2 = silne ślady),
+`pomelo-doctor --logs [--since 24h] [--security] [--unit sshd] [--grep tekst] [--json]`, `pomelo-doctor --evidence folder`. Asystent rozumie też „czy ktoś się włamał”, „kto ostatnio się logował”.
+
+**Przeglądarka obrazów**
+
+![Przeglądarka obrazów: w prawym górnym rogu powiększenie, obrót, pokaz slajdów, kosz, informacje](圖/13-看圖.png)
+
+- Obsługuje PNG, JPEG, GIF i WebP (także animacje), BMP, TIFF, SVG. Pionowe zdjęcia z telefonu są automatycznie prostowane.
+- ←/→ pokazuje poprzedni i następny obraz w tym samym folderze; kółko powiększa, przytrzymanie i przeciągnięcie przesuwa, a dwukrotne kliknięcie przełącza „Dopasuj do okna” i „Rozmiar rzeczywisty”.
+- F pełny ekran, S pokaz slajdów, R obrót, I informacje o zdjęciu (czas wykonania, model aparatu, przysłona i migawka).
+- Delete wyrzuca do kosza, a Ctrl+Z natychmiast to cofa. Menu prawego przycisku ma też „Kopiuj obraz”, „Edytuj w Paint”, „Ustaw jako tapetę”.
+- Zdjęcia HEIC z iPhone’a, AVIF: przy pierwszym otwarciu na ekranie jest przycisk „Zainstaluj”, który zainstaluje libheif (około 5 pakietów); po instalacji po powrocie do okna obraz się wyświetli.
+<!--if rpm-->
+  Oficjalne repozytoria Fedory/Rocky nie mają dekodera HEVC (z powodu patentów); po zainstalowaniu libheif można oglądać tylko AVIF; zdjęcia HEIC z iPhone’a wymagają osobnego dodania
+  repozytorium RPM Fusion i zainstalowania `libheif-freeworld`.
+<!--endif-->
+- TIFF: gdy system nie ma libtiff, na ekranie jest przycisk „Zainstaluj” (większość systemów już go ma). Wielostronicowy TIFF pokazuje tylko pierwszą stronę.
+- SVG: rysowany za pomocą wbudowanego nanosvg; zwykłe ikony i ilustracje nie stanowią problemu; tekst i efekty filtrów w SVG nie są wyświetlane.
+
+**Paint**
+
+![Paint: u góry narzędzia, grubość, kolor pierwszego planu i tła, paleta](圖/23-繪圖.png)
+
+- Narzędzia (górny rząd, w nawiasach skróty): Zaznacz (S), Ołówek (P), Pędzel (B), Aerograf (A), Gumka (E), Wiaderko (F), Próbnik koloru (I), Tekst (T),
+  Linia (L), Strzałka (W), Prostokąt (R), Zaokrąglony prostokąt, Elipsa (O).
+- Lewy przycisk rysuje kolorem pierwszego planu, prawy kolorem tła; na palecie lewy przycisk wybiera kolor pierwszego planu, a prawy kolor tła; kliknij kwadrat koloru pierwszego planu lub tła (albo koło kolorów po prawej), aby samemu dobrać kolor,
+  a dobrane kolory zostają po prawej stronie palety. X zamienia kolor pierwszego planu z kolorem tła, [ i ] zmieniają grubość.
+- Podczas rysowania przytrzymaj Shift: linie i strzałki blokują się na wielokrotnościach 45°, a prostokąty i elipsy stają się kwadratami i kołami. Kształty mogą mieć „kontur”, „wypełnienie” lub „kontur z wypełnieniem”.
+- Tekst: jedno kliknięcie i można pisać (można pisać po chińsku za pomocą metody wprowadzania), Enter daje nowy wiersz, kliknięcie gdzie indziej umieszcza tekst; rozmiar tekstu i pogrubienie wybiera się u góry.
+- Zaznaczanie: zaznacz obszar i przeciągnij, aby przenieść, pociągnij kwadracik w prawym dolnym rogu, aby powiększyć lub pomniejszyć (przytrzymaj Shift, aby zachować proporcje), a klawisze strzałek przesuwają za każdym razem o odrobinę.
+  Ctrl+C/X/V kopiuje, wycina i wkleja (można wkleić obrazy skopiowane z innych programów, na przykład zrzuty ekranu), Delete usuwa, a „Obraz → Przytnij do zaznaczenia” zostawia tylko zaznaczoną część.
+- Menu „Obraz”: zmiana rozmiaru, rozmiar płótna, obrót, odbicie, odwrócenie kolorów; przy zaznaczeniu zmieniana jest tylko zaznaczona część. Przeciągnięcie kwadracika w prawym dolnym rogu obrazu też zmienia rozmiar płótna.
+- Widok: Ctrl+kółko powiększa i pomniejsza, Ctrl+0 dopasowuje do okna, Ctrl+1 rozmiar rzeczywisty; przy dużym powiększeniu wyświetlana jest siatka pikseli. Środkowy przycisk lub przytrzymana spacja i przeciąganie przesuwa widok.
+- Można otwierać PNG, JPEG, GIF (pierwsza klatka), WebP, BMP, TIFF, SVG; przy zapisie według rozszerzenia zapisuje jako PNG, JPEG lub BMP (domyślnie w folderze „Obraz”).
+  Ctrl+Z/Ctrl+Y cofa i ponawia. Menu prawego przycisku przeglądarki obrazów i miniatury zrzutu ekranu mają „Edytuj w Paint”.
+
+**Odtwarzacz multimedialny**
+
+![Odtwarzacz multimedialny: po lewej okładka, po prawej lista odtwarzania](圖/14-影音播放器.png)
+
+- Dwukrotne kliknięcie muzyki lub filmu w menedżerze plików rozpoczyna odtwarzanie. Kliknij folder prawym przyciskiem i wybierz „Odtwórz w odtwarzaczu multimedialnym”, a cały folder (z podfolderami) staje się listą odtwarzania.
+- Jednocześnie otwarty jest tylko jeden odtwarzacz: otwarcie kolejnego pliku przekazuje go już otwartemu.
+- Spacja odtwarza/wstrzymuje, ←/→ cofa/przewija o 5 sekund (z Shift o 30 sekund), ↑/↓ głośność, N/P następny/poprzedni, F pełny ekran (wideo), L pokazuje lub ukrywa listę odtwarzania.
+- U dołu są odtwarzanie losowe i powtarzanie (cała lista/ten utwór). Po zamknięciu i ponownym otwarciu kontynuuje poprzednią listę i pozycję.
+![Biblioteka: przeglądanie według albumów, z okładkami, jeśli są](圖/16-音樂庫.png)
+
+- **Biblioteka**: przełącz się na „Biblioteka” nad listą po prawej, a automatycznie uporządkuje folder „Muzyka” (z podfolderami), i można przeglądać według „Utwory”, „Wykonawcy”, „Albumy”.
+  Kliknięcie wykonawcy lub albumu wypisuje utwory w nim; kliknij „Odtwórz wszystko” lub dwukrotnie kliknij utwór, aby zacząć; prawy przycisk pozwala „Dodaj do listy odtwarzania”.
+  Pierwsze porządkowanie zajmuje trochę czasu, potem wczytywane są tylko nowe lub zmienione pliki; po dodaniu nowych utworów kliknij przycisk odświeżania w prawym górnym rogu. Okładki albumów używają `cover.jpg` z folderu.
+- Podczas odtwarzania na górnym pasku menu pojawia się ikona nuty; kliknij ją, aby wstrzymać lub zmienić utwór. Działają też klawisze odtwarzania/pauzy, poprzedni i następny na klawiaturze. Można też powiedzieć Pomi „następny”, „wstrzymaj muzykę”, „odtwórz muzykę”.
+- **Obsługiwane formaty**:
+  | Rodzaj | Rozszerzenia | Czy potrzebny ffmpeg? |
+  |------|-----------|---------------|
+  | Muzyka | MP3, FLAC, Ogg (Vorbis), Opus, WAV | Nie, działa od razu po instalacji |
+  | Muzyka | M4A, AAC (oraz rzadkie formaty, takie jak WMA, APE) | Tak |
+  | Wideo | MP4, MKV, WebM, AVI, MOV (oraz M4V, OGV, FLV, 3GP, WMV, TS, MPEG) | Tak |
+  | Napisy | `.srt` o tej samej nazwie; tekstowe napisy osadzone w MKV i MP4 | Tak (ffmpeg musi mieć filtr subtitles; jeśli go nie ma, wideo odtwarza się normalnie, tylko bez napisów) |
+
+  Listy odtwarzania mogą być w formacie `.m3u` lub `.m3u8`. Obraz i dźwięk wideo są dekodowane przez osobne procesy ffmpeg; przeciąganie postępu, pauza, pełny ekran i głośność nie blokują się nawzajem.
+- **ffmpeg trzeba zainstalować osobno**: Pomelo nie umieszcza ffmpeg w domyślnej instalacji (ani na płycie), ponieważ licencje ffmpeg i dekodowane kodeki różnią się w poszczególnych dystrybucjach.
+  Bez ffmpeg MP3, FLAC, Ogg, Opus i WAV nadal się odtwarzają; przy otwarciu wideo lub M4A ekran to wyjaśnia, a przycisk „Zainstaluj ffmpeg” otwiera terminal i wykonuje odpowiednie polecenie poniżej
+  (zostaniesz poproszony o hasło). Po instalacji kliknij odtwarzanie jeszcze raz.
+<!--if deb-->
+  Na tym komputerze: `sudo apt install ffmpeg`. ffmpeg w Debianie jest w main, a w Ubuntu w universe (w wersji desktopowej domyślnie włączone).
+  ffmpeg w Debianie i Ubuntu ma komplet dekoderów; odtwarzają się H.264, HEVC, AAC, VP9, AV1, Opus, Vorbis i MP3.
+<!--endif-->
+<!--if fedora-->
+  Na tym komputerze: `sudo dnf install ffmpeg-free` (oficjalne repozytorium Fedory). `ffmpeg-free` z powodu licencji patentowych nie ma dekodera HEVC (H.265)
+  (na przykład wideo nagranych iPhone’em); H.264 opiera się na openh264 udostępnianym bezpłatnie przez Cisco (`ffmpeg-free` instaluje go automatycznie); odtwarzają się AAC, VP9, AV1, Opus, Vorbis, MP3, FLAC.
+  Aby odtwarzać HEVC, dodaj repozytorium RPM Fusion i wykonaj `sudo dnf swap ffmpeg-free ffmpeg --allowerasing`, aby zamienić na pełny ffmpeg.
+  Przy pliku, którego nie można zdekodować, odtwarzacz od razu wypisuje na ekranie, o jaki kodek chodzi i jakie polecenie wykonać.
+<!--endif-->
+<!--if rocky-->
+  Na tym komputerze: domyślne repozytorium Rocky 9 nie ma ffmpeg; najpierw włącz EPEL i CRB (oba to bezpłatne repozytoria społeczności):
+  `sudo dnf install epel-release && sudo /usr/bin/crb enable && sudo dnf install ffmpeg-free`; przycisk „Zainstaluj ffmpeg” zrobi to za Ciebie w tej kolejności.
+  `ffmpeg-free` z EPEL z powodu licencji patentowych nie ma dekodera HEVC (H.265); H.264 opiera się na openh264 (instalowany automatycznie); odtwarzają się AAC, VP9, AV1, Opus, Vorbis, MP3, FLAC.
+  Aby odtwarzać HEVC, użyj pełnego ffmpeg z RPM Fusion.
+<!--endif-->
+- Gdy wideo nie da się odtworzyć, program się nie zawiesza: uszkodzone pliki lub pliki niebędące wideo pokazują wyjaśnienie „Nie można otworzyć” i automatycznie przechodzą do następnego;
+  jeśli w ffmpeg na komputerze brakuje jakiegoś dekodera, ekran pokazuje, którego (na przykład H.265) i co zainstalować.
+- Prawy przycisk na wideo, okładce lub pustym miejscu: odtwarzanie/pauza, poprzedni, następny, pełny ekran, pokaż lub ukryj listę odtwarzania, losowo, powtarzanie, wycisz, przełącz napisy, pokaż w menedżerze plików.
+  Prawy przycisk na utworze na liście: odtwórz, usuń z listy, pokaż w menedżerze plików lub wyczyść całą listę odtwarzania.
+- Napisy: jeśli obok wideo jest plik napisów `.srt` o tej samej nazwie (na przykład `film.srt`, `film.zh-TW.srt`) albo tekstowe napisy osadzone w MKV lub MP4, są wyświetlane automatycznie (chiński ma pierwszeństwo),
+  także stare napisy w Big5. V przełącza kolejno napisy i „Wyłączone”, a prawy przycisk na wideo pozwala wybrać bezpośrednio. Napisy obrazkowe, takie jak z DVD i Blu-ray, nie są jeszcze obsługiwane.
+- Podczas odtwarzania wideo ekran nie przyciemnia się ani nie blokuje automatycznie.
+
+**Czytnik PDF**
+
+![Czytnik PDF: po lewej miniatury stron, u góry numer strony, powiększenie i wyszukiwanie](圖/17-PDF閱讀器.png)
+
+- Dwukrotne kliknięcie PDF w menedżerze plików go otwiera; otwarcie kolejnego PDF staje się nową kartą w tym samym oknie. Przy następnym otwarciu tego samego pliku wracasz na ostatnio oglądaną stronę.
+- Pasek boczny po lewej przełącza „Miniatury” i „Zakładki” (F4 pokazuje lub ukrywa); kliknięcie przeskakuje; przeciągnięcie krawędzi zmienia szerokość.
+- Górny pasek narzędzi: poprzednia/następna strona, numer strony (kliknij, wpisz numer i naciśnij Enter, aby przeskoczyć), pomniejsz/proporcja/powiększ (kliknij proporcję, aby wybrać „Dopasuj do szerokości” lub „Dopasuj do strony”),
+  obrót, narzędzie rączki, wyszukiwanie.
+- Przeciągnięcie myszą zaznacza tekst, dwukrotne kliknięcie zaznacza wyraz, trzykrotne cały wiersz, a Ctrl+C kopiuje. Przytrzymanie środkowego przycisku myszy (lub narzędzie rączki) pozwala przeciągać stronę.
+- Wyszukiwanie Ctrl+F: dopasowania są zaznaczone na żółto, bieżące na pomarańczowo, a po prawej widać „które/łącznie”; Enter lub F3 przechodzi do następnego, Shift+Enter do poprzedniego.
+  Angielski nie rozróżnia wielkości liter, a litery i cyfry pełnej szerokości też są znajdowane.
+- Linki w dokumencie: linki wewnętrzne przeskakują od razu; adresy internetowe najpierw pytają, czy otworzyć je w przeglądarce.
+- PDF z hasłem najpierw prosi o hasło. Dokumenty, w których autor ustawił „zakaz drukowania” lub „zakaz kopiowania”, przestrzegają tych ograniczeń.
+- Powiększanie: Ctrl+kółko, Ctrl+plus/minus; Ctrl+0 dopasowuje do strony, Ctrl+1 rozmiar rzeczywisty, Ctrl+2 dopasowuje do szerokości. Ctrl+Shift+plus/minus obraca.
+- Inne: Ctrl+P drukuje (wymaga CUPS i drukarki), Ctrl+D właściwości dokumentu (autor, program tworzący, rozmiar strony…), F11 pełny ekran (PageDown/spacja po jednej stronie).
+- Obrazy JPEG 2000 i JBIG2, często spotykane w skanach, wymagają bibliotek `libopenjp2` i `jbig2dec` (są zalecane razem przy instalacji); bez nich taki obraz pojawia się jako szary kwadrat.
+
+![Wypełnianie i podpisywanie w czytniku PDF: zakreślacz, notatki i odręczny podpis](圖/18-PDF註解與簽名.png)
+
+Zmiana PDF: cztery przyciski obok narzędzia rączki na pasku narzędzi (Komentarz, Wypełnij i podpisz, Organizuj strony, Edytuj zawartość; są też w menu „Narzędzia” paska menu) dodają u dołu rząd narzędzi. Karty zmienionych dokumentów mają przed nazwą „•”; pamiętaj o zapisie Ctrl+S
+(Ctrl+Shift+S zapisz jako); Ctrl+Z cofa, Ctrl+Shift+Z ponawia. Zamknięcie bez zapisu pyta, czy zapisać.
+
+- **Komentarz**:
+  - Zakreślacz, podkreślenie, przekreślenie: po wybraniu narzędzia przeciągnij po tekście. Można też najpierw zaznaczyć tekst, a potem prawym przyciskiem wybrać „Zakreśl”.
+  - Notatka: kliknij stronę i napisz treść (Enter daje nowy wiersz, Ctrl+Enter kończy). Kliknięcie ikony notatki pokazuje treść obok, a dwukrotne kliknięcie pozwala ją zmienić.
+  - Tekst: kliknij stronę i pisz bezpośrednio na stronie (można wybrać duży, średni lub mały).
+  - Pióro, ramka, elipsa, linia, strzałka: przeciągnij po stronie. Po prawej można wybrać kolor i grubość.
+  - Kliknięcie komentarza narzędziem „Zaznacz”: można przeciągnąć, aby przenieść, pociągnąć prawy dolny róg, aby zmienić rozmiar, nacisnąć Delete, aby usunąć, a prawy przycisk też ma menu.
+- **Wypełnianie formularzy**: w PDF z polami do wypełnienia (wnioski, ankiety…) pola mają po otwarciu jasnoniebieskie ramki i wystarczy kliknąć, aby wypełnić:
+  - Pole tekstowe: kliknij, aby zacząć pisać (można po chińsku), Tab przechodzi do następnego pola (Shift+Tab do poprzedniego), Enter lub kliknięcie gdzie indziej zapisuje,
+    Esc anuluje. W polach wielowierszowych Enter daje nowy wiersz, a zbyt dużo tekstu jest automatycznie zawijane i zmniejszane. Pola z limitem znaków i pola z jednym znakiem na komórkę też przestrzegają swoich zasad.
+  - Pola wyboru i przyciski opcji przełącza się jednym kliknięciem; listy rozwijane i listy po kliknięciu wyświetlają opcje.
+  - Każde wypełnione pole to jeden krok, który można cofnąć Ctrl+Z; pamiętaj o zapisie Ctrl+S. W innych programach (na przykład w czytniku Adobe) wypełniona zawartość też jest widoczna.
+  - W dokumentach z podpisem cyfrowym wypełnienie formularza po podpisaniu nie unieważnia podpisu (zawartość podpisu pokaże „dodano tylko komentarze i formularze”).
+- **Wypełnij i podpisz**:
+  - Kliknij „Dodaj podpis…”, podpisz myszą w ramce i kliknij „Zapisz”; można też kliknąć „Z obrazu…”, aby użyć zdjęcia podpisu (białe tło jest automatycznie usuwane).
+  - Zapisane podpisy pojawiają się na pasku narzędzi; kliknij jeden, a potem stronę, aby go umieścić; po umieszczeniu można go przeciągać i pociągnąć prawy dolny róg, aby powiększyć lub pomniejszyć (proporcje się nie zmieniają).
+    Kliknięcie podpisu na pasku narzędzi prawym przyciskiem pozwala go usunąć. Podpisy są zapisane w Twoim własnym folderze domowym (`~/.local/share/pomelo/signatures`) i tylko Ty je widzisz.
+  - „Tekst” pozwala wpisywać tekst w puste pola formularza.
+  - To tylko umieszcza na stronie wygląd podpisu, który każdy może skopiować; aby udowodnić „podpisałem to i po podpisaniu nie zmieniono”, użyj podpisu cyfrowego poniżej.
+- **Podpis cyfrowy** (podpisywanie tożsamością cyfrową, może udowodnić, że dokument po podpisaniu nie został zmieniony):
+
+  ![Podpis cyfrowy w czytniku PDF: górny pasek stanu, panel podpisów po lewej i zawartość podpisu](圖/19-PDF數位簽章.png)
+
+  - „Podpisz certyfikatem…” w „Wypełnij i podpisz” (lub w menu „Narzędzia”): wybierz tożsamość cyfrową, wpisz jej hasło, kliknij „Dalej”,
+    przeciągnij na stronie miejsce podpisu (jedno kliknięcie używa domyślnego rozmiaru), wpisz powód i miejsce (można pominąć) i kliknij „Podpisz i zapisz”.
+    Jeśli jest zapisany odręczny podpis, zostanie dodany do wyglądu; po podpisaniu dokument jest od razu zapisywany.
+  - Jeśli w dokumencie jest puste pole podpisu (ramka z linii przerywanej z napisem „Kliknij, aby podpisać”), kliknij je bezpośrednio, aby podpisać w tym miejscu.
+  - Tożsamość cyfrowa:
+    - Jeśli jeszcze jej nie masz, kliknij „Utwórz nową…” i wpisz nazwę, adres e-mail i hasło (co najmniej 6 znaków).
+      Samodzielnie utworzona tożsamość może udowodnić, że dokument po podpisaniu nie został zmieniony, ale inni nie mogą potwierdzić, że to Ty (jak pieczątka bez poświadczenia notarialnego).
+    - Plik .p12/.pfx wydany przez firmę lub urząd certyfikacji możesz dodać przyciskiem „Importuj…”.
+    - Tożsamości cyfrowe są zapisane w Twoim własnym folderze domowym (`~/.local/share/pomelo/digital-ids`); hasło nie jest zapamiętywane, a jeśli je zapomnisz, nie będzie można użyć tożsamości.
+  - Certyfikaty na czytniku kart (karty inteligentne, takie jak tajwańskie certyfikaty osobiste i firmowe): podłącz czytnik i kartę, kliknij „Odczytaj czytnik kart”, a certyfikat podpisujący z karty pojawi się na liście;
+    wybierz go i wpisz kod PIN karty (jeśli czytnik ma klawiaturę, wpisz go na czytniku). Klucz prywatny nigdy nie opuszcza karty, to karta sama podpisuje.
+    - Potrzebny jest sterownik czytnika kart (pcscd) i moduł PKCS#11 karty: w przypadku tajwańskiego certyfikatu osobistego jest to komponent HiCOS z centrum certyfikacji Ministerstwa Spraw Wewnętrznych,
+      w przypadku innych kart zwykle wystarczy opensc. Pomelo szuka sam; jeśli nic nie znajdzie, kliknij „Wybierz moduł…”, aby wskazać plik .so.
+    - Po zbyt wielu błędnych próbach PIN karta się blokuje; przy ostatniej próbie zostaniesz ostrzeżony.
+  - Znacznik czasu: przy podpisywaniu zaznacz „Dodaj znacznik czasu”, a serwer znaczników czasu (domyślnie `http://timestamp.digicert.com`, można zmienić)
+    poświadczy czas podpisania, więc inni przy weryfikacji nie muszą ufać zegarowi Twojego komputera; nawet jeśli certyfikat później wygaśnie, można udowodnić, że w momencie podpisu był ważny.
+    Wysyłany jest tylko skrót podpisu, a nie zawartość dokumentu. W zawartości podpisu widać czas znacznika i to, który serwer go poświadczył.
+  - Po otwarciu podpisanego dokumentu u góry jest pasek stanu: zielony = wszystkie podpisy są ważne; żółty = podpis jest ważny, ale tożsamości podpisującego nie można potwierdzić,
+    albo zawartość strony została zmieniona po podpisaniu; czerwony = jest nieważny podpis (dokument został zmanipulowany po podpisaniu). Kliknij „Panel podpisów”, a po lewej zostaną wypisane wszystkie podpisy;
+    kliknij jeden, aby zobaczyć szczegóły: czas podpisania, powód, kto wydał certyfikat, a także można „Zobacz podpisaną wersję”.
+  - Jeśli po podpisaniu dodasz komentarze, zakreślenia lub podpis kogoś innego, pierwotny podpis nadal jest ważny; ale organizowanie stron (usuwanie, zmiana kolejności, wstawianie) unieważnia podpisy,
+    więc pierwotne podpisy zostaną usunięte (przed zapisem można cofnąć Ctrl+Z).
+  - Jeśli masz pewność, że certyfikat naprawdę należy do tej osoby, kliknij w szczegółach podpisu „Ufaj temu certyfikatowi”, a dokumenty, które ta osoba podpisze później, będą pokazywać „Tożsamość potwierdzona”.
+- **Organizuj strony**: pokazuje miniatury wszystkich stron. Jedno kliknięcie zaznacza (Ctrl+kliknięcie dodaje, Shift+kliknięcie zaznacza zakres), a przeciąganie zmienia kolejność;
+  u góry są obrót w lewo/prawo, usuwanie (także Delete), wyodrębnianie (zaznaczone strony stają się nowym dokumentem), wstawianie pliku (po zaznaczonej stronie), wstawianie pustej strony.
+  Dwukrotne kliknięcie strony wraca do widoku czytania i przeskakuje do tej strony.
+- **Połącz pliki** (Narzędzia → Połącz pliki…): kliknij „Dodaj pliki…”, wpisz ścieżkę (uzupełnianie Tab), zmień kolejność ↑↓ i kliknij „Połącz”; powstanie nowa karta,
+  a każdy pierwotny plik ma w zakładkach osobną pozycję. Pierwotne pliki nie są zmieniane. Pliki z hasłem do otwarcia trzeba najpierw otworzyć na karcie, zanim będzie można je połączyć.
+- **Dodaj numery stron** (Narzędzia → Dodaj numery stron…): wybierz format (na przykład „Strona 1 z 9”), położenie, rozmiar czcionki, pierwszy numer i od której strony zacząć (przydatne, gdy okładka nie ma być numerowana).
+- **Edytuj zawartość** (zmiana pierwotnego tekstu na stronie, usuwanie znaków wodnych):
+
+  ![Edytowanie zawartości w czytniku PDF: każdy wiersz tekstu ma ramkę i wystarczy kliknąć, aby zmienić](圖/20-PDF編輯內容.png)
+
+  - Edycja tekstu: po przesunięciu myszy nad stroną każdy wiersz, który można zmienić, ma jasną ramkę. Kliknij wiersz, zmień tekst w pojawiającej się ramce i naciśnij Enter, aby zakończyć;
+    wyczyszczenie całego tekstu usuwa ten wiersz. Czcionka jest domyślnie „Automatycznie”: używana jest czcionka najbardziej zbliżona do oryginału (Ming, Kai, Hei, pogrubienie też jest zachowane);
+    pod ramką można też wybrać Hei, Ming, Kai lub pogrubienie (można zmienić samą czcionkę bez zmiany tekstu). Nowy tekst trafia w pierwotne miejsce, a reszta tego samego wiersza przesuwa się.
+    Zmieniony tekst można zaznaczać, przeszukiwać i kopiować.
+  - Dodawanie tekstu: wybierz kolor i rozmiar, kliknij miejsce na stronie, w którym ma być tekst (kliknięte miejsce to lewy górny róg pierwszego wiersza), wpisz tekst i naciśnij Ctrl+Enter (Enter daje nowy wiersz);
+    pod ramką można wybrać czcionkę (Hei, Ming, Kai) i pogrubienie, co zostanie zapamiętane na następny raz.
+    W odróżnieniu od „Tekst” w „Komentarz” jest to zapisywane bezpośrednio w zawartości strony; można je zaznaczać i przeszukiwać, a inni nie mogą go usunąć jako komentarza.
+  - Usuń znak wodny: kliknij „Usuń znak wodny…”, a zostanie wypisane wszystko w całym dokumencie, co może być znakiem wodnym (na przykład ukośne, półprzezroczyste duże litery, ten sam obraz na każdej stronie,
+    nagłówki i stopki), wraz z liczbą stron, na których występuje; to, co wygląda na pewny znak wodny, jest już zaznaczone, a po potwierdzeniu kliknij „Usuń”.
+
+    ![Usuwanie znaku wodnego w czytniku PDF: zaznacz elementy do usunięcia](圖/21-PDF移除浮水印.png)
+
+  - Jeśli zmienisz zawartość dokumentu z podpisem cyfrowym, podpis pokaże „Zawartość zmieniona po podpisaniu”. Jeśli pomyliłeś się, Ctrl+Z to cofa.
+- Dokument z hasłem do otwarcia po zapisie ma nadal to samo hasło; dokumenty, w których autor ustawił „zmiany niedozwolone”, wymagają hasła właściciela, aby je zmienić.
+- Przy zapisie zmiany są dopisywane za pierwotnym plikiem (przy organizowaniu stron i łączeniu zapisywany jest nowy plik); inne czytniki PDF otwierają go normalnie i pokazują komentarze oraz podpisy.
+
+## 11. Pulpit zdalny
+
+Łączenie z pulpitem komputera z Windows (protokół RDP), na przykład aby zdalnie obsługiwać komputer w pracy lub w domu. Sam protokół korzysta z biblioteki FreeRDP; okno i interfejs ustawień rysuje samo Pomelo,
+więc nie trzeba osobno instalować `xfreerdp` (i nie ma konfliktu, można zainstalować oba).
+
+![Pulpit zdalny: lista często używanych komputerów, szybkie łączenie](圖/24-遠端桌面.png)
+
+- **Szybkie łączenie**: wpisz w górnym polu nazwę lub adres IP komputera (można też napisać „użytkownik@komputer”) i naciśnij Enter, aby się połączyć; nic nie jest zapisywane.
+- **Moje komputery**: dodaj często używane komputery do listy, a potem łącz się jednym kliknięciem, a dwukrotne kliknięcie łączy od razu. Jedno kliknięcie pozwala zmienić ustawienia.
+  Po stronie Windows trzeba najpierw w „Ustawienia → System → Pulpit zdalny” włączyć „Włącz pulpit zdalny” (edycja Home nie ma tej funkcji; połączyć można się tylko z Pro i wyższymi,
+  ale każda edycja może być klientem, za pomocą pulpitu zdalnego Pomelo łączysz się z cudzym komputerem).
+- Przy dodawaniu komputera można ustawić:
+  - **Rozmiar ekranu**: „Dopasuj do okna” prosi Windows o zmianę rozdzielczości na rozmiar okna, a przy rozciąganiu okna zmienia się razem z nim; można też wybrać „Pełny ekran”, jedną ze zwykłych stałych rozdzielczości
+    albo „Niestandardowy…”, aby samemu wpisać szerokość i wysokość. Po połączeniu **Ctrl+Alt+Enter** w każdej chwili przełącza pełny ekran; w pełnym ekranie po przesunięciu myszy na samą górę ekranu pojawia się pasek narzędzi
+    (tryb okna, Ctrl+Alt+Del, rozłącz).
+  - **Głębia kolorów**: 16/24/32 bity; przy złej przepustowości niższa wartość oszczędza transfer.
+  - **Jakość sieci**: wykryj automatycznie / modem / szerokopasmowa średnia / szerokopasmowa szybka / sieć lokalna; wpływa na to, czy efekty takie jak tapeta, podgląd przeciągania okien, animacje i motywy będą automatycznie wyłączane
+    (im węższe pasmo, tym więcej wyłączane); nie wpływa na to, czy działa, tylko na płynność.
+  - **Dźwięk**: czy dźwięk ze zdalnego komputera ma być odtwarzany na tym komputerze.
+  - **Wspólny schowek**: jeśli włączone, skopiowany tekst można wkleić po obu stronach (tylko tekst; obrazów i plików nie).
+  - **Połącz z sesją konsoli**: dla administratorów logujących się na zdalny serwer w celu konserwacji (zwykli użytkownicy nie muszą tego zaznaczać).
+  - **Mapowanie urządzeń**: udostępnij jeden folder tego komputera komputerowi zdalnemu; po połączeniu „Ten komputer”/Eksplorator Windows ma dodatkowy dysk i można kopiować pliki między stronami;
+    można też udostępnić drukarkę z tego komputera, a to, co wydrukuje komputer zdalny, wyjdzie z drukarki tego komputera.
+- Hasło jest zapisywane w breloku kluczy (pomelo-keyring), a nie w pliku konfiguracji; jeśli nie ma breloka lub jest zablokowany, przy każdym połączeniu pytamy o hasło.
+- Przy pierwszym połączeniu z komputerem albo gdy komputer został zainstalowany od nowa lub zmienił certyfikat, pytamy, czy ufać jego certyfikatowi (domyślne certyfikaty pulpitu zdalnego Windows nigdy nie są wydane przez zaufaną instytucję, to normalne;
+  jeśli pojawia się komunikat „inny niż poprzednio”, najpierw upewnij się, że nikt nie przechwytuje połączenia, a dopiero potem wybierz zaufanie).
+
+  ![Ekran logowania pulpitu zdalnego: niektóre serwery (jak xrdp) nie wymagają wcześniejszego podania konta i hasła, można od razu kliknąć „Pomiń, zaloguj się na zdalnym ekranie”](圖/25-遠端桌面登入.png)
+
+- Gdy połączenie zostanie przerwane (problem z siecią, druga strona się wylogowała lub ktoś zalogował się z innego miejsca i Cię wyparł), zobaczysz przyczynę i możesz od razu kliknąć „Połącz ponownie”.
+
+  ![Ekran po połączeniu: jak przy obsłudze własnego komputera, klawiatura i mysz są przekazywane bezpośrednio](圖/26-遠端桌面連線.png)
+
+## 12. Edytor dokumentów
+
+Otwieranie, edycja i zapis dokumentów Word (.docx) i OpenDocument (.odt); dwukrotne kliknięcie tych dwóch rodzajów plików domyślnie otwiera je w „Edytor dokumentów” (pomelo-writer).
+Silnik składu oraz odczyt i zapis formatów plików są własne, nie trzeba osobno instalować LibreOffice ani Microsoft Office, a pliki można wymieniać z obydwoma.
+
+![Edytor dokumentów: style nagłówków, obrazy i panel konspektu po lewej](圖/27-文書處理器.png)
+
+- **Edycja**: po prostu pisz i usuwaj; **Ctrl+Z**/**Ctrl+Y** cofa/ponawia.
+- **Formatowanie**: „Tekst podstawowy/Nagłówek 1/Nagłówek 2/Nagłówek 3” z lewej strony paska narzędzi określa styl akapitu (nagłówki automatycznie są pogrubione i większe),
+  pozostałe przyciski ustawiają pogrubienie, kursywę, podkreślenie, czcionkę, rozmiar czcionki i kolor tekstu; akapity można wyrównać do lewej, do środka, do prawej lub obustronnie;
+  można dodać listy punktowane lub numerowane; można też wstawiać proste tabele oraz dodawać i usuwać wiersze i kolumny.
+- **Konspekt**: przycisk „Konspekt” z prawej strony paska narzędzi (lub „Konspekt” w menu „Wstaw”) otwiera po lewej panel z wszystkimi nagłówkami w dokumencie;
+  kliknięcie przeskakuje do danego miejsca, a panel zaznacza też, pod którym nagłówkiem jest teraz kursor.
+- **Obrazy**: „Obraz…” w menu „Wstaw” pozwala wstawić obrazy PNG lub JPEG; obraz zajmuje własny wiersz (nie można go mieszać z tekstem w tym samym akapicie);
+  kliknięcie obrazu zaznacza go podświetleniem, a Backspace/Delete usuwa cały obraz. Przy otwieraniu cudzych dokumentów utworzonych w Word/LibreOffice
+  obrazy w nich także są normalnie wyświetlane.
+- **Numery stron**: zaznacz „Numery stron” w menu „Wstaw”, a na dole pośrodku każdej strony zostanie wydrukowany numer strony; ponowne kliknięcie wyłącza.
+- **Znajdowanie i zamiana**: **Ctrl+F** (znajdź) lub **Ctrl+H** (zamień); w oknie dialogowym można ustawić, czy rozróżniać wielkość liter;
+  „Znajdź następne” i „Znajdź poprzednie” krążą po całym dokumencie (także komórki tabeli), a znalezione jest zaznaczane;
+  „Zamień” zamienia bieżące zaznaczenie i szuka następnego, „Zamień wszystko” zamienia za jednym razem wszystkie dopasowania w całym dokumencie.
+- **Ustawienia strony**: „Ustawienia strony…” w menu „Plik” pozwala wybrać rozmiar papieru (A4, US Letter, US Legal lub własna szerokość i wysokość),
+  orientację pionową/poziomą oraz marginesy górny, dolny, lewy i prawy (w centymetrach).
+- **Drukowanie**: „Drukuj…” w menu „Plik” (lub **Ctrl+P**) najpierw pokazuje podgląd strony, a potem wybierasz drukarkę i ustawiasz liczbę kopii, aby wydrukować cały dokument.
+
+  ![Drukowanie: najpierw podgląd strony, potem wybór drukarki i liczby kopii](圖/29-文書處理器列印預覽.png)
+
+- **Plik**:
+  - **Otwórz**: „Otwórz…” w menu (lub **Ctrl+O**) otwiera okno przeglądania plików, w którym można klikać foldery, aby do nich wejść, i „W górę”, aby wrócić,
+    wyświetlane są tylko foldery i pliki .docx/.odt; kliknięcie pliku go otwiera; można też wkleić ścieżkę w pasku położenia u góry i nacisnąć Enter;
+    dwukrotne kliknięcie pliku .docx/.odt w programie uruchamiającym/menedżerze plików albo `pomelo-writer nazwa-pliku` w terminalu także otwiera go bezpośrednio.
+
+    ![Otwieranie pliku: kliknij folder, aby wejść, kliknij plik, aby otworzyć](圖/28-文書處理器開啟檔案.png)
+  - **Zapisz**/**Zapisz jako**: format zapisu wynika z rozszerzenia nazwy pliku (kończąca się na .docx zapisuje w formacie Word, kończąca się na .odt w formacie OpenDocument);
+    jeśli nie wpisano rozszerzenia, używany jest format wybrany w oknie „Zapisz jako” i automatycznie dodawane jest odpowiednie rozszerzenie.
+- **Schowek**: współdzielony z innymi programami Pomelo, można wklejać tekst tam i z powrotem.
+- Wprowadzanie chińskie/japońskie/koreańskie: tak jak w edytorze tekstu przez XIM (zob. rozdział 7), można użyć razem z pomelo-input lub fcitx5.
+
+## 13. Arkusz
+
+Otwieranie, edycja i zapis arkuszy Excel (.xlsx) i OpenDocument (.ods); dwukrotne kliknięcie tych dwóch rodzajów plików domyślnie otwiera je w „Arkusz” (pomelo-sheet).
+Model arkusza, silnik formuł oraz odczyt i zapis formatów plików są własne, nie trzeba osobno instalować LibreOffice ani Microsoft Office, a pliki można wymieniać z obydwoma.
+
+![Arkusz: nagłówki kolumn, formuły i formatowanie](圖/30-試算表.png)
+
+- **Zaznaczanie i edycja**: kliknij, aby zaznaczyć komórkę, przeciągnij lub **Shift**+kliknięcie, aby zaznaczyć zakres; dwukrotne kliknięcie, **F2** lub bezpośrednie pisanie zaczyna edycję tej komórki,
+  **Enter** zatwierdza i przechodzi w dół, **Tab** zatwierdza i przechodzi w prawo, **Esc** porzuca tę edycję; pasek formuły u góry jednocześnie pokazuje zawartość bieżącej komórki,
+  a kliknięcie paska formuły też pozwala edytować. **Delete**/**Backspace** czyści zawartość zaznaczonego zakresu (formatowanie zostaje). **Ctrl+Z**/**Ctrl+Y** cofa/ponawia.
+- **Formuły**: komórka zaczynająca się od `=` jest formułą; można pisać adresy komórek (`A1`, a `$A$1` blokuje wiersz lub kolumnę), zakresy (`A1:A10`), odwołania między arkuszami (`Arkusz2!A1`),
+  a także cztery działania, porównania i łączenie tekstu (`&`). `%` po liczbie jest automatycznie zapisywane jako format procentowy. Około 130 funkcji:
+  - **Matematyka i statystyka**: `SUM` `AVERAGE` `COUNT` `COUNTA` `COUNTBLANK` `MIN` `MAX` `MEDIAN` `MODE` `STDEV` `STDEV.P` `VAR` `VAR.P` `LARGE` `SMALL`
+    `RANK` `PERCENTILE` `QUARTILE` `PRODUCT` `SUMSQ` `SUMPRODUCT` `ROUND` `ROUNDUP` `ROUNDDOWN` `TRUNC` `CEILING` `FLOOR` `INT` `ABS`
+    `SIGN` `SQRT` `POWER` `EXP` `LN` `LOG` `LOG10` `MOD` `QUOTIENT` `EVEN` `ODD` `FACT` `GCD` `LCM` `PI` `SIN` `COS` `TAN` `ASIN` `ACOS` `ATAN`
+    `DEGREES` `RADIANS` `RAND` `RANDBETWEEN`.
+  - **Statystyka warunkowa**: `SUMIF` `COUNTIF` `AVERAGEIF` `SUMIFS` `COUNTIFS` `AVERAGEIFS` (warunek może być `">3"`, `"<>a"`, `"小明"`).
+  - **Tekst** (znak chiński liczy się jako jeden): `LEN` `LEFT` `RIGHT` `MID` `FIND` `SEARCH` `SUBSTITUTE` `REPLACE` `REPT` `UPPER` `LOWER` `PROPER` `TRIM`
+    `EXACT` `VALUE` `TEXT` `CONCATENATE` `CONCAT` `TEXTJOIN` `CHAR` `CODE`. `TEXT(wartość, "format")` obsługuje `0.00`, `#,##0`, `0%`, `yyyy-mm-dd`, `hh:mm:ss`.
+  - **Logika i informacje**: `IF` `IFS` `SWITCH` `CHOOSE` `AND` `OR` `NOT` `XOR` `IFERROR` `IFNA` `NA` `ISNUMBER` `ISTEXT` `ISBLANK` `ISERROR` `ISNA` `ISEVEN` `ISODD` `TRUE` `FALSE`.
+  - **Wyszukiwanie**: `VLOOKUP` `HLOOKUP` `XLOOKUP` `INDEX` `MATCH` `ROW` `COLUMN` `ROWS` `COLUMNS`.
+  - **Data** (numery seryjne są takie same jak w Excelu; aby zobaczyć je jako datę, użyj `TEXT`): `TODAY` `NOW` `DATE` `YEAR` `MONTH` `DAY` `WEEKDAY` `HOUR` `MINUTE` `SECOND`
+    `DAYS` `EDATE` `EOMONTH` `DATEDIF` `NETWORKDAYS`.
+
+  Znane ograniczenia: przy wstawianiu lub usuwaniu wierszy/kolumn adresy, do których odwołują się formuły w innych komórkach, nie są automatycznie dostosowywane; nie ma formuł tablicowych.
+- **Dodawanie i usuwanie wierszy i kolumn prawym przyciskiem**: prawy przycisk na komórce daje wytnij, kopiuj, wklej, wyczyść zawartość oraz „Wstaw wiersz powyżej/poniżej”, „Wstaw kolumnę po lewej/prawej”, „Usuń wiersz/kolumnę”;
+  prawy przycisk na numerze wiersza lub nagłówku kolumny najpierw zaznacza cały wiersz lub kolumnę, a potem pokazuje menu. Tyle wierszy (kolumn), ile zaznaczono, jest wstawianych lub usuwanych naraz, odwołania w formułach są dostosowywane, a **Ctrl+Z** to cofa.
+- **Wypełnianie**: w prawym dolnym rogu zaznaczonego zakresu jest niebieski kwadracik; przeciągnij go w dół, w prawo, w górę lub w lewo, a zostanie wypełniony według reguł, z podglądem w ramce z linii przerywanej podczas przeciągania;
+  dwukrotne kliknięcie kwadracika wypełnia w dół do miejsca, w którym kończą się dane w sąsiedniej kolumnie. Reguły:
+  - Pojedyncza liczba → każda komórka plus 1 (przeciągnięcie `1` daje `1 2 3 4 5…`); przy zaznaczeniu dwóch lub więcej komórek podąża za trendem (przeciągnięcie `2, 4` daje `6, 8, 10…`). Przytrzymaj **Ctrl** i dopiero potem puść mysz, aby tylko kopiować.
+  - Tekst kończący się liczbą jest zwiększany: `第1名` → `第2名`, `Item007` → `Item008` (liczba cyfr jest zachowana).
+  - Listy takie jak dni tygodnia, miesiące, kwartały, pnie niebieskie i gałęzie ziemskie, jeden dwa trzy…dziesięć, Mon/Jan są kontynuowane i zapętlane (`星期五` → `星期六`, `星期日`, `星期一`…).
+  - Formuły dostosowują odwołania względne do położenia (`=A1+B1` wypełnione w dół staje się `=A2+B2`; to, co zablokowane przez `$A$1`, nie zmienia się). Pozostały tekst jest po prostu powtarzany.
+  - **Ctrl+D**/**Ctrl+R** (menu Edycja) kopiuje pierwszy wiersz/kolumnę zaznaczonego zakresu na pozostałe komórki; „Dane → Wypełnij serię…” pozwala wpisać wartość początkową, krok i wartość końcową
+    (na przykład od 10 co 5 do 100), w dół lub w prawo.
+- **Sortowanie**: „Sortuj rosnąco” i „Sortuj malejąco” w menu „Dane” sortują cały obszar danych według bieżącej kolumny (przy zaznaczeniu tylko jednej komórki automatycznie znajdowany jest ciągły obszar danych, a pierwszy wiersz z tekstowymi nagłówkami nie bierze udziału);
+  „Sortuj…” pozwala wskazać, według której kolumny, potem według której kolumny, każdą malejąco lub nie, oraz czy pierwszy wiersz jest nagłówkiem. Liczby są przed tekstem, puste zawsze na końcu, równe wartości zachowują pierwotną kolejność,
+  a formuły przenoszą się razem z dostosowaniem odwołań względnych. Sortowanie i wypełnianie można cofnąć **Ctrl+Z**.
+- **Formatowanie**: na pasku narzędzi ustawisz pogrubienie, kursywę, podkreślenie, kolor tekstu, kolor tła, czcionkę, rozmiar czcionki oraz wyrównanie do lewej/środka/prawej;
+  formatowanie jest stosowane do bieżącego zaznaczonego zakresu.
+- **Arkusze**: u dołu okna są karty arkuszy; kliknij, aby przełączyć, kliknij „＋”, aby dodać; menu „Arkusz” pozwala zmieniać nazwę i usuwać arkusze
+  (musi zostać co najmniej jeden) oraz wstawiać lub usuwać wiersze i kolumny w miejscu bieżącej komórki.
+- **Znajdowanie**: **Ctrl+F** szuka tekstu w bieżącym arkuszu, przeskakuje do znalezionego miejsca i je zaznacza; szuka tylko w bieżącym arkuszu, nie między arkuszami.
+- **Schowek**: kopiowanie/wycinanie/wklejanie zakresu; przy wklejaniu rozwija się według pierwotnego położenia wierszy i kolumn; formuły są wklejane bez zmian
+  (ponieważ sam tekst formuły zaczyna się od `=...`, także przy wklejaniu do innych programów lub z nich widać, że to formuła), ale formatowanie nie jest zachowywane.
+- **Plik**:
+  - **Otwórz**: tak jak w edytorze dokumentów graficzne okno przeglądania plików, wyświetlające tylko foldery i pliki .xlsx/.ods;
+    dwukrotne kliknięcie pliku .xlsx/.ods w programie uruchamiającym/menedżerze plików albo `pomelo-sheet nazwa-pliku` w terminalu także otwiera go bezpośrednio.
+  - **Zapisz**/**Zapisz jako**: format zapisu wynika z rozszerzenia nazwy pliku (.xlsx zapisuje w formacie Excel, .ods w formacie OpenDocument);
+    jeśli nie wpisano rozszerzenia, używany jest format wybrany w oknie „Zapisz jako” i automatycznie dodawane jest odpowiednie rozszerzenie.
+- Wprowadzanie chińskie/japońskie/koreańskie: tak jak w edytorze tekstu przez XIM (zob. rozdział 7), można użyć razem z pomelo-input lub fcitx5.
+
+## 14. Prezentacja
+
+Otwieranie, edycja i zapis prezentacji PowerPoint (.pptx) i OpenDocument (.odp); dwukrotne kliknięcie tych dwóch rodzajów plików domyślnie otwiera je w „Prezentacja” (pomelo-slides).
+Model prezentacji oraz odczyt i zapis formatów plików są własne, nie trzeba osobno instalować LibreOffice ani Microsoft Office, a pliki można wymieniać z obydwoma.
+
+![Prezentacja: biblioteka motywów projektu, jedno kliknięcie stosuje do całej prezentacji](圖/32-簡報設計主題與備忘稿.png)
+
+- **Slajdy**: po lewej jest pasek boczny z miniaturami slajdów; kliknij, aby przełączyć; przeciąganie zmienia kolejność, a kółko przewija. „+ Dodaj slajd” na pasku narzędzi
+  lub **Ctrl+M** dodaje slajd i można wybrać układ: slajd tytułowy, tytuł i zawartość, zawartość w dwóch kolumnach, tylko tytuł, pusty; nowy slajd jest ułożony zgodnie z bieżącym motywem projektu.
+  **Prawy przycisk** na miniaturze pozwala dodać, zduplikować, usunąć, przesunąć w górę/w dół, a także zmienić motyw projektu, kolor tła i przejście;
+  w sortowaniu slajdów prawy przycisk działa tak samo. Przy usuwaniu musi zostać co najmniej jeden slajd.
+- **Obiekty**: menu „Wstaw” może dodać pola tekstowe, prostokąty, elipsy, linie i obrazy (tylko PNG/JPEG). Jedno kliknięcie zaznacza obiekt,
+  uchwyty w czterech rogach można przeciągać, aby zmienić rozmiar, a przeciągnięcie samego obiektu go przesuwa; klawisze strzałek dopasowują położenie (**Shift** dla większych kroków);
+  **Delete**/**Backspace** usuwa zaznaczony obiekt. **Prawy przycisk** na obiekcie daje wytnij, kopiuj, wklej, duplikuj, usuń,
+  przesuń na wierzch/na spód, kolor, animację wejścia; prawy przycisk w pustym miejscu slajdu daje wklej, dodaj slajd, wstaw pole tekstowe lub obraz.
+  Klawiatura: **Ctrl+X**/**Ctrl+C**/**Ctrl+V** wytnij/kopiuj/wklej, **Ctrl+D** duplikuj (skopiowane obiekty można wkleić tylko w obrębie prezentacji).
+- **Edycja tekstu**: dwukrotne kliknięcie pola tekstowego zaczyna edycję, pisz bezpośrednio; **Enter** daje nowy wiersz, a zbyt długi wiersz jest automatycznie zawijany (angielski przy spacjach, chiński przy każdym znaku,
+  znaki interpunkcyjne nie trafiają na początek wiersza); **Esc** lub kliknięcie gdzie indziej kończy edycję. Na pasku narzędzi ustawisz pogrubienie, kursywę, podkreślenie, kolor tekstu, czcionkę, rozmiar czcionki oraz wyrównanie do lewej/środka/prawej.
+- **Formatowanie kształtów**: prostokąty, elipsy i linie mają osobno ustawiany kolor konturu i kolor wypełnienia (linie mają tylko kolor konturu); można też ustawić kolor tła bieżącego slajdu.
+- **Motywy projektu**: „Projekt” na pasku narzędzi lub „Galeria projektów…” w menu „Projekt” otwiera bibliotekę motywów; 12 motywów (Minimalny biały, Klasyczny niebieski, Nocny, Energetyczny pomarańczowy, Leśna zieleń, Delikatny róż, Głęboki fiolet,
+  Biznesowy szary, Ocean, Geometryczny, Technologia, Poranek) ma każdy tło i kształty dekoracyjne; slajdy tytułowe i slajdy z zawartością mają inny układ,
+  a także dobrane czcionki i kolory; każdy motyw ma podgląd (w prawym dolnym rogu widać, jak wygląda slajd z zawartością). Jedno kliknięcie stosuje go do całej prezentacji:
+  tytuł, podtytuł i tekst podstawowy są przenoszone na miejsce motywu i otrzymują jego czcionkę, rozmiar czcionki i kolor (slajdy z obrazami lub kształtami albo ułożone ręcznie dostają tylko czcionkę
+  i kolor, bez przesuwania); prawy przycisk pozwala zastosować go tylko do bieżącego slajdu. Dodawane później slajdy i wstawiane kształty także podążają za motywem. Wybierz „Brak (biały)”,
+  aby usunąć motyw. W slajdzie, dla którego ustawiono kolor tła, pierwszeństwo ma kolor tła. Przy zapisie jako .pptx/.odp tło motywu jest rysowane jako obraz umieszczony na samym spodzie slajdu,
+  a w PowerPoint i LibreOffice Impress wygląda tak samo; po ponownym otwarciu w Pomelo motyw jest rozpoznawany i można go dalej zmieniać.
+- **Efekty**: „Przejście slajdu…” w menu „Formatuj” ustawia animację przy przejściu do tego slajdu (brak/zanikanie/wsuwanie poziome/wycieranie);
+  po zaznaczeniu obiektu „Animacja wejścia obiektu…” ustawia animację przy pojawianiu się tego obiektu (brak/pojawianie się/wlot z lewej/wlot z dołu); gdy slajd się pojawia,
+  obiekty z animacją na tym slajdzie są odtwarzane razem, a nie jeden po drugim. Przejścia i animacje wejścia widać podczas odtwarzania i podglądu.
+- **Notatki**: u dołu ekranu jest panel notatek; kliknij, aby pisać, każdy slajd ma własne notatki; „Pokaż panel notatek” w menu „Slajd”
+  wyłącza/włącza ten panel. Przy zapisie notatki są zapisywane razem w .pptx/.odp i są wymienne z PowerPoint i LibreOffice Impress.
+- **Sortowanie slajdów**: „Sortowanie slajdów” w menu „Slajd” przełącza na tryb przeglądu miniatur, wygodny do oglądania ogólnej kolejności i efektu szablonu;
+  kliknięcie zaznacza, dwukrotne kliknięcie wraca do trybu edycji; w tym trybie nie można przeciągać, aby zmienić kolejność; aby zmienić kolejność, wróć do trybu edycji i przeciągaj na pasku miniatur po lewej.
+- **Odtwarzanie**: „Rozpocznij pokaz slajdów” w menu „Slajd” lub **F5** przechodzi do trybu pokazu na pełnym ekranie; klawisze strzałek/spacja/kliknięcie przechodzą do następnego slajdu,
+  ←/**Backspace** do poprzedniego, **Esc** wychodzi; „Podgląd…” najpierw pokazuje efekt w oknie zwykłej wielkości, bez zajmowania całego ekranu.
+  Jeśli podczas odtwarzania wykryte zostaną dwa lub więcej ekranów, automatycznie włącza się tryb prezentera: jeden ekran pokazuje slajd na pełnym ekranie dla publiczności,
+  a drugi ekran (ten, na którym obsługujesz) pokazuje miniaturę bieżącego slajdu, miniaturę następnego, notatki, liczbę slajdów i upłynięty czas, aby wygodnie czytać tekst na scenie.
+
+  ![Tryb sortowania slajdów: wszystkie miniatury naraz](圖/33-簡報投影片總覽.png)
+
+- **Plik**:
+  - **Otwórz**: tak jak w edytorze dokumentów graficzne okno przeglądania plików, wyświetlające tylko foldery i pliki .pptx/.odp;
+    dwukrotne kliknięcie pliku .pptx/.odp w programie uruchamiającym/menedżerze plików albo `pomelo-slides nazwa-pliku` w terminalu także otwiera go bezpośrednio.
+  - **Zapisz**/**Zapisz jako**: format zapisu wynika z rozszerzenia nazwy pliku (.pptx zapisuje w formacie PowerPoint, .odp w formacie OpenDocument);
+    jeśli nie wpisano rozszerzenia, używany jest format wybrany w oknie „Zapisz jako” i automatycznie dodawane jest odpowiednie rozszerzenie.
+- **Znane ograniczenia**: nie można dostosować wzorca slajdów/układu, nie ma tabel ani wykresów; w polu tekstowym jedno formatowanie obejmuje całe pole,
+  więc różny tekst w tym samym polu nie może mieć różnego formatowania; kształtów nie można obracać ani grupować; moment odtwarzania animacji wejścia obiektów jest stały: wszystkie naraz,
+  gdy slajd się pojawia, a odtwarzanie jeden po drugim według kolejności kliknięć nie jest obsługiwane; układ dwóch ekranów w trybie prezentera jest określany automatycznie i nie można ręcznie wskazać, który
+  ekran jest dla publiczności; motywów projektu nie można dostosowywać (nie ma edycji wzorca), a w innych programach tło motywu jest obrazem, którego koloru nie można zmienić.
+- Wprowadzanie chińskie/japońskie/koreańskie: tak jak w edytorze tekstu przez XIM (zob. rozdział 7), można użyć razem z pomelo-input lub fcitx5.
+
+## 15. Przeglądarka Pomi
+
+<!--if rocky-->
+Rocky 9 nie ma WebKitGTK 6.0, którego potrzebuje przeglądarka Pomi; ta wersja nie zawiera przeglądarki Pomi, do przeglądania internetu użyj Firefoksa.
+<!--endif-->
+<!--if fedora-->
+![Przeglądarka Pomi: u góry pasek adresu, przy dwóch lub więcej kartach pojawia się pasek kart](圖/34-小柚瀏覽器.png)
+<!--endif-->
+<!--if deb-->
+![Przeglądarka Pomi: u góry pasek adresu, przy dwóch lub więcej kartach pojawia się pasek kart](圖/34-小柚瀏覽器.png)
+<!--endif-->
+
+<!--if fedora-->
+Przeglądarka Pomi to wbudowana przeglądarka internetowa Pomelo: uruchamia się szybko i zajmuje mało pamięci. Układ stron, JavaScript i aktualizacje zabezpieczeń pochodzą z systemowego
+WebKitGTK i są aktualizowane razem z systemem.
+
+- **Otwieranie**: przeglądarka Pomi w Doku, albo wpisz „przeglądarka” w programie uruchamiającym lub wyszukiwaniu; można też powiedzieć Pomi „otwórz przeglądarkę Pomi” (samo „otwórz przeglądarkę” otworzy domyślną przeglądarkę systemu).
+  Jeśli jest już otwarta, od razu otwiera się dodatkowe okno, które pojawia się niemal natychmiast.
+- **Pasek adresu**: wpisz adres, aby od razu przejść (nie trzeba https://); inny tekst jest wyszukiwany w wyszukiwarce (domyślnie Google; w menu „⋯” w prawym górnym rogu można zmienić na
+  DuckDuckGo lub Bing). Można pisać po chińsku za pomocą metody wprowadzania Pomelo, także w polach wprowadzania na stronach.
+  Kłódka przed adresem oznacza, że połączenie jest szyfrowane; trójkąt oznacza brak szyfrowania, nie wpisuj na takiej stronie haseł ani danych karty kredytowej.
+  Kliknięcie kłódki (lewym lub prawym przyciskiem) pokazuje certyfikat strony: komu został wydany, przez jaką instytucję, okres ważności, łańcuch certyfikatów i odciski palców, a certyfikat można też skopiować.
+  Jeśli wpiszesz sam adres bez https://, najpierw używane jest połączenie szyfrowane, a dopiero gdy strona go nie obsługuje, nieszyfrowane.
+- **Karty**: Ctrl+T otwiera nową kartę, Ctrl+W zamyka, Ctrl+Shift+T ponownie otwiera właśnie zamkniętą kartę, Ctrl+Tab przełącza, Ctrl+1～9 przeskakuje na kartę o danym numerze.
+  Pasek kart pojawia się dopiero przy dwóch lub więcej kartach; środkowy przycisk na karcie też ją zamyka. Link kliknięty środkowym przyciskiem (lub Ctrl+kliknięcie) otwiera nową kartę w tle.
+- **Strona startowa**: nowa karta pokazuje Pomi, pole wyszukiwania i często odwiedzane strony.
+- **Menu prawego przycisku**: prawy przycisk na stronie daje wstecz, przeładuj, kopiuj adres, znajdź na stronie, drukuj, powiększ/pomniejsz, pełny ekran; po zaznaczeniu tekstu prawy przycisk
+  pozwala kopiować albo od razu szukać w bieżącej wyszukiwarce; na linku można otworzyć w nowej karcie, skopiować link, pobrać; na obrazie można skopiować lub pobrać obraz.
+- **Inne**: Ctrl+F szuka na stronie, Ctrl+plus/minus/0 powiększa (także przytrzymanie Ctrl i obrót kółka), Ctrl+P drukuje, F11 pełny ekran,
+  Alt+←/→ poprzednia/następna strona, Ctrl+L przechodzi do paska adresu, F5 przeładowuje.
+- **Pobieranie**: pliki są zapisywane w folderze „Pobrane”, a po pobraniu pojawia się powiadomienie. Podczas pobierania w prawym górnym rogu widać przycisk pobierania z kółkiem postępu; kliknięcie otwiera folder „Pobrane”.
+- **Uprawnienia**: gdy strona chce użyć kamery, mikrofonu lub lokalizacji albo wyświetlać powiadomienia, u góry strony pojawia się pasek z pytaniem, na którym klikasz „Zezwól” lub „Nie zezwalaj”.
+- **Wyczyść dane przeglądania**: menu „⋯” → „Wyczyść dane przeglądania…” usuwa historię, ciasteczka i pamięć podręczną (trzeba będzie zalogować się ponownie na stronach).
+- **Oszczędność zasobów**: jednocześnie działa tylko jedna przeglądarka Pomi (ponowne otwarcie tylko otwiera dodatkowe okno); na komputerach bez osobnej karty graficznej (w tym maszyn wirtualnych)
+  automatycznie przełącza się na rysowanie procesorem, dzięki czemu zużywa jeszcze mniej pamięci.
+<!--endif-->
+<!--if deb-->
+Przeglądarka Pomi to wbudowana przeglądarka internetowa Pomelo: uruchamia się szybko i zajmuje mało pamięci. Układ stron, JavaScript i aktualizacje zabezpieczeń pochodzą z systemowego
+WebKitGTK i są aktualizowane razem z systemem.
+
+- **Otwieranie**: przeglądarka Pomi w Doku, albo wpisz „przeglądarka” w programie uruchamiającym lub wyszukiwaniu; można też powiedzieć Pomi „otwórz przeglądarkę Pomi” (samo „otwórz przeglądarkę” otworzy domyślną przeglądarkę systemu).
+  Jeśli jest już otwarta, od razu otwiera się dodatkowe okno, które pojawia się niemal natychmiast.
+- **Pasek adresu**: wpisz adres, aby od razu przejść (nie trzeba https://); inny tekst jest wyszukiwany w wyszukiwarce (domyślnie Google; w menu „⋯” w prawym górnym rogu można zmienić na
+  DuckDuckGo lub Bing). Można pisać po chińsku za pomocą metody wprowadzania Pomelo, także w polach wprowadzania na stronach.
+  Kłódka przed adresem oznacza, że połączenie jest szyfrowane; trójkąt oznacza brak szyfrowania, nie wpisuj na takiej stronie haseł ani danych karty kredytowej.
+  Kliknięcie kłódki (lewym lub prawym przyciskiem) pokazuje certyfikat strony: komu został wydany, przez jaką instytucję, okres ważności, łańcuch certyfikatów i odciski palców, a certyfikat można też skopiować.
+  Jeśli wpiszesz sam adres bez https://, najpierw używane jest połączenie szyfrowane, a dopiero gdy strona go nie obsługuje, nieszyfrowane.
+- **Karty**: Ctrl+T otwiera nową kartę, Ctrl+W zamyka, Ctrl+Shift+T ponownie otwiera właśnie zamkniętą kartę, Ctrl+Tab przełącza, Ctrl+1～9 przeskakuje na kartę o danym numerze.
+  Pasek kart pojawia się dopiero przy dwóch lub więcej kartach; środkowy przycisk na karcie też ją zamyka. Link kliknięty środkowym przyciskiem (lub Ctrl+kliknięcie) otwiera nową kartę w tle.
+- **Strona startowa**: nowa karta pokazuje Pomi, pole wyszukiwania i często odwiedzane strony.
+- **Menu prawego przycisku**: prawy przycisk na stronie daje wstecz, przeładuj, kopiuj adres, znajdź na stronie, drukuj, powiększ/pomniejsz, pełny ekran; po zaznaczeniu tekstu prawy przycisk
+  pozwala kopiować albo od razu szukać w bieżącej wyszukiwarce; na linku można otworzyć w nowej karcie, skopiować link, pobrać; na obrazie można skopiować lub pobrać obraz.
+- **Inne**: Ctrl+F szuka na stronie, Ctrl+plus/minus/0 powiększa (także przytrzymanie Ctrl i obrót kółka), Ctrl+P drukuje, F11 pełny ekran,
+  Alt+←/→ poprzednia/następna strona, Ctrl+L przechodzi do paska adresu, F5 przeładowuje.
+- **Pobieranie**: pliki są zapisywane w folderze „Pobrane”, a po pobraniu pojawia się powiadomienie. Podczas pobierania w prawym górnym rogu widać przycisk pobierania z kółkiem postępu; kliknięcie otwiera folder „Pobrane”.
+- **Uprawnienia**: gdy strona chce użyć kamery, mikrofonu lub lokalizacji albo wyświetlać powiadomienia, u góry strony pojawia się pasek z pytaniem, na którym klikasz „Zezwól” lub „Nie zezwalaj”.
+- **Wyczyść dane przeglądania**: menu „⋯” → „Wyczyść dane przeglądania…” usuwa historię, ciasteczka i pamięć podręczną (trzeba będzie zalogować się ponownie na stronach).
+- **Oszczędność zasobów**: jednocześnie działa tylko jedna przeglądarka Pomi (ponowne otwarcie tylko otwiera dodatkowe okno); na komputerach bez osobnej karty graficznej (w tym maszyn wirtualnych)
+  automatycznie przełącza się na rysowanie procesorem, dzięki czemu zużywa jeszcze mniej pamięci.
+<!--endif-->
+
+## 16. Maszyny wirtualne
+
+![Maszyny wirtualne: na liście widać stan i użycie każdej maszyny](圖/35-虛擬機器.png)
+
+„Maszyny wirtualne” pozwalają uruchamiać na tym komputerze inny system operacyjny (na przykład wypróbować inny Linux albo uruchomić Windows), bez ponownego uruchamiania i bez naruszania systemu tego komputera.
+Pod spodem są KVM i QEMU wbudowane w Linuksa; nie potrzeba osobnego modułu jądra ani libvirt.
+
+- **Pierwsze użycie**: jeśli nie ma jeszcze QEMU, po otwarciu pojawia się przycisk „Zainstaluj”, który otwiera okno terminala do instalacji (trzeba podać hasło),
+  i instalowana jest tylko część potrzebna do uruchamiania maszyn wirtualnych.
+<!--if deb-->
+  (qemu-system-x86 w Ubuntu/Debianie domyślnie ściąga mnóstwo dodatków, takich jak własny interfejs GTK QEMU; tutaj użyto --no-install-recommends, aby ich nie instalować.)
+<!--endif-->
+- **Wirtualizacja sprzętowa**: maszyny wirtualne x86_64 muszą korzystać z wirtualizacji sprzętowej procesora (Intel VT-x/AMD-V, w Linuksie nazywanej KVM), aby były szybkie.
+  Jeśli nie jest włączona, u góry pojawia się komunikat; włącz ją w ustawieniach BIOS; jeśli jest „Twoje konto nie może jeszcze tego używać”, kliknij „Zezwól”, aby dodać się do grupy kvm, i wyloguj się oraz zaloguj ponownie.
+- **Dodawanie maszyny wirtualnej**: kliknij „Nowa maszyna wirtualna” i wybierz płytę instalacyjną (.iso) systemu operacyjnego. Program na podstawie nazwy pliku zgaduje, jaki to system i jaka architektura,
+  i automatycznie podaje zalecaną pamięć, liczbę rdzeni procesora i rozmiar dysku; nazwa też jest wstępnie wypełniona. Plik dysku na początku jest bardzo mały i zajmuje tyle miejsca, ile używasz.
+  Jeśli masz już dysk wirtualny (na przykład .vdi z VirtualBox, .vmdk z VMware, .qcow2), możesz włączyć „Użyj istniejącego dysku wirtualnego” i użyć go bezpośrednio.
+  - **Windows 11** wymaga UEFI, bezpiecznego rozruchu i TPM 2.0, a po wybraniu Windows jest to już dla Ciebie włączone (przy pierwszym użyciu TPM zostaniesz poproszony o zainstalowanie swtpm);
+    dysk jest SATA, a karta sieciowa Intel e1000e, dla których płyta instalacyjna Windows zawiera już sterowniki.
+    Jeśli podczas uruchamiania zobaczysz „Press any key to boot from CD or DVD”, naciśnij dowolny klawisz w ciągu kilku sekund.
+<!--if rocky-->
+  - Rocky 9 nie ma emulatora ARM64; w tej wersji można tworzyć tylko maszyny wirtualne x86_64.
+<!--endif-->
+<!--if ubuntu-->
+  - **ARM64**: wybierz „Architektura procesora” ARM64, aby uruchomić system w wersji ARM (przy pierwszym użyciu zostaniesz poproszony o zainstalowanie qemu-system-arm).
+    Na komputerze x86 jest to emulowane programowo, więc wolniejsze (około 5 do 20 razy), nadaje się do instalowania serwerów lub testów.
+<!--endif-->
+<!--if debian-->
+  - **ARM64**: wybierz „Architektura procesora” ARM64, aby uruchomić system w wersji ARM (przy pierwszym użyciu zostaniesz poproszony o zainstalowanie qemu-system-arm).
+    Na komputerze x86 jest to emulowane programowo, więc wolniejsze (około 5 do 20 razy), nadaje się do instalowania serwerów lub testów.
+<!--endif-->
+<!--if fedora-->
+  - **ARM64**: wybierz „Architektura procesora” ARM64, aby uruchomić system w wersji ARM (przy pierwszym użyciu zostaniesz poproszony o zainstalowanie emulatora ARM64).
+    Na komputerze x86 jest to emulowane programowo, więc wolniejsze (około 5 do 20 razy), nadaje się do instalowania serwerów lub testów.
+<!--endif-->
+- **Uruchamianie i ekran**: kliknij dwukrotnie na liście (lub na stronie ustawień kliknij „Uruchom”), a pojawi się okno ekranu. Jeśli na dysku nie ma jeszcze zainstalowanego systemu, automatycznie uruchamia się z płyty,
+  a po instalacji z dysku, bez zmiany ustawień.
+
+![Okno ekranu: u góry rząd z zasilaniem, wstrzymaniem, CD/DVD, USB, migawką, klawiszami, widokiem](圖/36-虛擬機器畫面.png)
+
+- **Okno ekranu**: klawiatura i mysz bezpośrednio obsługują maszynę wirtualną, mysz nie jest „przechwytywana” i po wyjściu poza okno wraca do tego komputera. Rząd przycisków u góry:
+  - **Zasilanie**: wyłącz (jak jedno naciśnięcie przycisku zasilania, aby maszyna wirtualna sama się wyłączyła), uruchom ponownie, zapisz stan i zamknij, wymuś wyłączenie (jak wyciągnięcie wtyczki).
+  - **Wstrzymaj**: zamraża maszynę wirtualną (pamięć zostaje); ponowne kliknięcie kontynuuje.
+  - **CD/DVD**: wymiana obrazu płyty lub wysunięcie płyty, bez wyłączania.
+  - **USB**: przekaż urządzenia USB podłączone do tego komputera (pendrive, dysk zewnętrzny, telefon, czytnik kart…) maszynie wirtualnej, a kliknij jeszcze raz, aby je oddać.
+    Dysk zewnętrzny jest najpierw wysuwany na tym komputerze; przy pierwszym przekazaniu maszynie wirtualnej zostaniesz poproszony o hasło (aby uzyskać uprawnienia dostępu do tego urządzenia).
+    Klawiaturę i mysz też można przekazać, ale potem ten komputer nie może ich używać, a program najpierw zapyta.
+  - **Migawka**: zapisuje bieżący stan (razem z pamięcią), aby w każdej chwili wrócić do tego momentu, na przykład zrób ją przed instalacją oprogramowania lub zmianą ustawień.
+  - **Klawisze**: wysyła kombinacje klawiszy, które ten komputer by przechwycił, takie jak Ctrl+Alt+Del, Ctrl+Alt+F1～F7, klawisz Windows.
+  - **Widok**: pełny ekran (lub naciśnij **Ctrl+Alt+Enter**; w pełnym ekranie po przesunięciu myszy na samą górę pojawia się pasek narzędzi), dopasowanie okna do rozmiaru ekranu.
+    Gdy karta graficzna używa VirtIO, rozdzielczość maszyny wirtualnej zmienia się razem z rozmiarem okna (obsługuje to większość maszyn z Linuksem).
+  - Skrót: **Ctrl+Alt+End** wysyła Ctrl+Alt+Del.
+- **Zamknięcie okna ekranu**: pyta, czy wyłączyć, anulować, czy zostawić maszynę wirtualną działającą w tle. Maszynę wirtualną działającą w tle można później ponownie otworzyć z ekranem dwukrotnym kliknięciem na liście.
+- **Zapisz stan**: „Zasilanie → Zapisz stan i zamknij” zapisuje całą maszynę wirtualną (łącznie z otwartymi programami), a przy następnym uruchomieniu kontynuuje od miejsca, w którym była,
+  jak laptop, który zamykasz i otwierasz ponownie.
+- **Zarządzanie migawkami**: u dołu strony ustawień maszyny wirtualnej można zmieniać nazwy migawek, wracać do nich lub je usuwać. Migawka zrobiona przy wyłączonej maszynie zapisuje tylko dysk.
+  Migawki są zapisane w pliku dysku, który musi być w formacie qcow2 (nowo utworzone maszyny wirtualne zawsze go mają).
+
+![Użycie: CPU, pamięć, odczyt i zapis dysku, wysyłanie i odbieranie przez sieć, wykres z ostatniej minuty](圖/37-虛擬機器使用量.png)
+
+- **Użycie**: na liście każda działająca maszyna wirtualna pokazuje użycie procesora, pamięci, dysku i sieci; po kliknięciu jest też wykres z ostatniej minuty.
+  Pamięć to rzeczywiste zużycie przez QEMU; w sieci NAT liczone są tylko połączenia TCP, więc jest to liczba orientacyjna.
+- **Ustawienia**: można zmieniać tylko przy wyłączonej maszynie (pamięć, rdzenie procesora, CD/DVD, kolejność rozruchu, karta graficzna, dźwięk, sieć, powiększenie dysku, TPM itd.), a zmiany są zapisywane automatycznie.
+  - **Po utworzeniu wszystko można zmienić**: przy wyłączonej maszynie można zmienić wszystko, co można było ustawić w kreatorze, ze skutkiem przy następnym uruchomieniu: nazwa, pamięć, liczba rdzeni, CD/DVD (wymiana, wysunięcie), kolejność rozruchu,
+    dysk (użycie innego pliku dysku — zmienia się tylko ustawienie, pierwotny plik nie jest przenoszony ani usuwany, sprawdzane jest, czy plik istnieje, czy można go odczytać/zapisać, jaki jest format i czy nie używa go inna maszyna; „Przenieś…” najpierw kopiuje, weryfikuje, a dopiero potem usuwa pierwotny plik;
+    można tylko powiększać, nie pomniejszać), karta graficzna, dźwięk, sieć, architektura procesora i UEFI/BIOS (z podwójnym potwierdzeniem; po zmianie zainstalowany system zwykle się nie uruchamia), bezpieczny rozruch, TPM.
+    Przed każdą zmianą ustawień wykonywana jest kopia zapasowa vm.conf (ostatnie 5 egzemplarzy), a jeśli coś się zepsuje, kliknij „Przywróć” na samym dole strony ustawień. Podczas działania można tylko wymienić i wysunąć CD/DVD, reszta jest tylko do odczytu z napisem „można zmienić dopiero po wyłączeniu”.
+  - **Wyłącz**: „Wyłącz” tylko wysyła przycisk zasilania (ACPI), a system w środku musi sam się wyłączyć; strona pokazuje liczbę sekund oczekiwania (domyślnie 60 sekund, można dodać do vm.conf `shutdown_wait = sekundy`),
+    a dopiero po upływie czasu pojawia się podpowiedź „Spróbuj ponownie” lub „Wymuś wyłączenie”. Wstrzymana maszyna wirtualna najpierw jest wznawiana, a potem wysyłany jest sygnał. Wiersz poleceń: `pomelo-vm --stop nazwa --wait [sekundy]` (po upływie czasu zwraca 2).
+  - **Sieć**: „NAT” jest najprostszy: maszyna wirtualna dzieli sieć z tym komputerem i może łączyć się z internetem; aby łączyć się z tego komputera do maszyny wirtualnej, wpisz w „Przekierowanie portów”
+    na przykład 2222:22, a potem łącz się przez `ssh -p 2222 localhost` (dostępne tylko z tego komputera).
+    „Mostek” sprawia, że maszyna wirtualna zachowuje się jak kolejny komputer w sieci lokalnej, dostaje IP od routera i jest dostępna także dla innych komputerów; wymaga mostka sieciowego (na przykład br0),
+    a jeśli go nie ma, strona ustawień ma przycisk „Utwórz mostek” (potrzebna jest przewodowa karta sieciowa, Wi-Fi nie da się zmostkować; podczas tworzenia sieć rozłącza się na kilka sekund),
+    a przy pierwszym użyciu trzeba kliknąć „Zezwól”.
+  - **Dźwięk**: dźwięk maszyny wirtualnej jest odtwarzany z tego komputera.
+<!--if deb-->
+    Domyślny QEMU w Ubuntu/Debianie nie ma modułu PulseAudio, więc dźwięk jest odtwarzany z okna ekranu (słychać go tylko przy otwartym oknie ekranu) i nie ma mikrofonu;
+    kliknij na stronie ustawień „Zainstaluj”, aby doinstalować qemu-system-gui, a wtedy dźwięk jest odtwarzany bezpośrednio przez QEMU i działa też mikrofon (zostanie też zainstalowany GTK3, około 30 MB).
+<!--endif-->
+- **Gdzie są pliki**: każda maszyna wirtualna ma własny folder w `~/.local/share/pomelo/vm/` (pliki dysków, ustawienia UEFI i migawki są w nim wszystkie).
+  Na dole strony ustawień można otworzyć folder w menedżerze plików lub usunąć całą maszynę wirtualną.
+- **Funkcje, których jeszcze nie ma**: wspólny schowek z maszyną wirtualną, współdzielone foldery, przeciąganie plików, akceleracja 3D, wiele ekranów. Do wymiany plików można użyć sieci (na przykład ssh,
+  otoczenie sieciowe Windows) lub pendrive’a USB.
+- **Wiersz poleceń**: `pomelo-vm --list` (wypisuje maszyny wirtualne i stan), `pomelo-vm --start nazwa`, `pomelo-vm --stop nazwa`
+  (prosi o wyłączenie), `pomelo-vm --kill nazwa` (wymuszone wyłączenie).
+
+## 17. Kontenery (Docker)
+
+![Kontenery: działające kontenery pokazują użycie i porty, nazwa projektu compose jest w nawiasach](圖/38-容器.png)
+
+„Kontenery” zarządzają Dockerem: kontenerami, obrazami, woluminami i kopiami zapasowymi, bez konieczności pamiętania poleceń.
+
+- **Instalacja Dockera**: jeśli nie ma jeszcze Dockera, po otwarciu kliknij „Zainstaluj”, a otworzy się okno terminala (trzeba podać hasło).
+<!--if deb-->
+  Instalowany jest systemowy docker.io (bez pakietów zalecanych), ustawiane jest uruchamianie przy starcie, a Ty jesteś dodawany do grupy docker.
+<!--endif-->
+<!--if fedora-->
+  Instalowany jest systemowy moby-engine, ustawiane jest uruchamianie przy starcie, a Ty jesteś dodawany do grupy docker.
+<!--endif-->
+<!--if rocky-->
+  Rocky 9 sam nie ma Dockera; dodawane jest oficjalne repozytorium Dockera, a potem jest instalowany, ustawiane jest uruchamianie przy starcie, a Ty jesteś dodawany do grupy docker.
+<!--endif-->
+  Po instalacji trzeba się **wylogować i zalogować ponownie**, aby członkostwo w grupie zaczęło działać. Gdy Docker nie działa lub konto nie ma uprawnień, na ekranie pojawia się też odpowiedni przycisk.
+  Uwaga: członkowie grupy docker mogą przez kontenery uzyskać uprawnienia administratora na całym komputerze, dodawaj tylko zaufane konta.
+- **Kontenery**: podzielone na działające i zatrzymane; działające pokazują użycie procesora, pamięci, sieci i dysku oraz porty (lokalny→kontener),
+  a te utworzone przez docker compose mają po nazwie oznaczony projekt. Kliknięcie otwiera stronę kontenera. 100% procesora to jeden rdzeń procesora (tak samo jak w `docker stats`).
+- **Strona kontenera**:
+
+  ![Strona kontenera: u góry często używane akcje, u dołu użycie z ostatniej minuty](圖/39-容器詳細.png)
+
+  - **Otwórz powłokę**: otwiera okno terminala wewnątrz kontenera (z bash, jeśli jest, w przeciwnym razie z sh), jak `docker exec -it`.
+  - **Dzienniki**: wyświetla w terminalu wyjście kontenera (ostatnie 300 wierszy, a to, co potem, jest stale aktualizowane).
+  - **Zatrzymaj, Uruchom ponownie, Wstrzymaj/Kontynuuj, Uruchom**; dopiero po zatrzymaniu można usunąć (woluminy zostają).
+  - **Informacje**: obraz, czas utworzenia i uruchomienia, adres IP, porty, zamontowane foldery i woluminy; zmienne środowiskowe mogą zawierać hasła, więc pokazywana jest tylko ich liczba.
+  - **Ustaw**: zmiana nazwy, czy kontener ma uruchamiać się automatycznie przy starcie.
+- **Nowy kontener**: na dole karty „Kontenery” kliknij „Nowy kontener” i wpisz obraz (na przykład `nginx`, `mariadb:11`), nazwę, porty
+  (`lokalny:kontener`, na przykład `8080:80`), foldery (`ścieżka lokalna lub nazwa woluminu:ścieżka w kontenerze`, na przykład `~/網站:/usr/share/nginx/html`),
+  zmienne środowiskowe (oddzielone średnikami), automatyczne uruchamianie, i kliknij „Utwórz i uruchom”. Obraz, którego ten komputer jeszcze nie ma, jest najpierw pobierany.
+- **Obrazy**: wpisz nazwę i naciśnij Enter, aby pobrać; kliknięcie obrazu pozwala utworzyć z niego kontener lub go usunąć; „Wyczyść” usuwa stare nienazwane obrazy, które nie są używane
+  (zwykle pozostałe po aktualizacji) oraz pamięć podręczną kompilacji.
+- **Woluminy**: pokazuje, który kontener używa każdego woluminu; nieużywane można usunąć. Pliki w woluminie widać tylko z uprawnieniami administratora; aby je wydobyć, użyj kopii zapasowej.
+- **Kopia zapasowa**: kliknij na stronie kontenera „Kopia zapasowa”, a ustawienia kontenera, woluminy i pliki w zamontowanych folderach zostaną zapisane w folderze; jeśli włączono „Dołącz obraz do kopii zapasowej”
+  (domyślnie), zapisywany jest też bieżący stan kontenera (łącznie z tym, co zmieniono w kontenerze), który można skopiować na inny komputer w celu przywrócenia. Działający kontener jest na czas kopii na chwilę wstrzymywany.
+  Kopie zapasowe trafiają do miejsca ustawionego na karcie „Kopia zapasowa” (domyślnie `docker-backups` w folderze domowym), które można zmienić na dysk zewnętrzny lub dysk sieciowy.
+- **Przywracanie**: na karcie „Kopia zapasowa” kliknij kopię → „Przywróć”. Kontener i woluminy są odtwarzane według pierwotnych ustawień, a następnie dane są przywracane;
+  jeśli nazwę używa już inny kontener, dodawane jest `-restored`. Jeśli pierwotny port jest zajęty przez inny kontener, kontener jest mimo to przywracany, ale na razie nie uruchamiany; uruchom go po poprawieniu.
+- **Zaplanowane kopie zapasowe**: poleceniem `pomelo-docker --backup nazwa-kontenera [folder] [--no-image]` można umieścić w cronie lub timerze systemd;
+  przywracanie to `pomelo-docker --restore folder-kopii`.
+
+## 18. Klaster kontenerów (Kubernetes)
+
+„Klaster kontenerów” to opcjonalny program (można go zainstalować i usunąć w programie Oprogramowanie), dla tych, którzy chcą pobawić się Kubernetes, ale nie chcą zgłębiać, jak go zbudować: silnikiem jest k3s (lekki Kubernetes,
+na licencji Apache 2.0, pobierany dopiero przy pierwszym tworzeniu, około 70 MB), a my robimy warstwę nad nim — budowanie i zarządzanie klastrem klikaniem. Pod spodem jest zwykły standardowy Kubernetes:
+kubectl, wykresy Helm i cudze pliki YAML działają bezpośrednio.
+
+**Tworzenie klastra (cztery kroki)**
+
+1. **Ile maszyn**: „Tylko ten komputer” jest gotowy w minutę, odpowiedni do nauki i programowania; „Kilka komputerów” wymaga podania dla każdego komputera IP oraz konta i hasła SSH (konto musi mieć sudo;
+   za pierwszym razem hasło, potem zmiana na klucze), a można też dodać ten komputer.
+2. **Kontrola i zalecenia**: przez SSH z każdej maszyny odczytywane są tylko sprzęt i stan systemu (liczba rdzeni, pamięć, czy dysk to SSD czy twardy dysk, prędkość karty sieciowej, wersja systemu, czy czas jest zsynchronizowany,
+   czy porty są zajęte, czy działa Docker lub baza danych), a potem każda maszyna dostaje zalecaną rolę z uzasadnieniem:
+   - **Server**: płaszczyzna sterowania (API, harmonogram, baza danych klastra). Jeśli trzy lub więcej maszyn się kwalifikuje, zalecane są trzy dla wysokiej dostępności.
+   - **Client**: węzły robocze, które naprawdę uruchamiają kontenery. Przy małej liczbie maszyn Server też uruchamia kontenery.
+   - **Magazyn NFS**: maszyna z największą ilością wolnego miejsca na dysku dostaje serwer NFS jako wspólny dysk (tu trafiają bazy danych i przesłane pliki), a domyślny magazyn klastra wskazuje na niego; wspólny dysk jest otwarty tylko dla węzłów klastra, nie dla całej sieci.
+   - Zaawansowane: **Redis**, **baza danych** (PostgreSQL/MariaDB/MongoDB), **rejestr**.
+   Zalecenia to tylko ustawienia domyślne, a wszystkie przełączniki można zmieniać samodzielnie; nierozsądne kombinacje dają ostrzeżenie (na przykład mniej niż 4 GB pamięci, a jako Server), a blokowane jest tylko to, co naprawdę nie może działać (brak Server, nikt nie uruchamia kontenerów, czas niezsynchronizowany).
+3. **Potwierdź**: wypisuje, co zostanie zainstalowane na której maszynie i które pliki zostaną zmienione.
+4. **Utwórz**: pokazuje postęp i dziennik dla każdej maszyny: pobranie k3s (sprawdzenie sha256), wysłanie do każdej maszyny, instalacja Server i Client, pobranie kubeconfig, oczekiwanie, aż wszystkie węzły będą Ready, instalacja NFS.
+   Jeśli się nie powiedzie, zatrzymuje się na tym kroku, podaje przyczynę i można ponowić ten krok. Dziennik jest też zapisany w `~/.local/share/pomelo/cluster/<klaster>/deploy.log`.
+
+**Pulpit nawigacyjny**: u góry jest schemat architektury klastra — konsola, Server (płaszczyzna sterowania, przy trzech lub więcej maszynach narysowana jako pierścień etcd), Clienty, a przy każdej maszynie wiszą etykiety NFS/baza danych/Redis,
+lampka Ready i paski użycia procesora i pamięci, więc od razu widać, kto co robi (przy zaznaczaniu ról w kreatorze planowana architektura jest też rysowana na bieżąco). Dalej są lampka klastra (normalnie/wymaga uwagi), liczba węzłów i Ready, liczba Podów; sześć pól: Węzły (mierniki procesora/pamięci, NotReady jest zaznaczony na czerwono), Pody (stan, gotowość,
+liczba restartów; po kliknięciu można zobaczyć dziennik, śledzić na żywo, wejść do terminala w kontenerze, usunąć; poniżej wypisane są jego zdarzenia ostrzegawcze i prostym językiem wyjaśnione typowe sytuacje — „Stale się zawiesza i uruchamia ponownie”
+zwykle oznacza błędną konfigurację lub brak połączenia z bazą danych, a „Nie można pobrać obrazu” literówkę w nazwie lub brak sieci), Obciążenia (Deployment/StatefulSet/DaemonSet/Job; po kliknięciu można uruchomić ponownie,
+zmienić liczbę replik, usunąć), Usługi i adresy (kliknięcie adresu Ingress od razu otwiera przeglądarkę), Pamięć masowa (czy woluminy są podłączone), Zdarzenia (ostrzeżenia z ostatnich dwóch dni).
+Można filtrować przestrzenie nazw. Odświeża się automatycznie co 6 sekund.
+
+**Zaawansowane role są naprawdę wdrażane**: maszyna, na której zaznaczono Redis, bazę danych (do wyboru PostgreSQL/MariaDB/MongoDB) lub rejestr, podczas tworzenia dostaje przypiętą usługę za pomocą nodeSelector
+(Redis 2 GB, baza danych 8 GB, rejestr 20 GB dysku, z domyślną StorageClass); hasła są generowane losowo i trzymane tylko w Secret klastra; karta klastra pokazuje
+adresy zewnętrzne (porty 30379/30432/30306/30017/30500 na IP węzła), adresy wewnątrz klastra (redis.pomelo-redis.svc, db.pomelo-db.svc) i ciągi połączeń.
+Rejestr działa po http: poszczególne węzły są już skonfigurowane tak, by mu ufać; Docker na Twoim komputerze musi mieć ten adres w insecure-registries, aby można było wykonać push.
+
+**Aplikacje**: pole „Aplikacje” pulpitu nawigacyjnego. Katalog zawiera Nginx, WordPress (z MariaDB), Gitea, MinIO, Nextcloud (z MariaDB), Uptime Kuma;
+kliknij jedną, zmień nazwę/rozmiar dysku/hasło/nazwę hosta adresu i wdróż; w „Użyj mojego obrazu” wpisz obraz, port, zmienne środowiskowe (A=1;B=2) i czy potrzebny jest dysk,
+a zostanie dla Ciebie wygenerowany Deployment+Service+Ingress. Przycisk „Podgląd” pokazuje YAML, który zostanie zastosowany (wszystko w standardowym zapisie, więc później zrozumiesz to także w kubectl).
+Adresy używają nip.io (<nazwa>.<IP Server>.nip.io jest automatycznie rozwiązywany na to IP), więc komputery w tej samej sieci mogą od razu je otworzyć; aby użyć własnej domeny, zmień nazwę hosta.
+Zainstalowane aplikacje są wymienione na tej samej stronie; gdy Pod będzie gotowy, kliknij „Otwórz”. Usuwanie: usuń w „Obciążenia” albo w terminalu `kubectl delete namespace app-<nazwa>`.
+
+**Dodawanie/usuwanie węzłów**: u dołu strony węzłów w „Dodaj maszynę” wpisz IP oraz konto i hasło; jeśli kontrola jest w porządku, zostanie dodana jako Client; „Usuń” przy każdym węźle najpierw przenosi Pody
+(drain), usuwa go z klastra, a potem demontuje k3s na tej maszynie (potrzebne jest hasło sudo tej maszyny). W klastrach utworzonych starą wersją nie zapisano tokenu; przy pierwszym dodaniu węzła najpierw zapytamy o hasło sudo Server, aby odczytać token z powrotem.
+
+**Operacje** (pole „Operacje” pulpitu nawigacyjnego):
+- **Alerty i powiadomienia**: węzeł, który nie odpowiada, Pod, który ciągle się zawiesza lub nie może pobrać obrazu, niepodłączony wolumin, certyfikat połączenia bliski wygaśnięcia — wszystko jest wypisane na tej stronie; przy „nowym” problemie pojawia się powiadomienie na pulpicie, ten sam problem nie przeszkadza Ci wielokrotnie, a gdy kilka pojawia się naraz, są łączone w jedno. Jeśli włączone jest „Monitorowanie w tle”, także przy zamkniętym oknie co 5 minut jest sprawdzane (za pomocą użytkowniczego timera systemd, bez uprawnień administratora; gdy laptop zmieni sieć i nie może połączyć się z klastrem, nie wysyła fałszywych powiadomień).
+- **Certyfikat połączenia**: pokazuje, za ile dni wygasa certyfikat klienta kubeconfig; gdy zostało mniej niż 90 dni, można kliknąć „Odnów certyfikat” — Servery są po kolei restartowane (k3s przy starcie automatycznie wymienia certyfikaty bliskie wygaśnięcia), a gdy naprawdę wrócą, kubeconfig jest pobierany ponownie.
+- **Zaktualizuj k3s**: gdy jest nowa stabilna wersja, można kliknąć „Aktualizuj”: najpierw pobieranie i weryfikacja, potem Servery po kolei, potem Clienty; każda maszyna czeka, aż usługa naprawdę się uruchomi ponownie, węzeł zgłosi nową wersję i będzie Ready, zanim przyjdzie kolej na następną (klaster z trzema Serverami nigdy nie traci dwóch naraz). Działające Pody nie są przerywane.
+- **Kopia zapasowa i przywracanie**: „Utwórz kopię teraz” zapisuje zasoby klastra (aplikacje, ustawienia, Secrety…, z usuniętymi polami, których nie można przywrócić, i pominięciem rzeczy, którymi zarządza sam k3s) jako JSON; przy magazynie NFS pakowany jest także wspólny folder (za pomocą cpio, bo tar nie odczyta plików używanych przez bazę danych). „Przywróć” najpierw tworzy przestrzenie nazw i woluminy, po powiązaniu woluminów NFS przenosi stare dane do nowych folderów (nazwy folderów magazynu dynamicznego zawierają losową nazwę PV, która po odbudowie klastra będzie inna), a na końcu stosuje obciążenia, dzięki czemu bazy danych nie inicjalizują się na pustych folderach. Kopia zapasowa bazy danych, do której trwa zapis, to tylko „obraz z jednej chwili”; w przypadku ważnych danych zrób osobno kopię za pomocą pg_dump lub mysqldump.
+- Aktualizacja, odnawianie certyfikatu i kopia zapasowa NFS wymagają hasła sudo węzłów (takiego samego na wszystkich maszynach, trzymanego tylko w pamięci, po użyciu czyszczonego, i niewidocznego w wierszu poleceń żadnego procesu).
+- Wiersz poleceń: `pomelo-cluster status` (węzły, alerty, certyfikat), `backup`, `backups`, `restore czas`, `upgrade`, `renew-cert`, `cert`, `watch`.
+
+**Konta i uprawnienia** (pole „Konta i uprawnienia” pulpitu nawigacyjnego): jeśli chcesz, aby współpracownicy lub narzędzia mogły oglądać klaster, ale bez pełnych uprawnień, utwórz tu konto — nazwa, uprawnienia (tylko do odczytu, może zmieniać, administrator),
+zakres (wpisz jedną przestrzeń nazw, puste oznacza cały klaster). Po utworzeniu kliknij obok konta „Zarządzaj” → „Eksportuj kubeconfig” i przekaż zapisany plik drugiej osobie, która za jego pomocą połączy się z kubectl lub Lens;
+po usunięciu konta jego plik od razu przestaje działać. Konta i uprawnienia to standardowe obiekty Kubernetes (ServiceAccount i RoleBinding w pomelo-users), widoczne w kubectl i można je też samemu zmieniać.
+Wyeksportowany kubeconfig jest równoważny hasłu tego konta, przekaż go ostrożnie. Wiersz poleceń: `accounts`, `account-add nazwa view|edit|admin [przestrzeń-nazw]`, `account-kubeconfig nazwa`, `account-del nazwa`.
+
+**Przegląd, migawki i klonowanie** (pierwsze pole „Przegląd” pulpitu nawigacyjnego): cały klaster na jednej stronie — ile łącznie aplikacji, Podów i kontenerów działa, użycie procesora i pamięci każdej maszyny,
+a potem „Według aplikacji” (na początku te, które zużywają najwięcej pamięci) lub „Według maszyny” (jakie Pody działają na każdej maszynie) z użyciem i obrazem każdego z nich. Kliknij aplikację, aby wejść w szczegóły:
+jakie kontenery w niej działają (obraz, port, żądane i maksymalne zasoby), bieżące użycie każdego Poda, adres i usługi, na jakich woluminach są dane,
+a także „Zobacz dziennik” i „Wejdź do kontenera (terminal)”, a także uruchom ponownie, liczba replik 0/1/2/3 (0 to wstrzymanie), usuń.
+„Utwórz migawkę” zapisuje ustawienia aplikacji na tym komputerze i kopiuje każdy jej wolumin w całości do nowego woluminu (zajmuje więc dodatkowe miejsce); domyślnie aplikacja jest najpierw wstrzymywana, a po skopiowaniu automatycznie wznawiana,
+dzięki czemu dane, do których trwa zapis, takie jak bazy danych, są spójne. Mając migawkę, można „Przywróć” (wrzucić dane z powrotem do pierwotnego woluminu), „Klonuj jako nową aplikację” lub usunąć.
+„Kopiuj” tworzy nową aplikację o innej nazwie, taką samą (z danymi lub bez, albo tylko puste woluminy): etykiety, Service i nazwy woluminów są zamieniane na nowe, więc stara i nowa nie odbierają sobie ruchu;
+porty zewnętrzne w nowej aplikacji są ustawione tylko do użytku wewnątrz klastra, a ConfigMap i Secret są wspólne. U dołu przeglądu można „Wdróż nową aplikację” lub „Zastosuj YAML”.
+
+**GitOps** (pole „GitOps” pulpitu nawigacyjnego): umieść pliki wdrożeniowe w repozytorium Git, wpisz adres repozytorium, gałąź i folder, kliknij „Zapisz i synchronizuj teraz”, a zostaną pobrane i zastosowane w klastrze
+(folder z kustomization.yaml używa kustomize). Po włączeniu „Automatycznej synchronizacji” monitorowanie w tle sprawdza co 5 minut i stosuje tylko, gdy jest nowy commit (przy błędzie jednorazowe powiadomienie).
+Tylko dodaje i aktualizuje, nie usuwa z klastra rzeczy, które zostały usunięte z repozytorium. Repozytoria prywatne: zapisz adres jako `https://konto:token@host/…` albo użyj adresu SSH (najpierw dodaj klucz SSH tego komputera do repozytorium).
+Wiersz poleceń: `gitops-set adres [gałąź] [folder]`, `gitops-sync [--force]`, `gitops-auto on|off`, `gitops`.
+
+**Pakiet offline** (na samym dole strony „Operacje”): w środowisku bez sieci najpierw na komputerze z siecią kliknij „Utwórz”, a k3s i obrazy systemowe (x86_64 i arm64) zostaną pobrane do folderu;
+przenieś folder na komputer offline i kliknij „Importuj”, a potem tworzenie klastra nie wymaga sieci (obrazy systemowe są wysyłane do węzłów razem z k3s). Wiersz poleceń: `bundle folder`, `bundle-import folder`.
+
+**Wiele klastrów**: strona główna wypisuje wszystkie klastry, przy każdym pokazując liczbę węzłów Ready (jeśli nie można się połączyć, jest napis „Nie można połączyć się”); kliknij, aby przełączyć.
+
+**Zapytaj Pomi**: „co się dzieje z klastrem” odczyta węzły i alerty; „wdróż mi WordPress” (Gitea, MinIO, Nextcloud, Nginx, Uptime Kuma) otwiera ekran wdrożenia tej aplikacji, na którym potwierdzasz nazwę, adres i hasło.
+
+**Zastosuj YAML**: wybierz plik .yaml lub wklej adres, co jest równoważne `kubectl apply`; aby zainstalować wykres Helm, wklej zasób HelmChart, a zostanie zainstalowany (k3s ma wbudowany kontroler Helm,
+nie trzeba osobno instalować helm). **Importuj**: jeśli masz już klaster (zbudowany samodzielnie lub z cudzym kubeconfig) → na stronie głównej „Importuj” i wybierz plik, a potem zarządzasz nim tak jak własnym.
+**Karta klastra**: adres API, ścieżka kubeconfig, rola każdej maszyny, ścieżka NFS. **Usuń klaster**: usuwa k3s i dane z każdego węzła (podwójne potwierdzenie); zaimportowany jest tylko usuwany z listy.
+
+**Użycie kubectl w terminalu**: „Użyj kubectl w terminalu” w pulpicie nawigacyjnym otwiera terminal już połączony z klastrem. Wiersz poleceń: `pomelo-cluster nodes|pods|status`,
+`pomelo-cluster apply plik`, `pomelo-cluster probe host konto`.
+
+**Bezpieczeństwo i prywatność**: każde polecenie kontroli i instalacji jest zapisane na stałe w programie; hasło jest w pamięci tylko na czas tego użycia, a po udanym połączeniu następuje przejście na klucz SSH konsoli
+(`~/.local/share/pomelo/cluster/id_ed25519`); known_hosts jest własnym plikiem i nie dotyka Twojego `~/.ssh`. Węzły potrzebują dostępu do sieci, aby pobierać obrazy kontenerów.
+<!--if rocky-->
+Węzły Rocky/RHEL: gdy SELinux jest w trybie Enforcing, automatycznie instalowany jest k3s-selinux (z rpm.rancher.io), a zapora otwiera 6443, 10250, 8472 i sieć Podów.
+<!--endif-->
+
+## 19. Menedżer archiwów
+
+Kompresja, rozpakowywanie, szyfrowanie: jeden program obsługuje zip, 7z, rodzinę tar, cpio, iso, squashfs, obrazy dysków i inne formaty („Menedżer archiwów” w programie uruchamiającym).
+W menu prawego przycisku menedżera plików można od razu kompresować i rozpakowywać, a dwukrotne kliknięcie archiwum otwiera je w tym programie.
+
+![Menedżer archiwów: przeglądanie folderów i plików w archiwum, prawy przycisk wyodrębnia zaznaczone elementy](圖/42-壓縮管理員.png)
+
+**Użycie w menedżerze plików**
+
+![Menedżer plików: prawy przycisk na archiwum daje „Wyodrębnij tutaj”, „Otwórz w Menedżerze archiwów”, „Kompresuj…”](圖/44-檔案管理員壓縮右鍵.png)
+
+- Prawy przycisk na archiwum: „**Wyodrębnij tutaj**” rozpakowuje obok archiwum (jeśli na najwyższym poziomie archiwum jest więcej niż jeden element, automatycznie tworzony jest folder o tej samej nazwie co archiwum, aby pliki nie rozsypały się wszędzie),
+  „**Otwórz w Menedżerze archiwów**” (zobacz, co jest w środku, i wyodrębnij tylko kilka rzeczy). Można też zaznaczyć kilka archiwów.
+- Prawy przycisk na dowolnym pliku lub folderze (można zaznaczyć wiele): „**Kompresuj…**” otwiera okno tworzenia: wpisz nazwę, wybierz miejsce zapisu, format, stopień kompresji i czy ma być hasło.
+- **Dwukrotne kliknięcie** archiwum otwiera je w Menedżerze archiwów; dwukrotne kliknięcie innych plików działa jak zawsze (zdjęcia w przeglądarce obrazów, tekst w edytorze…).
+- Można też przeciągnąć archiwum do okna Menedżera archiwów, aby je przeglądać, albo przeciągnąć do niego zwykłe pliki i foldery, aby utworzyć nowe archiwum.
+- Jeśli Menedżer archiwów nie jest zainstalowany, te opcje się nie pojawiają.
+
+![Okno tworzenia archiwum: format, stopień kompresji, hasło](圖/43-壓縮管理員建立.png)
+
+**Obsługiwane formaty**
+
+| Format | Odczyt | Tworzenie | Szyfrowanie | Uwagi |
+|---|---|---|---|---|
+| zip, jar, apk, epub | ✔ | ✔ | AES-256 | Najbardziej powszechny, Windows i telefony otwierają go bezpośrednio; stary ZipCrypto też można odczytywać i zapisywać (oznaczony jako mniej bezpieczny); kodowanie nazw plików jest wykrywane automatycznie (Big5, GBK, Shift-JIS, EUC-KR) |
+| 7z | ✔ | ✔ | AES-256, można szyfrować także nazwy plików | Niezaszyfrowany odczyt i zapis bezpośrednio; **zaszyfrowany 7z wymaga zainstalowania 7-Zip** |
+| tar, tar.gz, tar.bz2, tar.xz, tar.zst, tar.lz, tar.lz4 | ✔ | ✔ | OpenPGP (AES-256) szyfrowanie całości, zapisywane jako .gpg | Zachowuje uprawnienia Linuksa i dowiązania symboliczne; do szyfrowania potrzebny gnupg |
+| cpio, ar, deb, rpm | ✔ | cpio ✔ | cpio możliwe (gpg) | |
+| iso (ISO 9660, z Joliet i Rock Ridge) | ✔ | ✔ | ✘ | |
+| squashfs | ✔ (7-Zip) | ✔ (potrzebne squashfs-tools) | ✘ | |
+| Obrazy dysków (.img FAT, ext, NTFS) | ✔ (7-Zip) | ✘ | ✘ | Podgląd plików w środku |
+| Kompresja pojedynczego pliku: gz, bz2, xz, zst, lz, lzma, lz4, Z | ✔ | gz, bz2, xz, zst, lz ✔ | gpg | |
+| cab, lha, xar, dmg, vhd, wim | ✔ | ✘ | ✘ | |
+| .gpg, .pgp (archiwa zaszyfrowane w całości) | ✔ | | | Po wpisaniu hasła są rozpakowywane, a potem odczytywane |
+
+To, co naprawdę można zrobić, zależy od tego, co jest zainstalowane na tym komputerze: `pomelo-archive --formats` w terminalu wypisuje dla każdego formatu, czy można go tworzyć i szyfrować,
+czego brakuje i jak zainstalować; opcje, których nie da się wykonać w oknie, pokazują przyczynę i nie zawodzą po cichu.
+
+**Szyfrowanie**
+
+- Przy tworzeniu archiwum włącz „Szyfruj hasłem”. ZIP i 7z używają AES-256; 7z ma dodatkowo „Szyfruj także nazwy plików”, a bez hasła nie widać nawet, jakie pliki są w środku.
+  W ZIP nazwy plików zawsze są widoczne (ograniczenie samego formatu). Rodzina tar jest szyfrowana w całości OpenPGP (AES-256) do .gpg, nazw plików w środku nie widać; można rozpakować za pomocą gpg lub tego programu.
+- Przy otwieraniu zaszyfrowanego archiwum pytamy o hasło; jeśli jest błędne, można wpisać ponownie. Hasło jest przekazywane tylko wewnątrz programu, nie pojawia się w wierszu poleceń, dziennikach ani plikach konfiguracji i po użyciu jest czyszczone.
+- Jeśli zapomnisz hasła, archiwum nie da się otworzyć i nie ma sposobu, aby je odzyskać.
+
+**Bezpieczeństwo**
+
+Rozpakowywanie to miejsce, w którym najłatwiej zaatakować złośliwymi plikami, dlatego Menedżer archiwów zawsze najpierw blokuje, a dopiero potem rozpakowuje:
+- `..` w ścieżkach, ścieżki bezwzględne oraz dowiązania symboliczne i twarde wskazujące poza folder rozpakowywania nie są odtwarzane (dostaniesz informację, ile pominięto); uprawnienia setuid/setgid i pliki urządzeń są zawsze usuwane.
+- Przy podejrzeniu bomby kompresyjnej (po rozpakowaniu ponad 1 GB i współczynnik kompresji powyżej 100 razy, albo ponad 2 miliony elementów) najpierw pojawia się ostrzeżenie i dopiero po potwierdzeniu program kontynuuje; jeśli brakuje miejsca na dysku, informuje o tym najpierw.
+- Najpierw rozpakowywane jest do tymczasowego folderu obok, a dopiero gdy wszystko się powiedzie, jest przenoszone; przy błędzie lub anulowaniu nie zostaje nic częściowego; jeśli w miejscu docelowym jest plik o tej samej nazwie, pytamy, czy zastąpić, zachować oba, pominąć czy anulować.
+
+**Programy opcjonalne (działa też bez nich, tylko z kilkoma funkcjami mniej)**
+
+| Pakiet | Gdy nie jest zainstalowany | Jak zainstalować |
+|---|---|---|
+| 7-Zip (`7zip`) | Nie można odczytać SquashFS i obrazów dysków ani otworzyć zaszyfrowanego 7z | `sudo apt install 7zip` lub `sudo dnf install 7zip` |
+| gnupg | Nie można tworzyć ani otwierać zaszyfrowanych plików (.gpg) rodziny tar | Większość systemów już go ma; jeśli nie, `sudo apt install gnupg` lub `sudo dnf install gnupg2` |
+| squashfs-tools | Nie można tworzyć SquashFS | `sudo apt install squashfs-tools` lub `sudo dnf install squashfs-tools` |
+
+<!--if rocky-->
+`7zip` w Rocky Linux/RHEL 9 jest w EPEL: najpierw wykonaj `sudo dnf install epel-release` i włącz CRB (`sudo dnf config-manager --set-enabled crb`), a potem `sudo dnf install 7zip`.
+<!--endif-->
+
+**Dlaczego RAR nie jest obsługiwany**
+
+Kod rozpakowywania RAR ma ograniczenie licencyjne unRAR (nie wolno używać go do tworzenia programu kompresji konkurującego z RAR) i nie jest wolnym oprogramowaniem; Pomelo jest wolnym oprogramowaniem i nie chce, abyś nieświadomie napotkał problemy licencyjne.
+Dlatego gdy Menedżer archiwów wykryje RAR (rozszerzenie .rar, .r00 lub plik zaczynający się od `Rar!`), zawsze odpowiada „Nieobsługiwany format”, **nie** przekazuje go do libarchive ani 7-Zip w systemie do odczytu i nie wywołuje żadnego `rar` ani `unrar`.
+Aby otworzyć RAR, poproś najpierw drugą stronę o przesłanie zip lub 7z albo samodzielnie zainstaluj i używaj innego zaufanego narzędzia.
+
+**O licencji 7-Zip**
+
+Sam Menedżer archiwów jest na licencji GPL-3.0-or-later, a 7-Zip jest osobno uruchamianym pakietem opcjonalnym, nie jest częścią Pomelo i nie jest do niego dołączony.
+Pakiet `7zip` w Ubuntu 24.04/26.04 i Debianie 13 zawiera kod rozpakowywania RAR z ograniczeniem unRAR (plik copyright pakietu sam o tym mówi),
+dlatego wymieniamy go tylko jako „zalecany”, **nie** instalujemy go automatycznie i płyta instalacyjna też go nie zawiera wstępnie; 7zip w Fedorze i Rocky (EPEL) nie ma kodu RAR.
+Nawet po zainstalowaniu Menedżer archiwów nie użyje go do odczytu RAR.
+
+**Wiersz poleceń** (do skryptów)
+
+```
+pomelo-archive [archiwum]                         otwiera okno przeglądania
+pomelo-archive --extract-here archiwum…           rozpakowuje obok archiwum (z oknem postępu)
+pomelo-archive --compress plik_lub_folder…        otwiera okno tworzenia archiwum
+pomelo-archive --list archiwum                    wypisuje zawartość
+pomelo-archive --test archiwum                    sprawdza, czy nie jest uszkodzone
+pomelo-archive --extract archiwum -C katalog      rozpakowuje (--only ścieżka rozpakowuje tylko część; --password-stdin czyta hasło ze standardowego wejścia)
+pomelo-archive --create plik_wyjściowy [--format=zip|7z|tar.gz|…] [--level=1-9] [--password-stdin] plik…
+```
+
+Kody wyjścia: 0 sukces, 1 niepowodzenie, 2 potrzebne hasło, 3 błędne hasło, 4 brak programu zewnętrznego, 5 anulowano, 6 zawartość niebezpieczna, 7 za mało miejsca, 8 podejrzenie bomby kompresyjnej, 9 w miejscu docelowym jest element o tej samej nazwie.
+
+**Ograniczenia**: RAR nie jest obsługiwany; brak archiwów dzielonych (.001, .002…), nie można naprawiać uszkodzonych archiwów, nie można usuwać pojedynczych elementów z archiwum;
+dowiązania symboliczne w zaszyfrowanym ZIP nie są odtwarzane; okno Menedżera archiwów nie potrafi jeszcze „wyciągać” plików przeciąganiem do menedżera plików (użyj „Wyodrębnij do…”);
+do zaszyfrowanego pliku rodziny tar nie można bezpośrednio „dodawać” plików; przy dodawaniu plików cały archiwum jest zapisywane od nowa, więc przy dużych plikach trzeba chwilę poczekać.
+
+## 20. Oprogramowanie i aktualizacje
+
+- **Oprogramowanie** („Oprogramowanie” w programie uruchamiającym):
+  - „Odkrywaj” ma polecane popularne programy według kategorii.
+  - Można też przeszukiwać całe repozytorium, na przykład wpisz chrome, zoom, python.
+<!--if ubuntu-->
+  - W „Zainstalowane” można usuwać programy zainstalowane przez apt lub Snap.
+<!--endif-->
+<!--if debian-->
+  - W „Zainstalowane” można usuwać programy zainstalowane przez apt.
+<!--endif-->
+<!--if fedora-->
+  - W „Zainstalowane” można usuwać programy.
+  - Niektórych polecanych programów (na przykład pełnej wersji VLC) nie ma w oficjalnym repozytorium Fedory; trzeba osobno dodać repozytorium RPM Fusion.
+<!--endif-->
+<!--if rocky-->
+  - W „Zainstalowane” można usuwać programy.
+  - Część programów z listy polecanych (na przykład VLC, Kdenlive, OBS) nie ma w Rocky ani EPEL, więc instalacja się nie powiedzie; to normalne.
+<!--endif-->
+- **Aktualizacje systemu**: „Ustawienia systemu → Ogólne → Aktualizacja oprogramowania” może sprawdzić i zainstalować wszystkie aktualizacje.
+<!--if ubuntu-->
+  - Na tej samej stronie można włączyć „Sprawdzaj aktualizacje codziennie” i „Instaluj aktualizacje zabezpieczeń automatycznie”.
+  - Można też poleceniem: `sudo apt update && sudo apt upgrade`
+<!--endif-->
+<!--if debian-->
+  - Aby automatycznie instalować aktualizacje zabezpieczeń: najpierw `sudo apt install unattended-upgrades`, a na tej samej stronie pojawi się przełącznik „Instaluj aktualizacje zabezpieczeń automatycznie”.
+  - Można też poleceniem: `sudo apt update && sudo apt upgrade`
+<!--endif-->
+<!--if rpm-->
+  - Można też poleceniem: `sudo dnf upgrade`
+  - Aby aktualizować automatycznie: `sudo dnf install dnf-automatic`, a potem włącz `dnf-automatic.timer` (w Fedorze to `dnf5-automatic.timer`).
+<!--endif-->
+
+## 21. Pliki, urządzenia zewnętrzne i hasła
+
+- **Menedżer plików** (ikona folderu w Doku):
+  - Popularne operacje: Ctrl+C/X/V kopiuj, wytnij, wklej, F2 zmień nazwę, Delete do kosza, Ctrl+F wyszukiwanie.
+  - Przeciąganie: przeciągnij pliki do folderu, miejsca na pasku bocznym lub innego okna menedżera plików. Na tym samym dysku jest to przenoszenie, na inny dysk (na przykład pendrive) kopiowanie,
+    a z przytrzymanym Ctrl zawsze kopiowanie; przeciągnięcie do „Kosza” to wyrzucenie. Zatrzymanie się na folderze na sekundę otwiera go, zatrzymanie przy górnej lub dolnej krawędzi listy automatycznie przewija, Esc anuluje.
+  - Przeciągnięcie do okna przeglądarki obrazów, Paint, edytora tekstu, czytnika PDF lub odtwarzacza multimedialnego otwiera plik w nim; przeciągnięcie do terminala wpisuje ścieżkę pliku;
+    można też przeciągnąć do przeglądarki, aby przesłać. Pliki przeciągane z innych programów też są przyjmowane (upuszczone na folderze trafiają do tego folderu).
+  - Kompresja i rozpakowywanie: kliknij plik prawym przyciskiem i wybierz „Kompresuj…”, kliknij archiwum prawym przyciskiem i wybierz „Wyodrębnij tutaj”, dwukrotne kliknięcie archiwum otwiera je w Menedżerze archiwów (zob. rozdział 19).
+- **Urządzenia zewnętrzne**: podłączony pendrive jest automatycznie montowany i pojawia się powiadomienie. Na pasku menu pojawia się ikona ⏏; przed wyjęciem najpierw ją kliknij.
+- **Pamięć masowa** („Ustawienia systemu → Ogólne → Pamięć masowa”):
+  - Pokazuje użycie dysku i jego kondycję.
+  - Porządki jednym kliknięciem: kosz, pamięć podręczna miniatur, pamięć podręczna pakietów, niepotrzebne już pakiety, dzienniki systemowe.
+- **Brelok kluczy**: przechowuje hasła dla programów takich jak Chrome, VS Code, szyfrowane Twoim hasłem logowania.
+<!--if ubuntu-->
+  - Niezależnie od tego, przez jaki ekran logowania się zalogujesz, jest automatycznie odblokowywany.
+<!--endif-->
+<!--if rpm-->
+  - Przy logowaniu przez ekran logowania Pomelo jest odblokowywany automatycznie.
+  - Przy innych ekranach logowania, takich jak GDM, przy pierwszym użyciu hasła przez program pojawia się okno odblokowania; wystarczy wpisać hasło logowania.
+<!--endif-->
+
+### Menedżer zapory sieciowej: zarządzanie iptables w wygodnym interfejsie
+
+„Menedżer zapory sieciowej” (`pomelo-firewall`, w „Narzędzia” w programie uruchamiającym) to **graficzny interfejs zarządzania iptables**: odczytuje istniejące reguły systemu na miejscu i zapisuje je z powrotem na miejscu, nie zastępuje ani nie przejmuje ufw, firewalld ani Dockera.
+
+1. Przy pierwszym otwarciu pojawia się okno hasła administratora (polkit), a po autoryzacji nie jest ono już pytane, dopóki okno jest otwarte. Baner u góry przeglądu zielonym/pomarańczowym/czerwonym mówi, czy z zaporą jest teraz dobrze, a pod nim jest siedem najczęstszych działań: dodaj regułę, edytuj regułę, usuń regułę, stan, reguły podstawowe, import/eksport, dziennik.
+2. Strona „Reguły” tłumaczy każdą regułę na zwykły język (na przykład „Zezwól TCP, z 192.168.1.0/24, port docelowy 22 (SSH), przychodzące do tego komputera”) i można ją rozwinąć, aby zobaczyć równoważne polecenie iptables. Reguła niezrozumiała jest oznaczana jako „Tylko do odczytu” i zachowywana bez zmian; łańcuchy zarządzane przez Dockera, ufw, firewalld i k3s są domyślnie tylko do odczytu.
+3. Wszystkie zmiany trafiają najpierw do „oczekujących na zastosowanie”, a dopiero po kliknięciu „Przejrzyj różnice i zastosuj” są zapisywane w systemie: przed zapisem automatycznie powstaje kopia zapasowa i wykonywana jest wstępna kontrola (czy nie przerwie Twojego bieżącego połączenia), a po zastosowaniu następuje odliczanie 30 sekund; jeśli nie klikniesz „Zachowaj”, zmiany są automatycznie cofane — nawet jeśli to okno ulegnie awarii.
+4. Ryzykowne ustawienia dostają poniżej najpierw zalecenie: jednozdaniowy tytuł, dlaczego to ważne, zalecane działanie i przyciski; można wybrać „Nie pokazuj więcej”.
+5. Na stronie „Ochrona” można włączyć ograniczanie SYN flood, maksymalną liczbę połączeń, odrzucanie nieprawidłowych pakietów i automatyczne blokowanie (adres IP łączący się zbyt często jest blokowany, a przy recydywie dłużej); używane są tylko własne łańcuchy POMELO_*, które można usunąć jednym kliknięciem. Lokalna zapora nie zatrzyma ataku DDoS wypełniającego przepustowość; to trzeba załatwić po stronie dostawcy.
+6. Gdy zablokujesz samego siebie: `pomelo-firewall --reset` (usuwa łańcuchy ochrony Pomelo), `--revert` (przywraca stan sprzed zapisu), `--restore nazwa`; `pomelo-firewall --help` zawiera pełny opis.
+
+### Wykrywanie sieci: jakie urządzenia są w tej sieci i czy są problemy
+
+„Wykrywanie sieci” (`pomelo-netscan`, w „Narzędzia” w programie uruchamiającym) sporządza inwentarz **sieci, którą masz prawo zarządzać**: jakie są urządzenia, jakie porty mają otwarte, jaki system i model uruchamiają, mniej więcej gdzie w sieci się znajdują, i sprawdza konflikty, podejrzane urządzenia, porty, które nie powinny być otwarte, nietypowe pakiety i ogólne bezpieczeństwo. Wszystko tylko do odczytu; skanowane są wyłącznie sieci prywatne (adresy publiczne są zawsze odrzucane).
+
+1. Przy pierwszym otwarciu najpierw przeczytaj „Informacja o użytkowaniu” i wyraź zgodę. Na stronie „Skanuj” sprawdź zakres (domyślnie bieżąca podsieć) i kliknij „Rozpocznij skanowanie”.
+2. Po zakończeniu skanowania pierwszym ekranem jest „Przegląd”: baner u góry zielonym/pomarańczowym/czerwonym mówi, czy sieć jest teraz w porządku, i jednym zdaniem podaje najważniejszą rzecz; kliknięcie karty z liczbą filtruje; urządzenia z problemami na diagramie topologii są powiększone i mają poświatę; po prawej jest lista spraw do załatwienia, a kliknięcie pozycji zaznacza jej ścieżkę do bramy.
+3. Spójne kolory: zielony = normalnie, niebieski = nowo pojawiony, pomarańczowy = uwaga, czerwony = konflikt lub problem, szary = offline, fioletowy = nieznane urządzenie; każdy ma plakietkę o innym kształcie.
+4. Kliknij urządzenie, aby zobaczyć szczegóły: jednozdaniowy wniosek, źródło dowodu dla każdego pola, pełną tabelę portów (usługa, przeznaczenie, ryzyko, czy zgodny z polityką portów). Prawy przycisk pozwala oznaczyć położenie, dodać do znanych urządzeń, przeskanować to urządzenie ponownie.
+5. Na stronie „Polityka portów” można zastosować szablon (sieć biurowa, drukarka, kamera, ścisły, luźny) lub zaimportować własną politykę; porty naruszające ją trafiają na listę spraw do załatwienia.
+6. Bez zaawansowanych uprawnień skanowanie odbywa się w trybie obniżonym (nie widać dwóch adresów MAC przy konflikcie IP, LLDP, serwerów DHCP). Na stronie „Skanuj” zaznacz „Użyj pkexec dla zaawansowanych uprawnień” albo poproś administratora o `setcap cap_net_raw+ep /usr/libexec/pomelo/pomelo-netscan-helper`.
+7. Wiersz poleceń: `pomelo-netscan --help`; na przykład `pomelo-netscan --assess` (ogólna ocena bezpieczeństwa, kod wyjścia można użyć do monitorowania), `--conflicts`, `--free-ip`, `--topology --format png` (`--compare` porównuje z poprzednim skanem). SNMP jest używany tylko wtedy, gdy sam podasz dane logowania: v1/v2c z `--snmp-file`, v3 z `--snmp-v3-file` (hasła nie są przyjmowane jako parametry wiersza poleceń).
+8. Położenie to „względne położenie w sieci”, a nie GPS: tylko z przełącznikiem SNMP lub LLDP można wiedzieć, do którego portu jest podłączone urządzenie; bez tego linia przerywana na grafie jest tylko wnioskowaniem. Szczegóły w docs/網路探索.md.
+
+**Kontrola zewnętrzna** (karta „Kontrola zewnętrzna” po lewej lub `pomelo-netscan --web cel`): wykonuje pasywne kontrole o niskim ryzyku stron internetowych i serwerów klientów, które **masz upoważnienie** sprawdzać (porty, certyfikaty TLS, nagłówki bezpieczeństwa i ciasteczka, wrażliwe pliki, uwierzytelnianie DNS i poczty, znane CVE według wersji, opcjonalnie kontrola hosta tylko do odczytu przez SSH). Bez agenta, wiersz poleceń i wersja graficzna mają te same funkcje, działa też na hostach bez pulpitu. Dla każdego klienta trzeba najpierw utworzyć dane upoważnienia (osoba upoważniająca, data, **data wygaśnięcia**, po wygaśnięciu nie można wykonać) i zakres; każde uruchomienie wymaga osobistego potwierdzenia, a cele nielokalne muszą dodatkowo przejść weryfikację kontroli (plik weryfikacyjny na stronie, DNS TXT lub SSH). Nie zgaduje haseł, nie wykorzystuje luk i nie wykonuje testów obciążeniowych. W dziennikach dostępu drugiej strony widać żądania, więc zaleca się wcześniej poinformować klienta. Wyniki i dziennik audytu są zapisywane tylko lokalnie. Szczegóły w „Kontrola zewnętrzna” w docs/網路探索.md.
+9. Na diagramie topologii można przeciągać węzły (położenie jest zapamiętywane, prawy przycisk „Zresetuj układ” przywraca), przełączyć na tryb „Zaznacz”, aby obrysować wiele urządzeń i zbiorczo oznaczać położenie / jako znane / ukrywać / eksportować zaznaczone; w widoku położeń przeciągnięcie urządzenia na pole położenia oznacza to położenie. Klawisze strzałek przesuwają, ＋/－ powiększają, F skupia się na ścieżce w górę, / wyszukuje, Esc czyści. Gdy są co najmniej dwa zapisy skanowania, suwak czasu u góry pozwala zobaczyć historyczne migawki, a „Porównaj z poprzednim skanowaniem” oznacza nowe zieloną poświatą, zniknięte szarą linią przerywaną, a zmienione połączenia pomarańczową linią.
+10. Jeśli zainstalowany jest „Analizator pakietów”, szczegóły urządzenia i menu prawego przycisku mają dodatkowo „Przechwyć pakiety tego urządzenia…”, a pozycje anomalii pakietów i konfliktów IP mają dodatkowo „Zobacz w analizatorze pakietów”; otwiera to tylko analizator pakietów z wstawionym filtrem, a **przechwytywanie rozpocznie się dopiero po tym, jak sam potwierdzisz to w tym oknie**.
+11. Porównanie wersji usług ze znanymi CVE to tylko wnioskowanie z banera (możliwe, że dotyczy, niezweryfikowane): dystrybucje często przenoszą poprawki wstecz do starych numerów wersji, więc najpierw sprawdź komunikat producenta; jeśli wszystko w porządku, możesz kliknąć „Nie pokazuj więcej”.
+
+### Analizator pakietów
+
+`pomelo-packets` (strona „Sieć” w ustawieniach systemu lub „Analizator pakietów” w programie uruchamiającym): otwiera pcap/pcapng (można też dwukrotnie kliknąć plik) albo przechwytuje pakiety w sieci, którą masz prawo zarządzać. Przy pierwszym użyciu trzeba przeczytać i zaakceptować informację o użytkowaniu; domyślnie wykonywane są tylko statystyki (jitter RTP, utrata, oszacowanie MOS, diagram przebiegu rozmowy SIP), rozmowy nie są odtwarzane do słyszalnego dźwięku, a odtworzenie wymaga osobnego zaznaczenia „Mam upoważnienie” w tej sesji, przy czym odtwarzanie i eksport są zapisywane w lokalnym dzienniku audytu. Pełny opis w `docs/封包分析器.md`.
+
+### Monitor GPU: ile używa karta graficzna, ile pamięci wideo zajmują modele AI
+
+„Monitor GPU” (`pomelo-gpu`, w „Narzędzia” w programie uruchamiającym; jest też wejście w karcie „GPU” Monitora aktywności) to graficzne narzędzie do zarządzania kartami graficznymi tylko do odczytu: ile jest kart graficznych, model i specyfikacja każdej, użycie, **ile pamięci wideo jest używane**, temperatura, pobór mocy, taktowanie, które procesy (łącznie z kontenerem, do którego należą) jej używają oraz **modele AI załadowane do pamięci wideo** i zainstalowane modele.
+
+1. Przegląd zaczyna się od wniosku (zielony = normalnie, pomarańczowy = punkty do uwagi, czerwony = problemy); każda karta graficzna ma kartę, a po kliknięciu są pełne pola i wykresy liniowe na żywo, można eksportować CSV i obrazy. Zalecamy umieszczenie pod kartami.
+2. Sterownik NVIDIA instalujesz samodzielnie (sterownik dołącza `nvidia-smi`); Pomelo nie dołącza, nie pobiera ani nie instaluje automatycznie własnościowych sterowników. Po instalacji monitor GPU odczytuje najpierw przez NVML, a jeśli go nie ma, przez `nvidia-smi`, a w lewym dolnym rogu ekranu wyświetla źródło danych. Bez sterownika strona „Pomoc ze sterownikiem” wypisuje oficjalne sposoby instalacji w poszczególnych dystrybucjach (tylko polecenia do skopiowania).
+3. AMD i Intel odczytują sysfs; w przypadku kart graficznych maszyn wirtualnych wypisywane są tylko nazwa i sterownik.
+4. Modele AI: wykrywa usługi takie jak Ollama, llama-server, vLLM oraz procesy korzystające z karty graficznej (tylko lokalnie, sieć nie jest skanowana) i z grubsza szacuje, czy zainstalowane modele zmieszczą się w pozostałej pamięci wideo. Domyślnie tylko do odczytu, nie oferuje ładowania ani usuwania modeli.
+5. Wiersz poleceń: `pomelo-gpu --summary` (jeden ekran tekstu), `--json`, `--models`, `--processes`; kod wyjścia 0 normalnie, 1 ostrzeżenie, 2 problem, 3 brak karty graficznej. Szczegóły w docs/顯卡監視.md.
+
+### Kopia zapasowa: sprawdzanie, czy jest kopia, automatyczne kopie, przywracanie
+
+Przegląd Lekarza systemu ma kartę „Kopia zapasowa”, a w kontroli „Uruchamianie i stabilność” jest też pozycja kopii zapasowej: zielony = niedawno była kopia, pomarańczowy = zbyt dawno bez kopii lub kopia jest na tym samym dysku co dane, czerwony = nie wykryto żadnej kopii, szary = wykryto narzędzie do kopii, ale nie można ocenić. Jeśli nie ma kopii, kliknij „Skonfiguruj kopię zapasową” (lub `pomelo-backup --setup`): trzy kroki — co archiwizować, dokąd (najlepiej na dysk zewnętrzny), jak często i jak długo przechowywać; po skonfigurowaniu system automatycznie tworzy kopie według harmonogramu i nie musi być cały czas otwarty. Aby odzyskać przypadkowo usunięty plik, kliknij go w menedżerze plików prawym przyciskiem i wybierz „Przywróć starszą wersję tego pliku z kopii zapasowej...” albo otwórz stronę „Przywróć” w „Kopia zapasowa” i wybierz datę. Przywracanie domyślnie nie nadpisuje istniejących plików. Pełny opis w `docs/備份.md`.
+
+### Serwer VPN: utworzenie serwera OpenVPN, konfiguracja Tailscale
+
+„Serwer VPN” (`pomelo-vpn`, „Narzędzia” w programie uruchamiającym; w sekcji VPN ustawień sieci jest też „Utwórz serwer VPN…”) za pomocą kreatora tworzy i zarządza **serwerem OpenVPN**, a także może skonfigurować **Tailscale**. Pełny opis w `docs/VPN伺服器.md`.
+
+1. Przegląd zaczyna się od wniosku (zielony = działa, pomarańczowy = punkty do uwagi, czerwony = problemy, szary = jeszcze nieskonfigurowany), poniżej są dwie karty, OpenVPN i Tailscale, a punkty do uwagi na samym dole.
+2. Jeśli chcesz, aby ludzie z zewnątrz mogli łączyć się z Twoją siecią, wybierz OpenVPN (potrzebny stały adres i przekierowanie portów na routerze, certyfikatami zarządzasz sam); jeśli chcesz połączyć własne urządzenia, wybierz Tailscale (nie trzeba otwierać portów, ale zależy od usługi koordynującej w chmurze firmy Tailscale i wymaga zalogowania na konto; można też wpisać własnego Headscale).
+3. Na stronie „Pobierz i zainstaluj” każde oprogramowanie ma osobny wiersz, kliknięcie „Pobierz i zainstaluj” najpierw pokazuje źródło i polecenie, a dopiero po potwierdzeniu instaluje; w Rocky najpierw trzeba włączyć EPEL i CRB; oficjalne repozytorium Tailscale to repozytorium podmiotu trzeciego, więc trzeba zaznaczyć zgodę i zweryfikować odcisk klucza.
+4. Kreator OpenVPN ma osiem kroków, a wszystkie wartości domyślne są bezpieczne (nowoczesne szyfrowanie, tls-crypt, certyfikaty EC, zrzucanie uprawnień, lista unieważnień); zapora i NAT są konfigurowane jednym kliknięciem, przed zmianą automatyczna kopia zapasowa i możliwość przywrócenia.
+5. Plik konfiguracji klienta zawiera klucz prywatny i jest równoważny kontu VPN: uprawnienia pliku 0600; kod QR najpierw ostrzega i po 60 sekundach automatycznie się ukrywa. Gdy ktoś odchodzi lub urządzenie zginie, unieważnij je w „OpenVPN → Klienci”; trwające połączenia zostaną natychmiast przerwane.
+6. Klucz prywatny CA to klucz do całego VPN: wykonaj zaszyfrowaną kopię przez „Kopia PKI” i przechowuj ją gdzie indziej; najbezpieczniej offline.
+7. Wiersz poleceń: `pomelo-vpn --status` (kod wyjścia 0 normalnie, 1 uwaga, 2 problem, 3 jeszcze nieskonfigurowany), `--json`, `--clients`, `--add-client nazwa --out plik`, `--revoke nazwa`, `--diagnose`.
+
+## 22. Rozwiązywanie problemów
+
+**Czarny ekran po zalogowaniu albo nie można się zalogować**
+1. Naciśnij Ctrl+Alt+F3, aby zalogować się na ekranie tekstowym.
+2. Jeśli używasz ekranu logowania Pomelo, wykonaj `sudo pomelo-dm-switch off`, a potem `sudo reboot`.
+3. Albo na dotychczasowym ekranie logowania wybierz inną sesję.
+
+**Pasek menu lub Dok zniknął albo działa dziwnie**
+Naciśnij Super+Shift+R, aby uruchomić Pomelo ponownie; otwarte programy nie zostaną zamknięte.
+
+**Chiński wyświetla się jako kwadraty**
+Zainstaluj chińską czcionkę:
+<!--if ubuntu-->
+`sudo apt install fonts-noto-cjk`
+<!--endif-->
+<!--if fedora-->
+`sudo dnf install google-noto-sans-cjk-fonts`
+<!--endif-->
+<!--if rocky-->
+`sudo dnf install google-noto-sans-cjk-ttc-fonts`
+<!--endif-->
+
+<!--if ubuntu-->
+**Stale pojawia się okno zgłoszenia „Wystąpił błąd w programie”**
+Pliki zgłoszeń są w `/var/crash/`; usuń je, a okno przestanie się pojawiać, na przykład:
+`rm /var/crash/_usr_bin_pomelo-panel.*.crash`
+Zgłoś nam napotkaną sytuację.
+<!--endif-->
+
+<!--if rpm-->
+**Po zalogowaniu przez ekran logowania Pomelo coś nie działa (dźwięk, urządzenia zewnętrzne…)**
+Możliwe, że blokuje to SELinux. Najpierw wróć do dotychczasowego ekranu logowania:
+1. Wykonaj `sudo pomelo-dm-switch off`.
+2. Wykonaj `sudo ausearch -m avc -ts recent` i prześlij nam wynik.
+<!--endif-->
+
+**Maszyna wirtualna jest bardzo wolna albo pojawia się komunikat, że nie ma wirtualizacji sprzętowej (KVM)**
+- „Wirtualizacja sprzętowa nie jest włączona”: w ustawieniach BIOS włącz Intel VT-x (Virtualization Technology) lub AMD-V (SVM).
+- „Twoje konto nie może jeszcze tego używać”: kliknij „Włącz”, wyloguj się i zaloguj ponownie.
+- Gdy samo Pomelo jest zainstalowane w maszynie wirtualnej (na przykład VirtualBox, VMware), trzeba tam włączyć „wirtualizację zagnieżdżoną”, aby mieć KVM.
+
+**Maszyna wirtualna się nie uruchamia**
+Na stronie ustawień maszyny wirtualnej pod przyciskiem „Uruchom” jest napisana przyczyna. Częste to zbyt mało pamięci (zmniejsz pamięć maszyny wirtualnej albo zamknij kilka programów),
+plik dysku jest używany przez inną maszynę wirtualną lub nie znaleziono pliku obrazu płyty (został przeniesiony lub usunięty; wybierz go ponownie w „Napęd CD/DVD”).
+
+**Maszyna wirtualna nie ma dźwięku**
+<!--if deb-->
+Jeśli nie doinstalowano modułu dźwięku QEMU, dźwięk jest odtwarzany z okna ekranu, a gdy okno ekranu zostanie zamknięte (maszyna wirtualna działa w tle), nic nie słychać;
+na stronie ustawień maszyny wirtualnej w „Ekran i dźwięk” kliknij „Zainstaluj”, aby doinstalować qemu-system-gui, a wtedy dźwięk jest odtwarzany bezpośrednio przez QEMU.
+<!--endif-->
+Sprawdź też, czy w ustawieniach maszyny wirtualnej „Dźwięk” jest włączony i czy system w maszynie wirtualnej nie jest wyciszony.
+
+**Jakiś program zachowuje się dziwnie w sesji ekranu logowania Pomelo (obraz, metoda wprowadzania, położenie okna)**
+Od 0.40 programy takie jak GTK i Firefox wyświetlają się bezpośrednio przez Wayland. Jeśli jakiś program ma w tym trybie problemy, można całkowicie wrócić do dawnego sposobu
+(wszystkie programy przez XWayland): otwórz w edytorze tekstu `~/.config/pomelo/settings.conf` i dodaj wiersz
+
+```
+session.wayland = 0
+```
+
+Zapisz, wyloguj się i zaloguj ponownie. Aby wrócić, usuń ten wiersz. Zgłoś nam też, który to program i co się działo.
+
+Jeśli problem ma tylko jeden program Pomelo (na przykład ustawienia dźwięku), można cofnąć na XWayland tylko jego, uruchamiając go w terminalu tak:
+`POMELO_BACKEND=x11 pomelo-sound`
+
+**Kontenery mówią „Twoje konto nie może jeszcze zarządzać Dockerem”**
+Kliknij „Dołącz do grupy docker”, a następnie **wyloguj się i zaloguj ponownie** (zaraz po zainstalowaniu Dockera też trzeba zalogować się jeszcze raz).
+
+**Znajdowanie przyczyny problemu**
+- Przy logowaniu przez ekran logowania Pomelo komunikaty Pomelo są zapisywane w `~/.xsession-errors`.
+- Przy innych ekranach logowania sprawdź `~/.xsession-errors` lub `journalctl --user -b`.
+- `journalctl -b` pokazuje dziennik systemowy z tego uruchomienia.
+
+## 23. Usuwanie
+
+<!--if ubuntu-->
+```
+sudo apt remove 'pomelo-*' libpomelo0 libpomelo-dev
+```
+<!--endif-->
+<!--if rpm-->
+```
+sudo dnf remove 'pomelo-*' libpomelo libpomelo-devel
+```
+<!--endif-->
+
+Jeśli aktualnie używasz ekranu logowania Pomelo, podczas usuwania automatycznie następuje powrót do dotychczasowego menedżera logowania.
+
+Twoje osobiste ustawienia są w `~/.config/pomelo`, modele i mowa asystenta oraz maszyny wirtualne (łącznie z dyskami wirtualnymi) w `~/.local/share/pomelo`,
+a kopie zapasowe kontenerów domyślnie w `~/docker-backups`. Jeśli ich nie potrzebujesz, możesz je usunąć samodzielnie.
+
+QEMU i Docker zainstalowane przy pierwszym użyciu maszyn wirtualnych i kontenerów nie są usuwane razem z Pomelo, a kontenery i obrazy w Dockerze też nadal istnieją. Jeśli ich nie potrzebujesz:
+<!--if deb-->
+`sudo apt remove qemu-system-x86 qemu-utils ovmf docker.io`
+<!--endif-->
+<!--if fedora-->
+`sudo dnf remove qemu-system-x86-core qemu-img edk2-ovmf moby-engine`
+<!--endif-->
+<!--if rocky-->
+`sudo dnf remove qemu-kvm-core qemu-img edk2-ovmf docker-ce docker-ce-cli containerd.io`
+<!--endif-->
+
+## 24. Znane ograniczenia
+
+- **Nie wszystkie programy Pomelo zostały jeszcze przestawione na natywny Wayland**: od 0.40 programy ustawień, Centrum sterowania, powiadomienia, program uruchamiający, ekran blokady, pasek menu, Dok, tapeta, Pomi i ekran logowania są już natywne,
+  a menedżer plików, terminal i inne programy nadal wyświetlają się przez XWayland i w kolejnych wersjach będą stopniowo przestawiane; stare ikony zasobnika systemowego XEmbed (osadzające własne małe okno programu w pasku menu)
+  nie są wyświetlane w sesji Wayland, a nowe ikony SNI/AppIndicator działają normalnie;
+  programy takie jak GTK i Firefox od 0.40 używają bezpośrednio Waylanda. Różne ekrany nie mogą jeszcze mieć każdy własnej skali (na przykład laptop 150%, ekran zewnętrzny 100%);
+  można dostosować tylko ogólny rozmiar tekstu. Programy działające przez XWayland nie są od siebie izolowane (tak jest zaprojektowany X11: programy na tym samym serwerze X widzą nawzajem swoje okna i naciśnięcia klawiszy),
+  natomiast programy natywne Wayland są od siebie odizolowane, i to jeden z powodów, dla których pozostałe programy mają być natywne.
+- **Chromium i programy Electron, takie jak VS Code**, nadal działają przez XWayland (protokół metod wprowadzania, którego używa ich natywny tryb Wayland, nie jest jeszcze obsługiwany).
+<!--if rocky-->
+- **Udostępnianie ekranu** (wideokonferencje w przeglądarce): Rocky 9 nie ma xdg-desktop-portal-wlr, więc nie można jeszcze udostępniać ekranu.
+<!--endif-->
+<!--if deb-->
+- **Udostępnianie ekranu** (wideokonferencje w przeglądarce) udostępnia naraz cały ekran; nie można jeszcze udostępnić tylko jednego okna.
+<!--endif-->
+<!--if fedora-->
+- **Udostępnianie ekranu** (wideokonferencje w przeglądarce) udostępnia naraz cały ekran; nie można jeszcze udostępnić tylko jednego okna.
+<!--endif-->
+- **Maszyny wirtualne jeszcze nie potrafią**: wspólnego schowka z maszyną wirtualną, współdzielonych folderów, przeciągania plików; akceleracji 3D, wielu ekranów. ARM64 na komputerze x86 to emulacja programowa,
+  więc jest wolniejsza. Sieć mostkowa działa tylko z przewodową kartą sieciową. Przekazywanie USB i sieć mostkowa nie zostały jeszcze w pełni przetestowane na fizycznym komputerze; zgłaszaj problemy.
+- **Kontenery** zarządzają tylko Dockerem na tym komputerze (nie można połączyć się z Dockerem innego komputera); projekty docker compose są oznaczane tylko nazwą, a uruchamianie i aktualizowanie całego projektu
+  nadal trzeba wykonywać przez `docker compose`; przy przywracaniu kopii zapasowej, jeśli pierwotnie podłączona sieć niestandardowa nie istnieje na tym komputerze, kontener zostanie podłączony do domyślnej sieci bridge.
+<!--if deb-->
+- **Przeglądarka Pomi** nie ma rozszerzeń ani synchronizacji zakładek i nie odtwarza strumieniowanego wideo wymagającego DRM (na przykład Netflix); przy niekompatybilnej stronie można użyć Firefoksa.
+<!--endif-->
+<!--if fedora-->
+- **Przeglądarka Pomi** nie ma rozszerzeń ani synchronizacji zakładek i nie odtwarza strumieniowanego wideo wymagającego DRM (na przykład Netflix); przy niekompatybilnej stronie można użyć Firefoksa.
+<!--endif-->
+- **Terminal** rysuje emoji znak po znaku: flagi i rodziny, czyli emoji złożone z kilku znaków, są wyświetlane rozdzielone.
+- **Paint nie ma warstw**: tekst i kształty po umieszczeniu są częścią obrazu i nie można ich już zmieniać ani przesuwać (jeśli umieścisz źle, naciśnij Ctrl+Z). Nie można drukować, a także nie można jeszcze zapisywać jako GIF ani WebP.
+- **Czytnik PDF jeszcze nie potrafi**: wykonywać JavaScriptu w formularzach (automatyczne obliczenia i sprawdzanie formatu nie działają); dynamiczne formularze XFA (używane przez niektóre formularze urzędowe) nie są obsługiwane.
+  Zmiana tekstu odbywa się wiersz po wierszu, bez automatycznego zawijania, a gdy tekstu przybędzie, może zasłonić coś po prawej
+  (na przykład sąsiednią komórkę tabeli); tekstu pionowego i tekstu zawartego w obiektach formularza nie można jeszcze zmieniać. Jeśli znak wodny jest tym samym obrazem co treść (na przykład zeskanowany dokument), nie da się go usunąć.
+  Podczas weryfikacji podpisów nie jest sprawdzane, czy certyfikat został unieważniony; serwery znaczników czasu są obsługiwane tylko z adresami http:// (większość). Podpisywanie przez czytnik kart było testowane na symulowanych kartach
+  i nie było jeszcze wypróbowane na prawdziwym tajwańskim certyfikacie osobistym; zgłaszaj problemy.
+  Certyfikaty główne tajwańskich urzędów państwowych nie są na liście zaufania systemu, więc dokumenty podpisane certyfikatami urzędowymi lub osobistymi pokażą „Instytucji wydającej nie ma na liście zaufania”.
+  Tekstu dodanego narzędziem „Tekst” w Komentarz lub numerami stron nie można zaznaczać ani przeszukiwać („Dodaj tekst” w „Edytuj zawartość” można). Znaki interpunkcyjne w tekście pionowym nie są zamieniane na formę pionową.
+- **Edytor dokumentów jeszcze nie obsługuje**: starego binarnego formatu .doc (Word 97-2003; obsługiwane są tylko .docx i .odt); sprawdzania pisowni; nagłówków i stopek, przypisów dolnych, śledzenia zmian;
+  prawdziwego wyjustowania (rozciągania odstępów między znakami); obrazy mogą zajmować tylko cały wiersz i nie można ich mieszać z tekstem w tym samym akapicie, a rozpoznawane są tylko PNG/JPEG (obrazy lub wykresy w innych formatach w dokumencie
+  są pomijane, część tekstowa nadal jest normalnie edytowalna, ale „Zapisz jako” zgubi te obrazy, więc użyj „Zapisz jako” z inną nazwą pliku, zachowując pierwotny plik); numery stron można tylko włączać
+  i wyłączać dla całego dokumentu, bez własnego formatu ani położenia; okno przeglądania do otwierania wyświetla tylko foldery i pliki .docx/.odt i nie widać innych plików; podgląd wydruku to tylko miniatura,
+  w której nie można edytować.
+- **Arkusz jeszcze nie obsługuje**: szerokość kolumn/wysokość wierszy mogą mieć tylko wartości domyślne i nie można ich przeciągać; edycja komórki to wprowadzanie w jednym wierszu; przy wstawianiu lub usuwaniu wierszy/kolumn
+  adresy, do których odwołują się formuły w innych komórkach, nie są automatycznie dostosowywane; wklejanie między programami nie zachowuje formatowania (formuły są zachowywane, bo sam tekst to
+  „=...”); wyszukiwanie tylko w bieżącym arkuszu; zamrażania okienek, scalania komórek, tabel przestawnych, wykresów, formatowania warunkowego, drukowania.
+<!--if rpm-->
+- **Ekran logowania Pomelo jest nadal w fazie próbnej**: w systemie {{名稱}} razem z SELinux nie był jeszcze w pełni przetestowany na fizycznym komputerze, najpierw użyj `pomelo-dm-switch try`.
+<!--endif-->
+<!--if rocky-->
+- **Różnice w Rocky 9**:
+  - Nie ma motywu ikon Yaru, używany jest Adwaita.
+  - Xorg jest w wersji 1.20.
+  - Nie ma Fcitx 5 (zob. rozdział 7); nie ma też silnika Rime, więc Pinyin, Cangjie, Quick i Jyutping w metodach wprowadzania nie działają.
+  - Biblioteka xcb-imdkit potrzebna metodzie wprowadzania Zhuyin jest już dołączona do pomelo-input (w `/usr/lib64/pomelo-input/`).
+  - Nie ma picom (w EPEL też nie), co dotyczy tylko „cieni i animacji okien” starej ścieżki X11 (pomelo-wm); domyślny pomelo-compositor
+    ma wbudowane cienie i animacje.
+<!--endif-->
+
+## 25. Licencje i komponenty stron trzecich
+
+Pomelo jest wolnym oprogramowaniem na licencji GNU General Public License w wersji 3 lub nowszej (GPL-3.0-or-later); pełny tekst jest w pliku LICENSE pakietu instalacyjnego
+(po instalacji w `/usr/share/common-licenses/GPL-3` lub `/usr/share/licenses/`). Możesz swobodnie używać, zmieniać i rozpowszechniać;
+przy rozpowszechnianiu zmienionej wersji trzeba też użyć tej samej licencji i udostępnić kod źródłowy. To oprogramowanie nie jest objęte żadną gwarancją.
+
+Twórca: pake@fedora.tw, organizacja: <https://fedora.tw> (zgłaszanie problemów i kontakt). Kod źródłowy to `pomelo-<wersja>-source.tar.gz` dołączony do pakietu instalacyjnego,
+można go też zamówić pocztą.
+<!--if rocky-->
+Rocky Linux/RHEL 9 nie ma xcb-imdkit (używanego przez metodę wprowadzania Zhuyin); pakiet pomelo-input zawiera niezmodyfikowany xcb-imdkit 1.0.9 (LGPL-2.1-only),
+z licencją w `/usr/share/licenses/pomelo-input/xcb-imdkit/` i kodem źródłowym w pakiecie kodu źródłowego Pomelo.
+<!--endif-->
+
+Poniższe elementy są pobierane dopiero przy pierwszym użyciu odpowiedniej funkcji i nie są częścią pakietu instalacyjnego:
+- **Model AI asystenta**: Qwen3-VL, licencja Apache 2.0.
+- **Głos (rozpoznawanie mowy)**: program wykonawczy sherpa-onnx, licencja Apache 2.0; model SenseVoice-Small (FunASR firmy Alibaba),
+  zgodnie z licencją modeli FunASR można swobodnie używać, zmieniać i udostępniać, z podaniem źródła.
+- **Środowisko uruchomieniowe**: llama.cpp, licencja MIT.
+- **Mowa offline**:
+  - Program do syntezy mowy Piper jest na licencji MIT.
+  - Licencja zbioru danych chińskiego głosu huayan jest oznaczona jako „Nieznana”. Jeśli chcesz użyć go komercyjnie, najpierw sam to sprawdź.
+- **Maszyny wirtualne**: QEMU (GPL-2.0), oprogramowanie sprzętowe UEFI OVMF/EDK II (BSD-2-Clause-Patent), emulator TPM swtpm (BSD-3-Clause),
+  instalowane z repozytorium systemu.
+- **Kontenery**: Docker Engine (Apache 2.0), instalowany z repozytorium systemu (Rocky 9 z oficjalnego repozytorium Dockera).
+- **Słowniki Rime metod wprowadzania** (Pinyin, Cangjie, Quick, Jyutping): schematy i słowniki projektu Rime (LGPL-3.0); słownik Jyutping utrzymuje CanCLID,
+  w głównej części CC BY 4.0, `jyut6ping3.maps` jest na ODbL 1.0. Pobierane do `~/.local/share/pomelo/rime-data/`.
+
+Inne komponenty używane przez interfejs:
+- **Menedżer archiwów**: do odczytu i zapisu archiwów używa systemowego libarchive (głównie BSD-2-Clause); opcjonalne programy zewnętrzne gnupg (GPL-3.0-or-later), squashfs-tools (GPL-2.0-or-later),
+  7-Zip (LGPL-2.1-or-later i BSD-3-Clause; pakiet w Ubuntu 24.04/26.04 i Debianie 13 zawiera dodatkowo kod RAR z ograniczeniem unRAR, więc jest tylko zalecany i nie jest instalowany automatycznie) są uruchamiane osobno i nie są dołączone do programu. RAR nie jest obsługiwany (zob. rozdział 19).
+- **Ikony**: Yaru (CC-BY-SA 4.0)/Adwaita.
+- **Czcionki**: Noto CJK (SIL Open Font License).
+- **Metody wprowadzania**: Zhuyin używa silnika Chewing libchewing (LGPL-2.1); inne języki systemowego librime (BSD-3-Clause), Anthy (LGPL-2.1 i GPL-2),
+  libhangul (LGPL-2.1), instalowanych dopiero po włączeniu w ustawieniach. pomelo-input zawiera pliki nagłówkowe API librime (BSD-3-Clause, pełny tekst licencji jest w pakiecie).
+- **Konwersja uproszczonego na tradycyjny i tabela wymowy asystenta** (wbudowane w program): pochodzą z OpenCC (Apache 2.0) i bazy danych Unihan Unicode (Unicode License v3),
+  a pełny tekst licencji jest w pakiecie.
+- **SVG (ikony, przeglądarka obrazów, Paint)**: nanosvg (Mikko Mononen, licencja zlib, kod źródłowy wbudowany w libpomelo, pełny tekst licencji jest w pakiecie).
+- **Czytnik PDF**: rdzeń PDF napisano w Pomelo samodzielnie; tabela nazw glifów pochodzi z Adobe Glyph List (BSD-3-Clause, pełny tekst licencji jest w pakiecie),
+  a predefiniowane CMap dla chińskiego, japońskiego i koreańskiego są odczytywane z poppler-data w systemie (tylko dane).

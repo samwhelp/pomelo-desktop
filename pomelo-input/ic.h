@@ -3,7 +3,7 @@
 #ifndef POMELO_INPUT_IC_H
 #define POMELO_INPUT_IC_H
 
-#define MAXENG 16
+#define MAXENG 32
 
 typedef struct IC {
 	int ibus;                         /* 0 = XIM、1 = IBus 協定（Qt 程式） */

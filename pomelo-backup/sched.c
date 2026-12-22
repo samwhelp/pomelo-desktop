@@ -139,7 +139,18 @@ char *bk_unit_service(char *out, size_t n, const char *bindir)
 		"SuccessExitStatus=1 3 4\n"
 		"# 備份用的是低優先權（程式本身也會設 nice 與 ionice idle）\n"
 		"IOSchedulingClass=idle\n"
-		"Nice=19\n", bindir);
+		"Nice=19\n"
+		"# 沙箱強化（使用者單元，只用 seccomp／prctl 類；ProtectSystem 等要命名空間的在 Ubuntu 24.04+ 會 226/NAMESPACE，所以不加）\n"
+		"# 未加 MemoryDenyWriteExecute／UMask：子程式 rsync／tar／ssh 與使用者自選的目的地工具；備份檔要保留來源權限\n"
+		"NoNewPrivileges=yes\n"
+		"RestrictSUIDSGID=yes\n"
+		"RestrictRealtime=yes\n"
+		"LockPersonality=yes\n"
+		"SystemCallArchitectures=native\n"
+		"RestrictNamespaces=yes\n"
+		"RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK\n"
+		"SystemCallFilter=@system-service\n"
+		"SystemCallErrorNumber=EPERM\n", bindir);
 	return out;
 }
 char *bk_unit_timer(char *out, size_t n)

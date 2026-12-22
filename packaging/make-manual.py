@@ -32,6 +32,17 @@ lang = sys.argv[4] if len(sys.argv) > 4 else 'zh-TW'
 L10N = {
     'en': {'電腦': '64-bit x86 computer', 'ARM電腦': '64-bit ARM computer (for example Raspberry Pi 5, Ampere servers)',
            'fedora名稱': 'Fedora 44 / 45'},
+    'de': {'電腦': '64-Bit-x86-Computer', 'ARM電腦': '64-Bit-ARM-Computer (zum Beispiel Raspberry Pi 5, Ampere-Server)', 'fedora名稱': 'Fedora 44 / 45'},
+    'fr': {'電腦': 'ordinateur x86 64 bits', 'ARM電腦': 'ordinateur ARM 64 bits (par exemple Raspberry Pi 5, serveurs Ampere)', 'fedora名稱': 'Fedora 44 / 45'},
+    'es': {'電腦': 'equipo x86 de 64 bits', 'ARM電腦': 'equipo ARM de 64 bits (por ejemplo Raspberry Pi 5, servidores Ampere)', 'fedora名稱': 'Fedora 44 / 45'},
+    'it': {'電腦': 'computer x86 a 64 bit', 'ARM電腦': 'computer ARM a 64 bit (ad esempio Raspberry Pi 5, server Ampere)', 'fedora名稱': 'Fedora 44 / 45'},
+    'pt_BR': {'電腦': 'computador x86 de 64 bits', 'ARM電腦': 'computador ARM de 64 bits (por exemplo, Raspberry Pi 5, servidores Ampere)', 'fedora名稱': 'Fedora 44 / 45'},
+    'pt_PT': {'電腦': 'computador x86 de 64 bits', 'ARM電腦': 'computador ARM de 64 bits (por exemplo, Raspberry Pi 5, servidores Ampere)', 'fedora名稱': 'Fedora 44 / 45'},
+    'nl': {'電腦': '64-bits x86-computer', 'ARM電腦': '64-bits ARM-computer (bijvoorbeeld Raspberry Pi 5, Ampere-servers)', 'fedora名稱': 'Fedora 44 / 45'},
+    'pl': {'電腦': '64-bitowy komputer x86', 'ARM電腦': '64-bitowy komputer ARM (na przykład Raspberry Pi 5, serwery Ampere)', 'fedora名稱': 'Fedora 44 / 45'},
+    'ru': {'電腦': '64-разрядный компьютер x86', 'ARM電腦': '64-разрядный компьютер ARM (например, Raspberry Pi 5, серверы Ampere)', 'fedora名稱': 'Fedora 44 / 45'},
+    'uk': {'電腦': '64-розрядний комп\'ютер x86', 'ARM電腦': '64-розрядний комп\'ютер ARM (наприклад, Raspberry Pi 5, сервери Ampere)', 'fedora名稱': 'Fedora 44 / 45'},
+    'tr': {'電腦': '64 bit x86 bilgisayar', 'ARM電腦': '64 bit ARM bilgisayar (örneğin Raspberry Pi 5, Ampere sunucuları)', 'fedora名稱': 'Fedora 44 / 45'},
 }
 loc = L10N.get(lang, {})
 if lang != 'zh-TW':

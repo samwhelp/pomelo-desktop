@@ -1,0 +1,76 @@
+# 孟加拉文拼音式：Avro 風格羅馬字。格式見 docs/輸入法.md
+# o 是固有母音（ko＝ক、kO＝কো）；ng ং、H ঃ、^ ঁ；,, 明確的連接符（hasanta）；. ＝ ।；_ 分隔。
+# 規則是機器整理的，待母語者校對。
+@id	translit-bn
+@name	孟加拉文（拼音式）
+@badge	অ
+@mode	indic
+@virama	্
+o	অ	V	-
+a	আ	V	া
+i	ই	V	ি
+I	ঈ	V	ী
+ee	ঈ	V	ী
+u	উ	V	ু
+oo	উ	V	ু
+U	ঊ	V	ূ
+rri	ঋ	V	ৃ
+e	এ	V	ে
+oi	ঐ	V	ৈ
+O	ও	V	ো
+ou	ঔ	V	ৌ
+OI	ঐ	V	ৈ
+OU	ঔ	V	ৌ
+k	ক	C	
+kh	খ	C	
+g	গ	C	
+gh	ঘ	C	
+Ng	ঙ	C	
+c	চ	C	
+ch	চ	C	
+chh	ছ	C	
+j	জ	C	
+jh	ঝ	C	
+NG	ঞ	C	
+T	ট	C	
+Th	ঠ	C	
+D	ড	C	
+Dh	ঢ	C	
+N	ণ	C	
+t	ত	C	
+th	থ	C	
+d	দ	C	
+dh	ধ	C	
+n	ন	C	
+p	প	C	
+ph	ফ	C	
+f	ফ	C	
+b	ব	C	
+v	ভ	C	
+bh	ভ	C	
+m	ম	C	
+z	য	C	
+y	য়	C	
+Y	য়	C	
+r	র	C	
+l	ল	C	
+sh	শ	C	
+S	শ	C	
+Sh	ষ	C	
+SS	ষ	C	
+s	স	C	
+h	হ	C	
+R	ড়	C	
+Rh	ঢ়	C	
+kkh	ক্ষ	C	
+ksh	ক্ষ	C	
+gg	জ্ঞ	C	
+w	ব	C	
+x	ক্স	C	
+q	ক	C	
+ng	ং	M	
+H	ঃ	M	
+^	ঁ	M	
+,,		H	
+.	।	P	
+t``	ৎ	T	

@@ -3,9 +3,10 @@
 # 由 pomelo-doctor/Makefile 在 INC 定義之後、all 規則之前 include（補丁 01-build.patch 只加那一行）。
 INTR_SRC = intrusion/intr-util.c intrusion/intr-data.c intrusion/intr-persist.c intrusion/intr-procs.c intrusion/intr-kmod.c intrusion/intr-fs.c \
            intrusion/intr-integrity.c intrusion/intrusion.c intrusion/intr-admin.c intrusion/utmp.c intrusion/logclass.c intrusion/logview.c \
-           intrusion/logcli.c intrusion/timeline.c intrusion/crosstool.c intrusion/evidence.c intrusion/intr-cli.c
+           intrusion/logcli.c intrusion/timeline.c intrusion/crosstool.c intrusion/evidence.c intrusion/intr-cli.c \
+           intrusion/ioc-util.c intrusion/ioc-logs.c intrusion/ioc-mem.c intrusion/ioc-priv.c intrusion/ioc-live.c intrusion/ioc-vuln.c
 OBJ += $(INTR_SRC:.c=.o)
-INC += intrusion/gui-intr.h intrusion/gui-logs.h intrusion/gui-resp.h intrusion/intr.h
+INC += intrusion/gui-intr.h intrusion/gui-logs.h intrusion/gui-resp.h intrusion/intr.h intrusion/ioc.h
 .DEFAULT_GOAL := all
 
 install: install-intr

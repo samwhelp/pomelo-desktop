@@ -1178,7 +1178,7 @@ static void on_drop(const char *path) { snprintf(dropped, sizeof dropped, "%s", 
 static void vpn_install_plugin(void)
 {
 	const char *pkgs[] = { "network-manager-openvpn" };
-	char *pa[16], *full[32] = { "pkexec", "env", "DEBIAN_FRONTEND=noninteractive", "LC_ALL=C" };
+	char *pa[16], *full[32] = { "pkexec", "/usr/bin/env", "DEBIAN_FRONTEND=noninteractive", "LC_ALL=C" };
 	int k = 4;
 	if (!pm_pkg_argv("install-min", pkgs, 1, pa, 16)) { snprintf(status, sizeof status, "%s", _("這個系統沒有 NetworkManager-openvpn 套件")); return; }
 	for (int i = 0; pa[i] && k < 31; i++) full[k++] = pa[i];

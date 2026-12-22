@@ -167,7 +167,7 @@ static void comp_install(void)
 		int nul = open("/dev/null", O_RDWR);
 		if (nul >= 0) { dup2(nul, 0); dup2(nul, 1); dup2(nul, 2); }
 		if (dpy) close(ConnectionNumber(dpy));   /* 原生 Wayland（pm_ui_native）時沒有 X 連線 */
-		char *full[32] = { "pkexec", "env", "DEBIAN_FRONTEND=noninteractive", "LC_ALL=C" };
+		char *full[32] = { "pkexec", "/usr/bin/env", "DEBIAN_FRONTEND=noninteractive", "LC_ALL=C" };
 		int k = 4;
 		for (int i = 0; argv[i] && k < 31; i++) full[k++] = argv[i];
 		full[k] = NULL;

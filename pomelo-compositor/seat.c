@@ -10,10 +10,13 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <fcntl.h>
+#include <unistd.h>
 #include <xkbcommon/xkbcommon.h>
 #include "pomelo-compositor.h"
 #include "config.h"
 #include <wlr/types/wlr_input_device.h>
+#include <wlr/interfaces/wlr_keyboard.h>
 #include <wlr/types/wlr_pointer.h>
 #include <linux/input-event-codes.h>
 
@@ -359,11 +362,16 @@ static void use_keyboard(struct pomelo_server *server, struct wlr_keyboard *kb)
 	wlr_seat_keyboard_enter(server->seat, f, kb->keycodes, kb->num_keycodes, &kb->modifiers);
 }
 
+static unsigned kbd_group;   /* 目前的鍵盤群組（實體鍵盤的 xkb 群組；多配置時 Alt+Shift 切換） */
 static void keyboard_modifiers(struct wl_listener *listener, void *data)
 {
 	(void)data;
 	struct pomelo_keyboard *kb = wl_container_of(listener, kb, modifiers);
 	if (!kb->wlr_keyboard->keymap) return;
+	if (!kb->is_virtual && kb->wlr_keyboard->modifiers.group != kbd_group) {   /* Alt+Shift 等切了群組：通知面板 */
+		kbd_group = kb->wlr_keyboard->modifiers.group;
+		pomelo_ws_notify_keyboard();
+	}
 	if (pomelo_locked()) { pomelo_lock_modifiers(kb->wlr_keyboard); return; }
 	if (pomelo_im_modifiers(kb->wlr_keyboard)) return;
 	use_keyboard(kb->server, kb->wlr_keyboard);
@@ -522,8 +530,130 @@ void pomelo_keymap_set(struct pomelo_server *server, const char *const v[5])
 	for (int i = 0; i < 5; i++) snprintf(rmlvo[i], sizeof rmlvo[i], "%s", v[i] ? v[i] : "");
 	fprintf(stderr, "pomelo-compositor: 鍵盤配置 %s%s%s\n", rmlvo[2], rmlvo[3][0] ? "／" : "", rmlvo[3]);
 	struct pomelo_keyboard *kb;
+	kbd_group = 0;
 	wl_list_for_each(kb, &server->keyboards, link)
 		if (!kb->is_virtual) set_default_keymap(kb->wlr_keyboard);
+	pomelo_ws_notify_keyboard();
+}
+
+/* 群組的短代碼（面板的輸入語言指示）：layout 名稱對成兩個字母的語言碼，沒列的用大寫名稱 */
+static void kbd_code(unsigned group, char *out, size_t n)
+{
+	static const struct { const char *l, *c; } map[] = {
+		{ "us", "EN" }, { "gb", "EN" }, { "au", "EN" }, { "ca", "EN" }, { "ie", "EN" }, { "nz", "EN" }, { "ua", "UK" },
+		{ "ara", "AR" }, { "il", "HE" }, { "in", "HI" }, { "bd", "BN" }, { "jp", "JA" }, { "kr", "KO" },
+		{ "cn", "ZH" }, { "tw", "ZH" }, { "hk", "ZH" }, { "br", "PT" }, { "se", "SV" }, { "dk", "DA" }, { "gr", "EL" },
+		{ "cz", "CS" }, { "ph", "FIL" },
+	};
+	const char *p = rmlvo[2];
+	for (unsigned g = 0; g < group && p; g++) { p = strchr(p, ','); if (p) p++; }
+	char name[16] = "";
+	if (p) { size_t k = strcspn(p, ",("); snprintf(name, sizeof name, "%.*s", (int)k, p); }
+	if (!name[0]) snprintf(name, sizeof name, "us");
+	for (unsigned i = 0; i < sizeof map / sizeof *map; i++)
+		if (!strcmp(map[i].l, name)) { snprintf(out, n, "%s", map[i].c); return; }
+	size_t i = 0;
+	for (; name[i] && i + 1 < n && i < 3; i++) out[i] = (char)((name[i] >= 'a' && name[i] <= 'z') ? name[i] - 32 : name[i]);
+	out[i] = 0;
+}
+
+/* 目前的鍵盤配置：群組數、目前群組、短代碼（協定 pomelo_workspace_v1 的 keyboard 事件用） */
+void pomelo_kbd_info(unsigned *group, unsigned *count, char *code, size_t n)
+{
+	unsigned c = 1;
+	for (const char *p = rmlvo[2]; *p; p++) if (*p == ',') c++;
+	*count = c;
+	*group = kbd_group < c ? kbd_group : 0;
+	kbd_code(*group, code, n);
+}
+
+/* 協定 set_keyboard：只收 xkb 名稱會用到的字元（避免奇怪的字串進 xkbcommon 的規則檔查詢）。layout 空＝忽略 */
+static int xkb_name_ok(const char *s, size_t max)
+{
+	size_t n = strlen(s);
+	if (n >= max) return 0;
+	for (; *s; s++)
+		if (!((*s >= 'a' && *s <= 'z') || (*s >= 'A' && *s <= 'Z') || (*s >= '0' && *s <= '9') || strchr("_,:()-+!.", *s))) return 0;
+	return 1;
+}
+
+void pomelo_keymap_request(struct pomelo_server *server, const char *layout, const char *variant, const char *options)
+{
+	layout = layout ? layout : ""; variant = variant ? variant : ""; options = options ? options : "";
+	if (!layout[0] || !xkb_name_ok(layout, sizeof rmlvo[2]) || !xkb_name_ok(variant, sizeof rmlvo[3]) ||
+	    !xkb_name_ok(options, sizeof rmlvo[4])) {
+		fprintf(stderr, "pomelo-compositor: 不接受的鍵盤配置請求\n");
+		return;
+	}
+	const char *v[5] = { rmlvo[0], rmlvo[1], layout, variant, options };
+	pomelo_keymap_set(server, v);
+}
+
+/* 協定 next_keyboard_group：跟按 Alt+Shift 一樣，實體鍵盤的 xkb 群組換到下一個 */
+void pomelo_keymap_next_group(struct pomelo_server *server)
+{
+	struct pomelo_keyboard *kb;
+	wl_list_for_each(kb, &server->keyboards, link) {
+		if (kb->is_virtual || !kb->wlr_keyboard->keymap) continue;
+		struct wlr_keyboard *k = kb->wlr_keyboard;
+		xkb_layout_index_t n = xkb_keymap_num_layouts(k->keymap);
+		if (n < 2) continue;
+		xkb_layout_index_t g = (k->modifiers.group + 1) % n;
+		xkb_state_update_mask(k->xkb_state, k->modifiers.depressed, k->modifiers.latched, k->modifiers.locked, 0, 0, g);
+		k->modifiers.group = g;
+		wl_signal_emit_mutable(&k->events.modifiers, k);
+	}
+}
+
+/* ------------------------------------------------------------------ */
+/* 測試用的假實體鍵盤（POMELO_TEST_KBD=<fifo>）：headless 沒有真的鍵盤，wtype／vkbd 又會自帶 keymap，
+ * 測不到 compositor 自己的配置與群組切換。fifo 裡每行「evdev碼 1|0」（1 按下、0 放開）。非 root 才啟用。 */
+static void handle_new_input(struct pomelo_server *server, struct wlr_input_device *device, int is_virtual);
+static void test_kbd_destroy_noop(struct wlr_keyboard *k, uint32_t leds) { (void)k; (void)leds; }
+static const struct wlr_keyboard_impl test_kbd_impl = { .name = "pomelo-test-keyboard", .led_update = test_kbd_destroy_noop };
+static struct wlr_keyboard test_kbd;
+static struct pomelo_server *test_server;
+
+static int test_kbd_readable(int fd, uint32_t mask, void *data)
+{
+	(void)mask; (void)data;
+	char buf[256];
+	ssize_t n = read(fd, buf, sizeof buf - 1);
+	if (n <= 0) return 0;
+	buf[n] = 0;
+	for (char *line = strtok(buf, "\n"); line; line = strtok(NULL, "\n")) {
+		unsigned code = 0, down = 0;
+		if (sscanf(line, "%u %u", &code, &down) != 2) continue;
+		struct wlr_keyboard *k = &test_kbd;
+		if (!k->keymap) continue;
+		struct timespec ts_now;
+		clock_gettime(CLOCK_MONOTONIC, &ts_now);
+		struct wlr_keyboard_key_event ev = { .time_msec = (uint32_t)(ts_now.tv_sec * 1000 + ts_now.tv_nsec / 1000000), .keycode = code, .update_state = false,
+			.state = down ? WL_KEYBOARD_KEY_STATE_PRESSED : WL_KEYBOARD_KEY_STATE_RELEASED };
+		/* 先更新 xkb 狀態與修飾鍵（有改變才送 modifiers 事件），再送按鍵——跟真實的 libinput 後端順序相同 */
+		xkb_state_update_key(k->xkb_state, code + 8, down ? XKB_KEY_DOWN : XKB_KEY_UP);
+		uint32_t d = xkb_state_serialize_mods(k->xkb_state, XKB_STATE_MODS_DEPRESSED), l = xkb_state_serialize_mods(k->xkb_state, XKB_STATE_MODS_LATCHED),
+		         lk = xkb_state_serialize_mods(k->xkb_state, XKB_STATE_MODS_LOCKED), g = xkb_state_serialize_layout(k->xkb_state, XKB_STATE_LAYOUT_EFFECTIVE);
+		wl_signal_emit_mutable(&k->events.key, &ev);
+		if (d != k->modifiers.depressed || l != k->modifiers.latched || lk != k->modifiers.locked || g != k->modifiers.group) {
+			k->modifiers.depressed = d; k->modifiers.latched = l; k->modifiers.locked = lk; k->modifiers.group = g;
+			wl_signal_emit_mutable(&k->events.modifiers, k);
+		}
+	}
+	return 0;
+}
+
+static void test_kbd_init(struct pomelo_server *server)
+{
+	const char *path = getenv("POMELO_TEST_KBD");
+	if (!path || !path[0] || geteuid() == 0) return;
+	int fd = open(path, O_RDWR | O_NONBLOCK | O_CLOEXEC);
+	if (fd < 0) { fprintf(stderr, "pomelo-compositor: POMELO_TEST_KBD 打不開 %s\n", path); return; }
+	test_server = server;
+	wlr_keyboard_init(&test_kbd, &test_kbd_impl, "pomelo-test-keyboard");
+	wl_event_loop_add_fd(server->wl_event_loop, fd, WL_EVENT_READABLE, test_kbd_readable, NULL);
+	handle_new_input(server, &test_kbd.base, 0);
+	fprintf(stderr, "pomelo-compositor: 測試用假鍵盤啟用（%s）\n", path);
 }
 
 static void handle_new_input(struct pomelo_server *server, struct wlr_input_device *device, int is_virtual)
@@ -647,6 +777,7 @@ void pomelo_seat_init(struct pomelo_server *server)
 	pomelo_privileged(server->virtual_pointer_mgr->global);
 	server->new_virtual_pointer.notify = new_virtual_pointer;
 	wl_signal_add(&server->virtual_pointer_mgr->events.new_virtual_pointer, &server->new_virtual_pointer);
+	test_kbd_init(server);
 }
 
 void pomelo_seat_finish(struct pomelo_server *server)

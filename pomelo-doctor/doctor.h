@@ -18,7 +18,9 @@
 #include <unistd.h>
 
 #ifdef DR_CORE_TEST
-#define _(s) (s)
+/* 核心測試不連 libpomelo：沒有翻譯就顯示 } 後面的部分（跟 pm_tr 的「{情境}原文」規則一樣） */
+static inline const char *dr_plain(const char *s) { const char *e = s[0] == '{' ? strchr(s, '}') : NULL; return e ? e + 1 : s; }
+#define _(s) dr_plain(s)
 #define N_(s) (s)
 #else
 #include <pomelo-settings.h>
@@ -285,6 +287,10 @@ typedef struct {
 	char title[200], what[800], why[800], side[1000], note[1200];
 } DrHard;
 #define DR_HARD_MAX 16
+/* 第三層的「偵測到才提醒」（只讀、不改任何東西）：sudoers 的 NOPASSWD、過寬的 polkit 規則、用戶命名空間；回傳條數 */
+typedef struct { char id[16]; char head[160]; char body[700]; } DrHardAdv;
+#define DR_HARD_ADV_MAX 8
+int dr_hard_advice(DrHardAdv *out, int max);
 int dr_hard_detect(DrHard *out, int max);        /* 唯讀，一般使用者就能跑；回傳項目數 */
 const char *dr_hard_status_name(int status);
 int dr_hard_valid_id(const char *id);

@@ -301,7 +301,7 @@ static void ix_m_copy_all(const Arg *a)
 	(void)a;
 	if (ix_sel < 0 || ix_sel >= ixr.f.n) return;
 	const IFind *f = &ixr.f.v[ix_sel];
-	char b[2000];
+	char b[3200];
 	snprintf(b, sizeof b, "[%s] %s\n%s\n%s\n%s", dr_sev_name(f->sev), f->title, f->why, f->evidence, f->advice);
 	ix_copy(b);
 }
@@ -348,7 +348,7 @@ static void ix_menu(int idx, int x, int y)
 
 /* ---------------------------------------------------------------- 發現卡片 */
 
-static const char *ix_sev_label(int sev) { return sev == DR_SEV_CRIT ? _("嚴重") : sev == DR_SEV_HIGH ? _("高") : sev == DR_SEV_MED ? _("中") : sev == DR_SEV_LOW ? _("低") : _("資訊"); }
+static const char *ix_sev_label(int sev) { return sev == DR_SEV_CRIT ? _("嚴重") : sev == DR_SEV_HIGH ? _("{風險}高") : sev == DR_SEV_MED ? _("{風險}中") : sev == DR_SEV_LOW ? _("{風險}低") : _("資訊"); }
 
 /* 畫（或量）一張發現卡片；回傳高度。rc＝這個畫面有右鍵 */
 static double ix_card(cairo_t *cr, double x, double y, double w, int idx, int draw, int rc, int rx, int ry)
@@ -367,7 +367,8 @@ static double ix_card(cairo_t *cr, double x, double y, double w, int idx, int dr
 		advh = f->advice[0] ? ix_para(cr, 0, 0, w - pad * 2, 13, 0, P.text, lh, f->advice, 0) + 22 : 0;
 		fph = f->fp[0] ? ix_para(cr, 0, 0, w - pad * 2, 12, 0, P.dim, 18, f->fp, 0) + 4 : 0;
 		int xt = f->ip[0] && intr_valid_ipaddr(f->ip) && (ix_have_pk() || ix_have_ns());
-		h += 8 + 18 + whyh + (evh ? evh + 22 : 0) + advh + fph + 56 + (xt ? 56 : 0);
+		double rqh = f->acked ? 0 : rq_card_buttons(cr, 0, 0, w - pad * 2, f, ixr.deep, 0);
+		h += 8 + 18 + whyh + (evh ? evh + 22 : 0) + advh + fph + 56 + (xt ? 56 : 0) + rqh;
 	} else {
 		h += 34;
 	}
@@ -423,6 +424,11 @@ static double ix_card(cairo_t *cr, double x, double y, double w, int idx, int dr
 			char fb[400];
 			snprintf(fb, sizeof fb, "%s：%s", _("可能的誤報"), f->fp);
 			yy += ix_para(cr, x + pad, yy, w - pad * 2, 12, 0, P.dim, 18, fb, 1);
+		}
+		/* 處置按鈕（先預覽、確認後才執行） */
+		if (!f->acked) {
+			double rqh = rq_card_buttons(cr, x + pad, yy + 6, w - pad * 2, f, ixr.deep, 1);
+			if (rqh > 0) yy += rqh + 6;
 		}
 		/* 按鈕列 */
 		yy += 12;

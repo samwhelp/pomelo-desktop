@@ -17,6 +17,9 @@ printf 'Include /etc/ssh/sshd_config.d/*.conf\nPermitRootLogin yes\n' > "$R/etc/
 printf '# 我自己的設定\nkernel.yama.ptrace_scope = 0\n' > "$R/etc/sysctl.d/91-pomelo-hardening-extra.conf"       # 使用者自己的同名檔：不覆蓋
 touch "$R/usr/lib/systemd/system/cups-browsed.service"; mkdir -p "$R/etc/systemd/system/multi-user.target.wants"; ln -s /x "$R/etc/systemd/system/multi-user.target.wants/cups-browsed.service"
 printf '<Printer a>\nDeviceURI ipp://192.168.1.5/ipp/print\n</Printer>\n' > "$R/etc/cups/printers.conf"           # 有網路印表機：不列
+# 0.43 安全強化二：已載入 sctp（罕見模組項目會有警告）、使用 systemd-coredump、sudoers 有 NOPASSWD（第三層提醒）
+printf 'sctp 438272 0 - Live 0x0\next4 1000 1 - Live 0x0\n' > "$R/proc/modules"; printf '|/usr/lib/systemd/systemd-coredump %%P\n' > "$R/proc/sys/kernel/core_pattern"
+mkdir -p "$R/etc/sudoers.d"; printf 'deploy ALL=(ALL) NOPASSWD: ALL\n' > "$R/etc/sudoers.d/90-deploy"
 cp -r "$HERE/hardening/test/fakes-harden" "$T/fakes"; : > "$T/cmd.log"
 export POMELO_DOCTOR_ROOT=$R POMELO_DOCTOR_HARDEN_TEST=1 POMELO_DOCTOR_HARDEN_BIN=$T/fakes POMELO_DOCTOR_HARDEN_SHARE=$HERE/hardening \
   FAKE_ROOT=$R FAKE_LOG=$T/cmd.log FAKE_STATE=$T/state HOME=$R/home/u XDG_CONFIG_HOME=$R/home/u/.config POMELO_DOCTOR_DIR=$T/hist POMELO_DOCTOR_NOSAMPLE=1 \

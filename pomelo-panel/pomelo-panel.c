@@ -52,6 +52,7 @@ static int wl_main(void);
 static int dock_icon, dock_show, dock_autohide, dock_all_ws;
 /* 多桌面（原生模式；compositor 的 pomelo_workspace_v1）：桌面數量與目前的桌面，ws_n＝0 表示沒有這個功能 */
 static int ws_n, ws_cur;
+static char kb_label[8];   /* 目前鍵盤群組的短代碼（EN、RU、AR…），空＝只有一個配置不顯示（原生模式，協定版本 2） */
 static int ws_x0, ws_x1, ws_ov_x0, ws_ov_x1, ws_dot_x[10];   /* 選單列上的桌面指示：整組、總覽按鈕、各桌面圓點的左緣（0 = 沒畫） */
 static const char *clock_fmt;
 
@@ -98,7 +99,7 @@ static Window xbars[15], hots[16];
 static int xbar_mon[15], nxbars, nhots;
 static int bmon, dmon = -1, last_pmon = -1;   /* bmon：正在畫或剛點的選單列在哪個螢幕 */
 static int clk_x0, clk_x1;   /* 時鐘的位置（點下去開行事曆的迷你月曆） */
-static int logo_x1, app_x0, app_x1, cc_x0, cc_x1, vol_x0, vol_x1, net_x0, net_x1, sys_x0, sys_x1, media_x0, media_x1, im_x0, im_x1, rec_x0, rec_x1;
+static int logo_x1, app_x0, app_x1, cc_x0, cc_x1, vol_x0, vol_x1, net_x0, net_x1, sys_x0, sys_x1, media_x0, media_x1, im_x0, im_x1, kb_x0, kb_x1, rec_x0, rec_x1;
 static long rec_since;   /* 螢幕錄影開始的時間（pomelo-screenshot 寫在根視窗的 _POMELO_RECORDING）；0 = 沒有在錄 */
 static int rec_paused;    /* 錄影暫停中（計時停在 rec_frozen 秒） */
 static long rec_frozen;
@@ -1017,6 +1018,20 @@ static int bar_paint(cairo_t *cr, int mon, int W, int primary)
 			XFree(data);
 		}
 	}
+	/* 輸入語言（鍵盤配置有兩個以上時）：目前群組的短代碼，Alt+Shift 切換後會變；點一下切到下一個 */
+	kb_x0 = kb_x1 = 0;
+	if (kb_label[0]) {
+		pm_font(cr, pm_size - 1, 1);
+		double bw = MAX(24, pm_textw(cr, kb_label) + 10);
+		kb_x1 = (int)rx;
+		kb_x0 = kb_x1 - (int)bw - 4;
+		pm_rrect(cr, kb_x0 + 2, cy - 8, bw, 16, 4, 4);
+		pm_rgb(cr, T->bar_text);
+		cairo_fill(cr);
+		pm_rgb(cr, T->bar);
+		pm_text(cr, kb_x0 + 2 + bw / 2 - pm_textw(cr, kb_label) / 2, cy, kb_label);
+		rx = kb_x0 - 2;
+	}
 	/* 播放音樂或影片中：音符（暫停時淡一點），點一下有控制選單 */
 	play_x0 = play_x1 = 0;
 	play_state = 0;
@@ -1159,6 +1174,7 @@ static void ws_refresh(void)
 	int n = 0, c = 0;
 	if (native && pmwl_workspace_info(&n, &c)) { ws_n = n; ws_cur = c; }
 	else ws_n = 0;
+	if (!native || !pmwl_keyboard_info(kb_label, sizeof kb_label, NULL, NULL)) kb_label[0] = 0;
 }
 
 static void ws_goto_cb(const Arg *a) { if (native) pmwl_workspace_goto(a->i); }
@@ -1919,7 +1935,7 @@ static void player_menu(void)
 	if (play_artist[0]) snprintf(label, sizeof label, "%s — %s", play_title, play_artist);
 	else snprintf(label, sizeof label, "%s", play_title[0] ? play_title : _("影音播放器"));
 	/* 太長的歌名截短，選單才不會比螢幕還寬 */
-	if (strlen(label) > 90) { size_t k = 87; while (k && ((unsigned char)label[k] & 0xc0) == 0x80) k--; strcpy(label + k, "…"); }
+	if (strlen(label) > 90) strcpy(label + pm_utf8_cut(label, 87), "…");
 	MenuItem m[] = {
 		{ label, spawn, { .s = "pomelo-player" } },
 		{ NULL, NULL, {0} },
@@ -2068,6 +2084,8 @@ static void bar_click(int mon, int x, int button, unsigned state, int x_root, in
 		pm_spawn("pomelo-screenshot --stop");
 	} else if (play_x1 && x >= play_x0 && x < play_x1) {
 		player_menu();
+	} else if (kb_x1 && x >= kb_x0 && x < kb_x1) {
+		pmwl_keyboard_next();
 	} else if (im_x1 && x >= im_x0 && x < im_x1) {
 		input_menu();
 	}

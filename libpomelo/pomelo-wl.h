@@ -123,6 +123,8 @@ void pmwl_toplevel_do(unsigned id, int what);
  * （回傳 0 = compositor 沒有多桌面）。桌面數量或目前桌面變了、或有視窗換了桌面，會收到 PMW_WORKSPACE。
  * 視窗在哪個桌面看 PmwToplevel.workspace。桌面編號都從 0 開始。 */
 int pmwl_workspace_start(void);
+int pmwl_keyboard_info(char *code, size_t n, int *group, int *count);   /* 鍵盤配置有多個群組時回傳 1（輸入語言短代碼，要先 pmwl_workspace_start） */
+void pmwl_keyboard_next(void);                        /* 切到下一個鍵盤群組 */
 int pmwl_workspace_info(int *count, int *current);    /* 回傳 1 = 有多桌面 */
 void pmwl_workspace_goto(int n);
 void pmwl_workspace_step(int delta);                  /* -1／+1，到頭不繞回 */

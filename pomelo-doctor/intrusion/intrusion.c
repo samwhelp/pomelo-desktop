@@ -141,7 +141,7 @@ int intr_scan(IResult *r, const IOpts *o_in)
 
 static const char *sev_label(int s)
 {
-	switch (s) { case DR_SEV_CRIT: return _("嚴重"); case DR_SEV_HIGH: return _("高"); case DR_SEV_MED: return _("中"); case DR_SEV_LOW: return _("低"); }
+	switch (s) { case DR_SEV_CRIT: return _("嚴重"); case DR_SEV_HIGH: return _("{風險}高"); case DR_SEV_MED: return _("{風險}中"); case DR_SEV_LOW: return _("{風險}低"); }
 	return _("資訊");
 }
 

@@ -585,7 +585,7 @@ static int cmd_fw_apply(int argc, char **argv)
 	else if (!strcmp(mode, "ufw")) rc = ufw_apply(&c, 1);
 	else if (!strcmp(mode, "iptables")) {
 		char helper[200]; snprintf(helper, sizeof helper, "%s/pomelo-vpn-admin", LIBEXEC);
-		char unit[1024];
+		char unit[4096];   /* 單元檔加了沙箱強化指令，約 1 KB；留餘裕給較長的 libexec 路徑 */
 		if (vp_nat_unit(unit, sizeof unit, helper)) return fail("unit");
 		mkdir_p("/etc/systemd/system", 0755);
 		if (vp_write_atomic(VP_NAT_UNIT, unit, strlen(unit), 0644)) return fail(N_("無法寫入 systemd 單元"));
@@ -811,6 +811,14 @@ static int cmd_ts_service(int argc, char **argv)
 int vp_admin_main(int argc, char **argv)
 {
 	umask(077);
+	/* 安全：以 root 執行時不信任呼叫者的環境。pkexec 本來就會清環境，但直接以 root／sudo -E 執行時不會：
+	 * POMELO_VPN_ROOT 會把所有 /etc、/var 的路徑改到別處（測試用），LD_* 會讓動態連結器載入別的函式庫。正式版一律清掉；測試版（VPN_TEST_HOOKS）保留。 */
+#ifndef VPN_TEST_HOOKS
+	{
+		static const char *const bad[] = { "POMELO_VPN_ROOT", "POMELO_VPN_ADMIN", "POMELO_VPN_NOPKEXEC", "POMELO_VPN_STATUS_HELPER", "POMELO_VPN_NOW", "POMELO_VPN_FAKE_IFS", "POMELO_VPN_FAKE_LANIP", "LD_PRELOAD", "LD_LIBRARY_PATH", "LD_AUDIT", "LD_DEBUG", "IFS", "BASH_ENV", "ENV" };
+		for (size_t i = 0; i < LEN_(bad); i++) unsetenv(bad[i]);
+	}
+#endif
 	setenv("PATH", "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin", 1);
 	if (argc < 2) return usage(N_("用法：pomelo-vpn-admin 子命令 …"));
 	if (geteuid() != 0) return usage(N_("需要管理員權限"));

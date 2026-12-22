@@ -7,7 +7,7 @@ INC += hardening/gui-harden.h
 # 範本資料夾（程式在套用時從這裡讀範本；測試用 POMELO_DOCTOR_HARDEN_SHARE 改）
 HARDEN_SHARE ?= $(PREFIX)/share/pomelo/hardening
 hardening/harden.o: override CFLAGS += -DHARDEN_SHARE='"$(HARDEN_SHARE)"'
-HARD_TEMPLATES = 90-pomelo-hardening.conf 91-pomelo-hardening-extra.conf 00-pomelo-hardening.conf apt-52pomelo-auto-security \
+HARD_TEMPLATES = 90-pomelo-hardening.conf 91-pomelo-hardening-extra.conf 92-pomelo-hardening-modprobe.conf 93-pomelo-hardening-coredump.conf 00-pomelo-hardening.conf apt-52pomelo-auto-security \
                  dnf5-automatic.conf dnf4-pomelo-automatic.conf dnf4-service-dropin.conf
 
 install: install-hard

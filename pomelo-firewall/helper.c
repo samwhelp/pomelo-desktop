@@ -392,6 +392,13 @@ int main(int argc, char **argv)
 	if (geteuid() != 0 && !getenv("POMELO_FW_NOROOT")) { fprintf(stderr, "pomelo-firewall-helper：需要 root（請經由 pkexec 或 pomelo-firewall 執行）\n"); return 4; }
 	if (argc < 2) { fprintf(stderr, "用法：pomelo-firewall-helper 子命令（見檔案開頭說明）\n"); return 4; }
 	umask(022);
+	/* 安全：以 root 執行時不信任呼叫者的環境。POMELO_FW_VAR 會把狀態資料夾（備份、歷史、封鎖清單）改到任意位置，
+	 * LD_* 會讓動態連結器載入別的函式庫。pkexec 與 systemd 本來就不會帶進來，但 sudo -E 或直接 su 之類的路徑會；
+	 * 測試用的假環境是用一般使用者（POMELO_FW_NOROOT）跑的，不受影響。 */
+	if (geteuid() == 0) {
+		static const char *const bad[] = { "POMELO_FW_VAR", "POMELO_FW_NOROOT", "LD_PRELOAD", "LD_LIBRARY_PATH", "LD_AUDIT", "LD_DEBUG", "IFS", "BASH_ENV", "ENV" };
+		for (size_t i = 0; i < sizeof bad / sizeof bad[0]; i++) unsetenv(bad[i]);
+	}
 	if (!strcmp(argv[1], "serve")) return serve();
 	if (!strcmp(argv[1], "watch")) {
 		int c = argc > 2 ? atoi(argv[2]) : 5, w = argc > 3 ? atoi(argv[3]) : 60; long b = 3600;

@@ -42,7 +42,11 @@ static void drop_privs(void)
 	const char *u = getenv("PKEXEC_UID");
 	if (geteuid() == 0 && u) {
 		uid_t uid = (uid_t)atoi(u);
-		if (uid > 0) { struct passwd *pw = getpwuid(uid); if (pw) { setgroups(0, NULL); if (setgid(pw->pw_gid)) _exit(2); } if (setuid(uid)) { fprintf(stderr, "ERR\t無法降權\n"); _exit(2); } }
+		if (uid > 0) {
+			/* 安全：先清補充群組、再 setgid、最後 setuid，並全部檢查回傳值；查不到帳號就結束（不能留著 gid 0 或 root 的補充群組繼續跑） */
+			struct passwd *pw = getpwuid(uid);
+			if (!pw || setgroups(0, NULL) || setgid(pw->pw_gid) || setuid(uid) || setuid(0) == 0) { fprintf(stderr, "ERR\t無法降權\n"); _exit(2); }
+		}
 	}
 	prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0);
 	struct __user_cap_header_struct h = { _LINUX_CAPABILITY_VERSION_3, 0 };

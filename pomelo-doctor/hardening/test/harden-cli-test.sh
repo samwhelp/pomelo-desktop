@@ -30,8 +30,18 @@ chk "文字輸出有標題與各項目" 'grep -q "安全強化：" "$T/out.txt" 
 chk "文字輸出寫了狀態、副作用，並提到嚴格等級之後提供與第三層" 'grep -q "\[未套用\]" "$T/out.txt" && grep -q "可能的副作用" "$T/out.txt" && grep -q "之後的版本提供" "$T/out.txt" && grep -q "SSH 密碼登入" "$T/out.txt"'
 chk "唯讀：沒有任何指令被呼叫、沒有寫檔" '[ ! -s "$T/cmd.log" ] && [ ! -e "$R/etc/sysctl.d/90-pomelo-hardening.conf" ]'
 "$D" --hardening --json > "$T/out.json" 2>&1
-chk "JSON 合法、9 個項目、有 strict 說明" 'python3 -c "import json,sys; d=json.load(open(sys.argv[1])); assert len(d[\"items\"])==9; assert d[\"strict\"]==\"later\"; assert all(k in d[\"items\"][0] for k in (\"id\",\"level\",\"status\",\"can_apply\",\"what\",\"why\",\"side_effects\",\"note\"))" "$T/out.json"'
+chk "JSON 合法、11 個項目、有 advice 與 strict 說明" 'python3 -c "import json,sys; d=json.load(open(sys.argv[1])); assert len(d[\"items\"])==11; assert isinstance(d[\"advice\"], list); assert d[\"strict\"]==\"later\"; assert all(k in d[\"items\"][0] for k in (\"id\",\"level\",\"status\",\"can_apply\",\"what\",\"why\",\"side_effects\",\"note\"))" "$T/out.json"'
 chk "JSON 的 net-sysctl 是 off 且 can_apply" 'python3 -c "import json,sys; d={i[\"id\"]:i for i in json.load(open(sys.argv[1]))[\"items\"]}; assert d[\"net-sysctl\"][\"status\"]==\"off\" and d[\"net-sysctl\"][\"can_apply\"] is True and d[\"firewall-inbound\"][\"level\"]==\"recommended\"" "$T/out.json"'
+"$D" --hardening > "$T/out2.txt" 2>&1
+chk "文字輸出有罕見核心模組項目與 modprobe.d 路徑" 'grep -q "不載入罕見的協定與檔案系統核心模組" "$T/out2.txt" && grep -q "/etc/modprobe.d/pomelo-hardening-modules.conf" "$T/out2.txt" && grep -q "SCTP" "$T/out2.txt"'
+chk "coredump 在沒有 systemd-coredump 的系統是 na（不適用）" 'python3 -c "import json,sys; d={i[\"id\"]:i for i in json.load(open(sys.argv[1]))[\"items\"]}; assert d[\"coredump\"][\"status\"]==\"na\" and d[\"modules-rare\"][\"status\"]==\"off\" and d[\"modules-rare\"][\"level\"]==\"recommended\"" "$T/out.json"'
+# 第三層提醒：在假根目錄放 NOPASSWD 與過寬的 polkit 規則，--hardening 要列出，而且不改任何檔案
+mkdir -p "$R/etc/sudoers.d" "$R/etc/polkit-1/rules.d"
+printf 'dev ALL=(ALL) NOPASSWD: ALL\n' > "$R/etc/sudoers.d/90-dev"; printf 'polkit.addRule(function(a,s){return polkit.Result.YES;});\n' > "$R/etc/polkit-1/rules.d/49-all.rules"
+"$D" --hardening > "$T/out3.txt" 2>&1; "$D" --hardening --json > "$T/out3.json" 2>&1
+chk "文字輸出有第三層提醒（sudo NOPASSWD、polkit）" 'grep -q "偵測到的提醒" "$T/out3.txt" && grep -q "NOPASSWD" "$T/out3.txt" && grep -q "polkit" "$T/out3.txt"'
+chk "JSON 的 advice 有 sudo-nopasswd 與 polkit-wide，且仍然是唯讀" 'python3 -c "import json,sys; a={x[\"id\"] for x in json.load(open(sys.argv[1]))[\"advice\"]}; assert {\"sudo-nopasswd\",\"polkit-wide\"} <= a" "$T/out3.json" && [ ! -s "$T/cmd.log" ] && grep -q NOPASSWD "$R/etc/sudoers.d/90-dev"'
+rm -f "$R/etc/sudoers.d/90-dev" "$R/etc/polkit-1/rules.d/49-all.rules"
 echo "== 確認規則"
 "$D" --harden basic < /dev/null > "$T/out.txt" 2>&1; rc=$?
 chk "非互動、沒有 --yes：拒絕（結束碼 3）" '[ $rc = 3 ]'

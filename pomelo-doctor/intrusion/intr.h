@@ -65,11 +65,11 @@ typedef struct {
 	int cat;                 /* IC_* */
 	int sev;                 /* DR_SEV_* */
 	int conf;                /* 可信度 0～100 */
-	char title[160];         /* 一句結論 */
-	char why[240];           /* 為什麼重要（白話） */
+	char title[256];         /* 一句結論 */
+	char why[720];           /* 為什麼重要（白話） */
 	char evidence[640];      /* 證據（可多行） */
-	char advice[320];        /* 建議做法 */
-	char fp[240];            /* 誤報說明：什麼情況下這是正常的 */
+	char advice[560];       /* 建議做法 */
+	char fp[560];            /* 誤報說明：什麼情況下這是正常的 */
 	char subject[256];       /* 對象（路徑或名稱；「標為正常」用） */
 	char key[96];            /* 標為正常的鍵：id｜對象｜內容雜湊（前 16 碼） */
 	time_t when;             /* 相關時間（檔案修改時間等；時間線用，0＝沒有） */

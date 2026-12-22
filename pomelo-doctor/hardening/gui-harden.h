@@ -17,6 +17,8 @@ typedef struct {
 } HdJob;
 static HdJob hj;
 static DrHard hd[DR_HARD_MAX];
+static DrHardAdv hd_adv[DR_HARD_ADV_MAX];   /* 第三層偵測到的提醒（重新偵測時才讀一次，不是每個畫面都讀 sudoers） */
+static int hd_nadv;
 static int hd_n, hd_loaded, hd_want, hd_sel[DR_HARD_MAX], hd_level = 1, hd_scroll, hd_content_h;
 static char *hd_last_out;      /* 上一次套用／還原的結果（ITEM 行） */
 static char hd_last_op[12];
@@ -40,6 +42,7 @@ static void hd_refresh(void)
 	int old = hd_n;
 	for (int i = 0; i < old; i++) { keep[i] = hd_sel[i]; snprintf(ids[i], 24, "%s", hd[i].id); }
 	hd_n = dr_hard_detect(hd, DR_HARD_MAX);
+	hd_nadv = dr_hard_advice(hd_adv, DR_HARD_ADV_MAX);
 	hd_preselect();
 	if (old)   /* 重新偵測：保留使用者的勾選（還能處理的才算） */
 		for (int i = 0; i < hd_n; i++)
@@ -379,20 +382,22 @@ static void page_hard(cairo_t *cr, double cx, double cw)
 	}
 	/* 第三層：需要你自己決定（只說明，沒有按鈕） */
 	{
-		static const char *heads[3], *bodies[3];
+		const char *heads[3 + DR_HARD_ADV_MAX], *bodies[3 + DR_HARD_ADV_MAX];
 		heads[0] = _("關閉 SSH 密碼登入（只用金鑰）");
 		bodies[0] = _("擋住密碼被猜中的風險，但如果你還沒有設好金鑰、或金鑰搞丟了，會把自己鎖在外面，所以主機醫生不代你決定。要做的話：先確認用金鑰登入成功，再在 sshd 設定加上 PasswordAuthentication no。");
 		heads[1] = _("磁碟加密");
 		bodies[1] = _("電腦被偷或硬碟被拿走時，資料不會被讀走。但加密只能在安裝系統時選（事後補要重新分割、很容易丟資料），而且忘記密碼就救不回來。下次重新安裝時再考慮。");
 		heads[2] = _("嚴格防火牆（連出去的連線也限制）");
 		bodies[2] = _("連出去的連線也只放行你列的名單，能擋住中了木馬後偷偷連回去的程式；但設定很容易誤擋正常程式（更新、網頁、同步）。需要的話用「Pomelo 防火牆」自己一條一條設定。");
+		int nb = 3;
+		for (int i = 0; i < hd_nadv; i++) { heads[nb] = hd_adv[i].head; bodies[nb] = hd_adv[i].body; nb++; }
 		double hh = 22;
-		for (int i = 0; i < 3; i++) hh += 22 + para(cr, 0, 0, w - 48, 12.5, P.dim, 19, bodies[i], 0) + 10;
+		for (int i = 0; i < nb; i++) hh += 22 + para(cr, 0, 0, w - 48, 12.5, P.dim, 19, bodies[i], 0) + 10;
 		hh += 28;
 		card(cr, x, yy, w, hh);
 		txt(cr, x + 24, yy + 26, 15, 1, P.text, _("需要你自己決定（這裡不提供按鈕）"));
 		double ty = yy + 50;
-		for (int i = 0; i < 3; i++) hd_text_block(cr, x + 24, &ty, w - 48, heads[i], bodies[i]);
+		for (int i = 0; i < nb; i++) hd_text_block(cr, x + 24, &ty, w - 48, heads[i], bodies[i]);
 		yy += hh + 14;
 	}
 	/* 歷史 */

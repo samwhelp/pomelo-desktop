@@ -1,0 +1,60 @@
+# 希伯來文羅馬字音譯。格式見 docs/輸入法.md
+# 沒有母音符號的一般寫法：a e 不寫（單字開頭寫 א）、i 寫 י、o u 寫 ו；sh ש、ch／kh／x ח、tz／ts צ、T ט、t ת、k כ、q ק、' א、3 ע。
+# 詞尾字母（ך ם ן ף ץ）自動換。單獨的數字原樣送出。規則是機器整理的，待母語者校對。
+@id	translit-he
+@name	希伯來文（羅馬字音譯）
+@badge	א
+@mode	simple
+@digits	literal-if-pure
+@final	כ	ך
+@final	מ	ם
+@final	נ	ן
+@final	פ	ף
+@final	צ	ץ
+a		T
+e		T
+a	א	S
+e	א	S
+o	א	S
+u	א	S
+i	א	S
+ee	י	T
+ii	י	T
+i	י	T
+o	ו	T
+u	ו	T
+oo	ו	T
+uu	ו	T
+ai	י	T
+ei	י	T
+b	ב	T
+v	ו	T
+w	ו	T
+g	ג	T
+j	ג׳	T
+d	ד	T
+h	ה	T
+z	ז	T
+ch	ח	T
+kh	ח	T
+x	ח	T
+T	ט	T
+t	ת	T
+th	ת	T
+y	י	T
+k	כ	T
+c	כ	T
+l	ל	T
+m	מ	T
+n	נ	T
+s	ס	T
+sh	ש	T
+p	פ	T
+f	פ	T
+ts	צ	T
+tz	צ	T
+q	ק	T
+r	ר	T
+'	א	T
+3	ע	T
+`	ע	T

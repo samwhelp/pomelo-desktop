@@ -745,7 +745,7 @@ static char *tool_cluster_status(void)
 	if (!pm_have("pomelo-cluster")) return strdup(_("沒有安裝「容器叢集」（pomelo-cluster）"));
 	char *o = pm_run("pomelo-cluster status 2>&1");
 	if (!o || !*o) { free(o); return strdup(_("沒有取得叢集狀況")); }
-	if (strlen(o) > 1600) strcpy(o + 1590, "…");
+	if (strlen(o) > 1600) strcpy(o + pm_utf8_cut(o, 1590), "…");   /* 不切在字元／字簇中間 */
 	return o;
 }
 
@@ -1267,8 +1267,7 @@ static int utf8_cut(const char *s, int max)
 {
 	int n = (int)strlen(s);
 	if (n <= max) return n;
-	while (max > 0 && ((unsigned char)s[max] & 0xc0) == 0x80) max--;
-	return max;
+	return (int)pm_utf8_cut(s, (size_t)max);   /* UTF-8 字元邊界，盡量也是字簇邊界 */
 }
 
 static int find_text_file(const char *name, char cand[][PATH_MAX], int max, char *err, size_t en);   /* quick.c */
@@ -1589,7 +1588,7 @@ static int pkg_split(const char *s, char names[PKG_MAX][68])
 /* 要執行的指令：pkexec env … apt-get／dnf install -y 名稱…；回傳參數個數（0 = 這個系統做不到），line 是給人看的同一行 */
 static int pkg_cmd(const char *action, char names[][68], int n, char **argv, int max, char *line, size_t ln)
 {
-	static char *const pre[] = { "pkexec", "env", "DEBIAN_FRONTEND=noninteractive", "LC_ALL=C" };
+	static char *const pre[] = { "pkexec", "/usr/bin/env", "DEBIAN_FRONTEND=noninteractive", "LC_ALL=C" };
 	const char *p[PKG_MAX];
 	char *a[PKG_MAX + 8];
 	for (int i = 0; i < n && i < PKG_MAX; i++) p[i] = names[i];

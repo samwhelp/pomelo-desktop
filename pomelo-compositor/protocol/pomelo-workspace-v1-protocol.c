@@ -34,16 +34,19 @@ static const struct wl_message pomelo_workspace_manager_v1_requests[] = {
 	{ "remove", "u", pomelo_workspace_v1_types + 0 },
 	{ "overview", "", pomelo_workspace_v1_types + 0 },
 	{ "sync", "", pomelo_workspace_v1_types + 0 },
+	{ "set_keyboard", "2sss", pomelo_workspace_v1_types + 0 },
+	{ "next_keyboard_group", "2", pomelo_workspace_v1_types + 0 },
 };
 
 static const struct wl_message pomelo_workspace_manager_v1_events[] = {
 	{ "state", "uu", pomelo_workspace_v1_types + 0 },
 	{ "window", "uu", pomelo_workspace_v1_types + 0 },
+	{ "keyboard", "2uus", pomelo_workspace_v1_types + 0 },
 };
 
 WL_PRIVATE const struct wl_interface pomelo_workspace_manager_v1_interface = {
-	"pomelo_workspace_manager_v1", 1,
-	9, pomelo_workspace_manager_v1_requests,
-	2, pomelo_workspace_manager_v1_events,
+	"pomelo_workspace_manager_v1", 2,
+	11, pomelo_workspace_manager_v1_requests,
+	3, pomelo_workspace_manager_v1_events,
 };
 

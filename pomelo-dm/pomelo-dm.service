@@ -25,5 +25,19 @@ RestartSec=2
 KillMode=mixed
 TimeoutStopSec=30
 
+# ---- 沙箱強化：刻意不加（登入管理員不能像一般服務那樣關起來）----
+# 關鍵原因：pomelo-dm 用 fork 啟動 pomelo-compositor 與使用者的桌面工作階段（PAM → setuid → exec），
+# 這個單元的所有限制（seccomp、能力上限、掛載命名空間、no_new_privs）會被「整個使用者桌面與裡面開的每個程式」繼承。所以：
+#   未加 NoNewPrivileges：會讓使用者在桌面裡的 sudo、pkexec、ping、mount.nfs 全部失效（setuid 不再生效）。
+#   未加 SystemCallArchitectures=native、SystemCallFilter、RestrictAddressFamilies、RestrictNamespaces：
+#     會擋掉使用者的 32 位元程式（Wine、Steam）、瀏覽器／Flatpak／bubblewrap 沙箱（要建命名空間）、藍牙／封包工具。
+#   未加 LockPersonality、RestrictRealtime、RestrictSUIDSGID：會讓 setarch／Wine（personality）、音訊的即時排程、在終端機裡安裝套件（chmod u+s）出錯。
+#   未加 MemoryDenyWriteExecute：Mesa／GPU 驅動、瀏覽器、Java、Wine 都要 W+X 記憶體（JIT、著色器編譯）。
+#   未加 ProtectSystem／ProtectHome／PrivateTmp／PrivateDevices／ProtectKernel*／ProtectControlGroups／ProtectClock／ProtectHostname／CapabilityBoundingSet：
+#     pomelo-dm 要開 /dev/dri、/dev/input、/dev/tty*（seatd／GPU 驅動）、寫 /run/pomelo-dm 與日誌，
+#     而且桌面裡的 sudo／apt 要能改整個系統、載入模組（nvidia 驅動）、改時間與主機名稱、操作 cgroup（rootless 容器）。
+# 已有的保護做在程式裡：pomelo-dm 啟動工作階段前 initgroups／setgid／setuid 並確認 setuid(0) 失敗（真的丟掉 root）。
+# 要再收緊，方向是在程式裡只對 greeter／compositor 這種非工作階段的子行程自己套 seccomp／能力限制（C 程式層，不在單元檔）。
+
 [Install]
 Alias=display-manager.service

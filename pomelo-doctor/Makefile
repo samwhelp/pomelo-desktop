@@ -2,9 +2,18 @@
 # pomelo-doctor — 主機醫生（體檢歷史與趨勢、為什麼變慢、安全總覽）
 PREFIX ?= /usr/local
 CFLAGS ?= -Os -pipe -Wall -Wextra -Wno-unused-parameter -Wno-format-truncation
-# 編譯防護（Ubuntu 的 gcc 預設就有，Fedora／Rocky 要自己加）：堆疊保護、PIE、FORTIFY、完整 RELRO
-override CFLAGS += -fstack-protector-strong -fstack-clash-protection -D_FORTIFY_SOURCE=3 -fPIE -pie
-override LDFLAGS += -Wl,-z,relro,-z,now
+# 編譯期記憶體攻擊防護（docs/安全審查.md「編譯期防護」；每個 Makefile 用同一段，改動請全部一起改）
+# 堆疊保護、堆疊碰撞保護、FORTIFY、PIE、完整 RELRO；另加 CET／BTI 控制流程保護、noexecstack、separate-code、
+# -fno-plt（GOT 可唯讀）、堆疊變數歸零、格式字串錯誤即失敗。編譯器不支援的旗標用試編自動跳過
+# （Rocky 9 的 gcc 11 沒有 -ftrivial-auto-var-init；arm64 與 x86-64 的控制流程旗標互斥）。
+hardok = $(shell $(or $(CC),cc) -Werror $(1) -x c -c -o /dev/null /dev/null >/dev/null 2>&1 && echo $(1))
+IBT_LD := -Wl,-z,ibt -Wl,-z,shstk
+HARD_CF := $(foreach f,-fcf-protection=full -mbranch-protection=standard -fno-plt -ftrivial-auto-var-init=zero,$(call hardok,$(f)))
+override CFLAGS += -fstack-protector-strong -fstack-clash-protection -D_FORTIFY_SOURCE=3 -fPIE -pie \
+                   -Wformat -Wformat-security -Werror=format-security $(HARD_CF)
+override LDFLAGS += -Wl,-z,relro,-z,now -Wl,-z,noexecstack -Wl,-z,separate-code $(if $(findstring -fcf-protection=full,$(HARD_CF)),$(IBT_LD))
+# 特權程式（root 或 setuid／pkexec 執行）：所有函式都加堆疊保護
+override CFLAGS += -fstack-protector-all
 POMELO_CFLAGS ?= $(shell pkg-config --cflags pomelo)
 POMELO_LIBS   ?= $(shell pkg-config --libs pomelo)
 DBUS_CFLAGS ?= $(shell pkg-config --cflags dbus-1)
@@ -18,6 +27,7 @@ OBJ = $(SRC:.c=.o)
 INC = gui-fix.h gui-pages.h gui-diag.h gui-sec.h gui-check.h gui-report.h virus.h sbompage.h backup-card.h backup.h
 include intrusion/intr.mk   # 入侵檢查／日誌／時間線／處置（OBJ、INC、install、test、clean 都在裡面追加）
 include hardening/hard.mk   # 安全強化（偵測、套用、備份、還原；hardening/ 的範本與管理員輔助程式）
+include respond/respond.mk  # 處置與自動防護（入侵檢查發現後的一鍵處置、選用的暴力登入暫時封鎖；respond/）
 
 all: pomelo-doctor pomelo-doctor.png
 

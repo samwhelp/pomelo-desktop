@@ -3,11 +3,12 @@
 <protocol name="pomelo_workspace_v1">
   <copyright>Pomelo 專案自訂協定（多桌面）。壓在 Pomelo 的 compositor 與 Pomelo 自己的程式之間使用。</copyright>
 
-  <interface name="pomelo_workspace_manager_v1" version="1">
+  <interface name="pomelo_workspace_manager_v1" version="2">
     <description summary="多桌面（虛擬桌面）的狀態與控制">
       桌面編號從 0 開始。視窗用 wlr-foreign-toplevel 的 handle 在這位客戶端那邊的物件 id 指定
       （wl_proxy_get_id），因此要先綁 zwlr_foreign_toplevel_manager_v1 才有視窗可以指。
       這是特權協定：沙箱裡的程式看不到。
+      版本 2 加上鍵盤配置：set_keyboard、next_keyboard_group 與 keyboard 事件（pomelo-language／pomelo-session／面板用）。
     </description>
 
     <request name="destroy" type="destructor"/>
@@ -51,6 +52,28 @@
     </request>
     <request name="sync">
       <description summary="重送一次 state 與所有 window 事件（剛綁完視窗清單時用）"/>
+    </request>
+
+    <!-- 版本 2：鍵盤配置 -->
+    <event name="keyboard" since="2">
+      <description summary="目前的鍵盤配置群組；綁定時、換配置時、切換群組（Alt+Shift 等）時送出">
+        count 是群組數（單一配置為 1）；group 是目前的群組（從 0 起算）；code 是目前群組的短代碼（EN、RU、AR、HE、TH、HI、BN…）。
+      </description>
+      <arg name="group" type="uint"/>
+      <arg name="count" type="uint"/>
+      <arg name="code" type="string"/>
+    </event>
+    <request name="set_keyboard" since="2">
+      <description summary="換鍵盤配置（xkb 的 layout、variant、options；空字串＝不指定）">
+        layout 可以用逗號放多個（us,ru），options 例如 grp:alt_shift_toggle。只收 xkb 名稱用得到的字元，其他字元的請求會被忽略。
+        原生 Wayland 的程式立刻拿到新的 keymap。
+      </description>
+      <arg name="layout" type="string"/>
+      <arg name="variant" type="string"/>
+      <arg name="options" type="string"/>
+    </request>
+    <request name="next_keyboard_group" since="2">
+      <description summary="切到下一個鍵盤群組（跟按 Alt+Shift 一樣；只有一個配置時沒有作用）"/>
     </request>
   </interface>
 </protocol>

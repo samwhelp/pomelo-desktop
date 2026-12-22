@@ -4,6 +4,7 @@
  * 誠實說明：rootkit 載入之後可以把自己從 /proc/modules 移除；這裡拿 /sys/module 對照，抓得到不夠高明的。
  * 高明的核心層 rootkit 能欺騙所有本機檢查，這是這類檢查的根本限制。 */
 #include "intr.h"
+#include "ioc.h"
 #include <ctype.h>
 #include <dirent.h>
 #include <fcntl.h>
@@ -248,4 +249,6 @@ void intr_check_kernel(ICtx *c)
 		(void)ndkms;
 	}
 	free(deps.v); free(builtin.v); free(loaded.v);
+	/* 0.43 被攻擊證據偵測（記憶體攻擊痕跡、提權與持久化、攻擊中的行為、已知漏洞暴露）：見 ioc.h */
+	intr_check_ioc(c);
 }

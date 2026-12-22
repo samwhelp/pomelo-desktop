@@ -1,6 +1,45 @@
 Pomelo 更新紀錄
 
 0.43 開發中（2026-12-14 起）：
+- 編譯防護：Debian 13 的 C 函式庫沒啟用 CET，連結器不會寫 IBT／SHSTK 標記（65 個程式都缺）；54 個 Makefile 在 x86-64 加上 -Wl,-z,ibt -Wl,-z,shstk 強制標記（2026-12-22）
+- 主機醫生新增「處置與自動防護」：找到被攻擊的證據之後能阻擋（2026-12-22；pomelo-doctor/respond/、Makefile、cli.c、intrusion/intr-cli.c、intrusion/gui-intr.h、intrusion/gui-resp.h、gui-pages.h、gui.c、docs/主機醫生.md、docs/安全審查.md、libpomelo/i18n 24 檔與 check.py、pomelo-assistant/kb/faq.md）
+  · 第一層一鍵處置（按鈕＋預覽＋確認視窗＋管理員密碼）：終止行程（pidfd，SIGKILL 要再確認）、隔離檔案（複製驗證後移走，不刪除）、拿掉 setuid／capability、停用自動啟動項目、鎖定帳號、移除可疑 authorized_keys 行、暫時封鎖來源 IP（沿用 pomelo-firewall-helper，預設 24 小時自動解除）。每個動作只作用在證據指出的具體對象，管理員那一份自己重新掃描驗證；動作前備份、處置紀錄一鍵還原；稽核日誌不能關閉、寫不進去就拒絕。
+  · 第二層選用自動防護（預設關閉，開啟與關閉都要確認，--respond enable|disable|status）：暴力登入來源暫時封鎖（預設 10 分鐘 5 次失敗封 1 小時，到期自動解除，不封私有網段、白名單與目前連線來源）、高風險偵測只通知（不自動終止或隔離）。systemd 計時器＋沙箱單元，預設不啟用。
+  · 新增 pomelo-doctor-respond-admin、polkit 動作 tw.fedora.pomelo.doctor-respond（auth_admin）、命令列 --respond*（非互動沒有 --yes 一律拒絕，結束碼 3）；小柚只能說明與引導，不能代按確認。
+  · 測試：respond 單元 268 項、命令列 47 項全過；intrusion 490、ioc 186、harden 225＋36 不變；test-doctor 235 過 1 失敗（與日期有關，改動前就失敗）。字串 242 句，24 個翻譯檔各追加（en、zh_CN 已翻，其餘 21 種語言暫以英文代替，待機器翻譯／母語者校對）。沒驗證：真的 root／pkexec／防火牆、重開機後、真實攻擊情境。
+- 安全強化二：防提權與記憶體攻擊（2026-12-22；pomelo-doctor/hardening/、90／91 sysctl、新範本 92／93、docs/主機醫生.md、docs/安全審查.md、libpomelo/i18n 24 檔、各 systemd 單元）：
+  · 第一層（裝好就生效）新增 ASLR=2、mmap_min_addr=65536、unprivileged_userfaultfd=0、tcp_rfc1337=1（核心沒有就略過）；第二層 sysctl 新增 dev.tty.ldisc_autoload=0、kernel.io_uring_disabled=2，unprivileged_bpf_disabled 由 1 改 2（可還原）。
+  · 第二層新增兩項（有備份、確認視窗、一鍵還原）：不載入罕見核心模組（dccp sctp rds tipc ax25 netrom rose cramfs freevxfs jffs2，已載入時要明確確認）、systemd-coredump 不存傾印；第三層新增偵測提醒：sudoers NOPASSWD、過寬的 polkit 規則、用戶命名空間（CLI、JSON、畫面）。刻意不放的項目與理由見 docs/主機醫生.md。
+  · systemd 單元沙箱：防火牆、VPN NAT、系統設定匯出三個 root 單元收斂到必要能力並唯讀檔案系統（offline 分數 8.9～9.4 降到 2.1～2.4）；每週體檢、入侵檢查、取樣、GPU、網路評估、叢集監看、備份、病毒掃描等使用者單元加 NoNewPrivileges、RestrictSUIDSGID、RestrictNamespaces、LockPersonality、位址族與系統呼叫白名單；pomelo-dm 會把限制傳給整個桌面，刻意不加。修正 VPN NAT 單元緩衝區 1024 不足（pomelo-vpn/admin.c，改 4096）。
+  · 測試：make -C pomelo-doctor test-hard 單元 225 項＋命令列 36 項全過；test-doctor 235／236（1 項與日期有關，改動前就失敗）；intrusion 9 項日期／環境相關失敗與改動前相同。Ubuntu 24.04、Fedora 44 容器（非特權）驗證各鍵存在與否的容錯；截圖 pomelo-doctor/shots/47-hardening-light-0143-*.png。沒有驗證：實機套用、重開機後、真實硬體、六個發行版打包安裝、母語者審閱（翻譯為機器翻譯）。
+- 編譯期記憶體攻擊防護（2026-12-21；54 個 Makefile、packaging/check-hardening.py、packaging/docker/Dockerfile.build／Dockerfile.rpm、packaging/gen-spec.py；docs/安全審查.md「編譯期防護」）：
+  · 全部 C 程式加 -fcf-protection=full（CET：IBT＋SHSTK；arm64 改用 -mbranch-protection=standard）、-fno-plt、-ftrivial-auto-var-init=zero（gcc 12 以上）、-Wl,-z,noexecstack、-Wl,-z,separate-code、-Wformat -Wformat-security -Werror=format-security；特權程式（dm、greeter、polkit、firewall、netscan、gpu、vpn、backup、doctor、keyring）再加 -fstack-protector-all。編譯器不支援的旗標試編後自動跳過（Rocky 9 gcc 11 沒有 -ftrivial-auto-var-init）。不加 -z nodlopen（輸入法與 libpomelo 用 dlopen）。
+  · 查證：dist/ 的 0.43 套件在 Debian 13、Fedora 44／45、Rocky 9.8 完全沒有 CET；Rocky 9.8 私有附帶的 wayland、pixman、wlroots、xcb-imdkit 等 7 個函式庫沒有 RELRO 也沒有堆疊保護。私有函式庫的建置改帶同一組旗標（容器建置還沒重跑驗證）。
+  · 新增 packaging/check-hardening.py：解開 .deb／.rpm 或直接掃資料夾，用 readelf 檢查 PIE、完整 RELRO、NX、TEXTREL、RPATH、堆疊保護、FORTIFY、CET，輸出每個檔案的表與統計，必要項目不過回傳 1。
+  · pomelo-packets 有 14 處把翻譯字串直接當格式字串，暫時對它加 -Wno-error=format-security，待改原始碼。
+  · 測試：本機 41 個執行檔＋libpomelo 重編全過且檢查腳本全綠；libpomelo make test（shape-test 1700、utf8-test 2454）、pomelo-input tests/run.sh 271 組全過；Rocky 9.8 容器用 gcc 11.5 編 pomelo-dm 確認 IBT／SHSTK、RELRO、noexecstack 生效。沒有驗證：真實 CET 硬體執行、六個發行版重新打包、效能實測（只有 libpomelo 微基準，差異在誤差內）。
+- 主機醫生新增「被攻擊證據」偵測（2026-12-22；pomelo-doctor/intrusion/ioc-*.c、ioc.h、intr-kmod.c 一行呼叫、Makefile／intr.mk、test/test-ioc.c、test/mkroot.py 預設權限 0644、docs/入侵檢查與日誌.md 第七章、libpomelo/i18n 24 檔、pomelo-assistant/kb/faq.md）
+  · 記憶體攻擊痕跡：日誌（journald、kern.log、syslog、dmesg）裡的 stack smashing／buffer overflow／double free／corrupted size／general protection／invalid opcode／CET 違規、同一程式 10 分鐘內連續崩潰（暴力猜 ASLR 的形態）、特權程式 coredump、ASLR 關閉、堆疊可執行與 rwx 區段（瀏覽器／Java／Node 等 JIT 白名單，執行檔在系統目錄才放過）。
+  · 提權與持久化：新近被改或與套件雜湊不符的 setuid、任何人可寫或放在網頁目錄的 setuid、檔案 capability（cap_setuid 等）、被蓋住的 /proc/<pid>、root 擁有的使用者登入啟動檔、帳號檔權限、root 執行的服務與 cron 目標被一般人改得動。
+  · 攻擊中行為：網路服務底下的 shell 叫出 wget／curl／nc、沒有終端機的 root shell 下載、root 行程連後門慣用埠、pkexec 利用特徵（PwnKit）、pkexec／sudo／su 失敗與密集度、AppArmor／SELinux 拒絕突增、已知提權工具檔名。
+  · 已知漏洞暴露：sudo、polkit、glibc 版本加變更紀錄比對（有提到 CVE ＝已回補），核心 8 筆範圍表；看不到資料時標「無法判斷」。全部標示僅供參考。
+  · 誠實：沒有權限或沒有資料來源登記為「無法檢查」（intr.ioc.unchecked），不當作正常；ioc-allow.tsv 白名單。字串 186 句，24 個翻譯檔各追加 186 條（機器翻譯，待母語者校對）。
+  · 測試：test-ioc 186 組全過；test-intr 490 組全過（修改前 487）；test-doctor 235 過 1 失敗（與日期有關，未動）。本機（開發機）唯讀實跑：高 1（svcwritable，真實：服務執行的腳本群組可寫）、其餘為資訊。
+- 各語言鍵盤配置在原生 Wayland 生效（2026-12-21；pomelo-compositor seat.c／workspace.c、協定 pomelo_workspace_v1 版本 2、pomelo-msg、pomelo-language、pomelo-session、pomelo-panel、libpomelo/wl.c；docs/多語系.md）：
+  · 查證：原本只有「setxkbmap 設在 XWayland、compositor 監看 _XKB_RULES_NAMES」一條路，沒有 DISPLAY 的純 Wayland 完全沒反應，面板也不顯示目前輸入語言。
+  · 新增：協定請求 set_keyboard、next_keyboard_group 與事件 keyboard；pomelo-msg keyboard set／next／current；pomelo-language 與 pomelo-session 在 Wayland 先走 pomelo-msg、失敗或 X11 才用 setxkbmap；面板在多配置時顯示輸入語言短代碼（RU、AR、HE、TH、HI、BN…），點一下切換；Alt+Shift 切換鍵可由 input.group_toggle 改（設定畫面見下一條）。
+  · 測試：headless＋假實體鍵盤（POMELO_TEST_KBD）＋pomelo-edit，ru／ar／he／th／hi／bn 切群組、切回英文都截圖看過；XWayland 的 X11 程式也跟著換（libpomelo/tests/shots-i18n/kbd/）。沒有驗證：真實鍵盤與硬體、舊 pomelo-wm＋Xorg 實機（開發機的 Xvfb 不接受 setxkbmap，X11 換字元沒測到）、pomelo-language 設定畫面實際點選、六個發行版打包。
+- 各語言輸入法：音譯引擎與泰文組字檢查（2026-12-21；pomelo-input 新增 eng-translit.c、eng-thai.c、tables/*.tsv、tables/gen.awk、tests/；pomelo-language；libpomelo/i18n 24 檔；docs/輸入法.md「各語言的輸入方式」、docs/多語系.md）：
+  · 新引擎（內建、不增加相依、不讀執行時檔案）：印地文（ITRANS／Google 風格羅馬字→天城文，namaste→नमस्ते）、孟加拉文（Avro 風格）、阿拉伯文（Arabizi：3→ع、7→ح）、希伯來文（羅馬字，詞尾字母自動換）、俄文與烏克蘭文（拼音式）；泰文組字檢查（擋連續聲調、沒有子音可疊的符號）。規則是 tables/*.tsv，編譯時由 gen.awk 轉成 C；新增語言只要加一個 tsv。沒有詞典、沒有候選字（理由見 docs/輸入法.md）。
+  · 預設：hi→印地文音譯、bn→孟加拉文音譯、th→泰文檢查；ru、uk、ar、he 是選用。pomelo-input.c 與 pomelo-language.c 的 default_engines() 同步。pomelo-input 的引擎改成執行時組成（MAXENG 16→32）；XIM 路徑的 keysym 會看 xkb 群組（us,ru 的第 2 群組以前讀成第 1 群組的字元）。
+  · 設定頁：符合目前介面語言的輸入法排最前面，其他的收在「其他語言的輸入法」；選了音譯引擎時顯示操作說明。24 種翻譯檔各追加 16 條（機器翻譯，待母語者校對）。
+  · 測試：單元測試 271 組（sh pomelo-input/tests/run.sh：hi 61、bn 38、ar 38、he 34、ru 32、uk 30、泰文 40）全過；headless 合成器＋wtype＋pomelo-edit 實測 hi、ar、ru、th 並截圖（pomelo-input/shots/）。沒有驗證：實機鍵盤、真實輸入法框架互通（fcitx／ibus）、母語者審閱、六個發行版打包與實裝、X11（XIM）路徑的實測（只改了 keysym 的群組欄）。
+  · 設定頁鍵盤清單的變體已補上，見下一條。
+- 鍵盤變體、切換鍵設定與死鍵組合（2026-12-21；pomelo-language、pomelo-session、libpomelo/wl.c、libpomelo/i18n 24 檔、docs/輸入法.md、docs/多語系.md、libpomelo/tests/wl-apps/kbd-variants.sh）：
+  · pomelo-language 的 layouts[] 加「變體」欄：新增 us:intl（美式國際，含死鍵）、tr:f（土耳其 F 鍵盤）、us,ru 配 ,phonetic（俄文拼音配置）、us,th 配 ,pat（泰文 Pattachote）。設定檔新增 input.variant（多配置時用逗號對齊 layout），與 input.layout 一起記住；pomelo-language 的 apply_layout、pomelo-session 登入時、pomelo-msg keyboard set LAYOUT VARIANT OPTIONS 與 setxkbmap 後備都帶變體。檢查過其他語言（ua、il、ara、br、pt）預設變體就是常用的，沒有再加。
+  · 設定畫面的鍵盤區新增「切換輸入語言的按鍵」：Alt+Shift（預設）、Ctrl+Shift、Super+空白鍵（xkb 的 grp:win_space_toggle）、Caps Lock，寫入 input.group_toggle 並立刻套用。24 個翻譯檔各追加 7 條（機器翻譯，待母語者校對）。
+  · 死鍵組合：libpomelo/wl.c 對 dead_* 與 Compose 鍵用 xkbcommon Compose 組字（碰到才載入 Compose 表，平常按鍵不受影響）；以前 Pomelo 自己的程式在 us:intl 打 ' + e 是出不來 é 的（GTK、Qt 本來就會自己組）。
+  · 測試：headless 合成器＋假實體鍵盤＋pomelo-edit 存檔後讀檔（kbd-variants.sh）：us:intl 打出 é ä ñ '；tr:f 第一排 fgğıodrnhpqw；ru:phonetic a→а、b→б、s→с、h→х、[→ш、]→щ（xkb 是按鍵位置對應，沒有 sh→ш 的雙字母規則）；Ctrl+Shift、Super+空白鍵、Caps Lock 各切到俄文再切回；設定畫面（繁中、德文、阿拉伯文）截圖看過（pomelo-language/shots/）。pomelo-input 271 組全過。Rocky 9（xkeyboard-config 2.33）有 us:intl、tr:f、ru:phonetic、th:pat 與四個 grp: 選項。沒有驗證：實機鍵盤、X11（setxkbmap）路徑、母語者審閱。
 - 通知：右上角加關閉鈕 ×（點它只關閉，不觸發通知的預設動作）；在通知上按右鍵也只關閉；點通知其他地方仍是執行預設動作並關閉（2026-12-16；pomelo-notify；原生 Wayland 與 X11 路徑都改；headless 截圖測過左鍵 ×、右鍵，RTL 鏡射只靠座標推算，沒有截圖）
 - 文字排版與由右到左（RTL）介面（2026-12-14；libpomelo/shape.c 取代 textfb.c、widgets.c、pomelo.c、pomelo.h；pomelo-panel、launcher、files、greeter、notify、control-center；docs/多語系與文字排版.md；packaging）：
   · 排版：字串含阿拉伯文、希伯來文、天城文（印地文）、孟加拉文、泰文或組合附加符號時，自動走 FriBidi（雙向、括號鏡射）＋HarfBuzz（連寫、連字、聲調與母音疊位）＋字型後援（Noto Sans Arabic／Hebrew／Devanagari／Bengali／Thai，找不到再用 DejaVu 等，最後依字元涵蓋率挑）；拉丁、希臘、西里爾、預組合越南文、中日韓走原本的快速路徑（每次多約 0.1 µs，量測見文件）。不用 pango。程式照常呼叫 cairo_show_text／cairo_text_extents，不用改。新 API：pm_is_rtl、pm_set_rtl、pm_text_caret_x、pm_text_index_at、pm_text_move、pm_text_is_rtl_at、pm_rtl_begin、pm_rtl_x、pm_unmirror_begin、pm_icon_mirrors、pm_ctm_mirrored。

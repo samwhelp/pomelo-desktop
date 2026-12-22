@@ -195,8 +195,8 @@ PkFilter *pk_filter_compile(const char *expr, char *err, size_t en, int *errpos)
 	while (*expr == ' ') expr++;
 	if (!*expr) return NULL;
 	char dummy[200]; if (!err) { err = dummy; en = sizeof dummy; }
-	if (strlen(expr) > 1000) { snprintf(err, en, _("運算式太長（上限 1000 個字元）")); return NULL; }
-	for (const char *q = expr; *q; q++) if ((unsigned char)*q < 32 && *q != '\t') { snprintf(err, en, _("含有不合法的控制字元")); return NULL; }
+	if (strlen(expr) > 1000) { snprintf(err, en, "%s", _("運算式太長（上限 1000 個字元）")); return NULL; }
+	for (const char *q = expr; *q; q++) if ((unsigned char)*q < 32 && *q != '\t') { snprintf(err, en, "%s", _("含有不合法的控制字元")); return NULL; }
 	PkFilter *f = calloc(1, sizeof *f);
 	Ps p = { expr, 0, f, err, en, 0, 0 };
 	int r = parse_or(&p);

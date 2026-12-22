@@ -26,6 +26,10 @@ static void help(FILE *f)
 	fprintf(f, "  --quarantine-virus 檔案  %s\n", _("把檔案搬到隔離區（可在「病毒掃描」頁還原）"));
 	fprintf(f, "  --virus-schedule 範圍 daily|weekly HH:MM [星期]  %s\n", _("建立定期病毒掃描（使用者的 systemd 定時器）；--virus-schedule-list 查看、--virus-schedule-remove 範圍 取消"));
 	fprintf(f, "  --hardening [--json]  %s\n", _("安全強化現況（唯讀）：各項目已套用／未套用／不適用、檔案、原因與可能的副作用"));
+	fprintf(f, "  --respond status|enable|disable [--yes]  %s\n", _("自動防護（選用、預設關閉）：暴力登入來源暫時封鎖、高風險偵測只通知；開啟與關閉都要確認，非互動環境一定要加 --yes"));
+	fprintf(f, "  --respond-targets [--deep] [--json]  %s\n", _("唯讀：入侵檢查的哪些發現可以處置、證據代碼與可處置的對象"));
+	fprintf(f, "  --respond-plan 動作 代碼 [--obj 對象]  %s\n", _("唯讀：預覽處置會動到什麼、可能的副作用、如何還原"));
+	fprintf(f, "  --respond-do 動作 代碼 [--obj 對象] [--yes]  %s\n", _("處置（終止行程、隔離檔案、拿掉 setuid／capability、停用自動啟動項目、鎖定帳號、移除可疑金鑰、暫時封鎖 IP；需要管理員；非互動環境一定要加 --yes）。--respond-undo 記錄代碼 還原，--respond-list 看紀錄"));
 	fprintf(f, "  --harden basic|recommended [--only 項目,…] [--confirm-risk] [--yes]  %s\n", _("套用安全強化（需要管理員；先列出要做的事，非互動環境一定要加 --yes；套用前自動備份）。--unharden [項目] 還原。「嚴格」等級之後的版本提供"));
 	fprintf(f, "  --json              %s\n", _("以 JSON 輸出"));
 	fprintf(f, "  --page 頁面         %s\n", _("開視窗並直接進入某一頁（overview trend diagnose security settings intrusion logs respond）"));
@@ -247,6 +251,7 @@ static void check_assistant_text(PmReport *rep, const int *cats, int nc)
 	if (bad || warn) printf("%s", _("\n完整的報告與修正按鈕在「主機醫生」的「體檢」；也可以跟我說「打開主機醫生」。"));
 }
 
+int dr_respond_cli(int argc, char **argv);   /* respond/respond-cli.c：--respond、--respond-*（處置與自動防護） */
 int dr_virus_cli(int argc, char **argv);   /* virus-cli.c：--scan-virus、--quarantine-virus、--virus-schedule* */
 int dr_intr_cli(int argc, char **argv);   /* intrusion/intr-cli.c：--intrusion、--logs、--evidence、--intr-admin */
 int dr_cli_main(int argc, char **argv)
@@ -254,6 +259,7 @@ int dr_cli_main(int argc, char **argv)
 	{ int rv = dr_virus_cli(argc, argv); if (rv >= 0) return rv; }
 	{ int ri = dr_intr_cli(argc, argv); if (ri >= 0) return ri; }
 	{ int rh = dr_hard_cli(argc, argv); if (rh >= 0) return rh; }
+	{ int rr = dr_respond_cli(argc, argv); if (rr >= 0) return rr; }
 	const char *cat_arg[16]; int ncat_arg = 0, assistant = 0;
 	int sbom = 0, csv = 0, text = 0, update = 0;
 	int brief = 0, sample = 0, check = 0, diag = 0, sec = 0, hist = 0, json = 0, boot = 0, admin = 0, force = 0, login = 0, quiet = 0, anon = 0;

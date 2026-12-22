@@ -214,7 +214,16 @@ static int button(cairo_t *cr, double x, double y, double w, double h, const cha
 		if (style == B_NORMAL) box(cr, x - 0.5, y - 0.5, w + 1, h + 1, 8.5, P.line, 1);
 		box(cr, x, y, w, h, 8, hv ? mix(bg, P.dark ? 0xffffff : 0x000000, 0.1) : bg, 1);
 	}
-	txtc(cr, x + w / 2, y + h / 2, 13, style == B_PRIMARY || style == B_DANGER, style == B_PRIMARY || style == B_DANGER ? 0xffffff : style == B_GHOST ? P.accent : P.text, label);
+	/* 長翻譯：按鈕放不下就縮小字級（最小 9），還是放不下才以「…」截斷，文字不會溢出按鈕 */
+	int bold = style == B_PRIMARY || style == B_DANGER;
+	double fs = 13;
+	pm_font(cr, fs, bold);
+	double tw = pm_textw(cr, label);
+	if (tw > w - 14) { fs = 13 * (w - 14) / tw; if (fs < 9) fs = 9; }
+	char lb[200];
+	pm_font(cr, fs, bold);
+	pm_ellipsize(cr, label, w - 8, lb, sizeof lb);
+	txtc(cr, x + w / 2, y + h / 2, fs, bold, bold ? 0xffffff : style == B_GHOST ? P.accent : P.text, lb);
 	return clk(x, y, w, h);
 }
 static int toggle(cairo_t *cr, double x, double y, int *v)
@@ -1022,9 +1031,9 @@ static void page_devices(cairo_t *cr, double cx, double cw)
 			txt(cr, px + colx[0], ry + 10, 12.5, 1, P.text, b);
 			txte(cr, px + colx[1], ry + 10, 80, 12, 0, P.text, p->svc);
 			txte(cr, px + colx[2], ry + 10, 120, 11.5, 0, P.dim, ns_port_purpose(p->port));
-			if (rl >= 2) { badge(cr, TS_BAD, px + colx[3] + 6, ry + 10, 5); txt(cr, px + colx[3] + 16, ry + 10, 11, 0, P.bad, _("高")); }
-			else if (rl == 1) { badge(cr, TS_WARN, px + colx[3] + 6, ry + 10, 5); txt(cr, px + colx[3] + 16, ry + 10, 11, 0, P.warn, _("中")); }
-			else txt(cr, px + colx[3], ry + 10, 11, 0, P.dim, _("低"));
+			if (rl >= 2) { badge(cr, TS_BAD, px + colx[3] + 6, ry + 10, 5); txt(cr, px + colx[3] + 16, ry + 10, 11, 0, P.bad, _("{風險}高")); }
+			else if (rl == 1) { badge(cr, TS_WARN, px + colx[3] + 6, ry + 10, 5); txt(cr, px + colx[3] + 16, ry + 10, 11, 0, P.warn, _("{風險}中")); }
+			else txt(cr, px + colx[3], ry + 10, 11, 0, P.dim, _("{風險}低"));
 			if (v2.verdict == PV_DENY) { badge(cr, TS_BAD, px + colx[4] + 6, ry + 10, 6); txt(cr, px + colx[4] + 16, ry + 10, 11, 1, P.bad, _("不允許")); }
 			else if (v2.verdict == PV_ALLOW) { badge(cr, TS_OK, px + colx[4] + 6, ry + 10, 6); txt(cr, px + colx[4] + 16, ry + 10, 11, 0, P.good, _("允許")); }
 			else txt(cr, px + colx[4], ry + 10, 11, 0, P.dim, _("未規範"));
@@ -2001,28 +2010,44 @@ static void notice_modal(cairo_t *cr)
 	if (notice_ok_ || first_run_checked == 2) return;
 	modal_open = 1;
 	box(cr, 0, 0, W_, H_, 0, 0x000000, 0.45);
-	double w = 560, h = 330, x = (W_ - w) / 2, y = (H_ - h) / 2;
+	double w = 560, x = (W_ - w) / 2;
+	/* 按鈕寬度依文字量測；兩顆加起來超過視窗就等比縮小。視窗高度跟著內文（含按鈕列）撐高，放不下才限制在視窗內 */
+	const char *l_ok = _("同意並繼續"), *l_look = _("先看看");
+	double bw_ok = MAX(120, btn_w(cr, l_ok) + 20), bw_look = MAX(90, btn_w(cr, l_look) + 20);
+	if (bw_ok + bw_look + 10 > w - 52) { double k = (w - 52 - 10) / (bw_ok + bw_look); bw_ok *= k; bw_look *= k; }
+	double ph = para(cr, 0, 0, w - 52, 13, P.text, 20, ns_notice_text(), 0);
+	double h = MAX(330, 52 + ph + 16 + 36 + 20);
+	if (h > H_ - 20) h = H_ - 20;
+	double y = (H_ - h) / 2;
 	card(cr, x, y, w, h);
 	txt(cr, x + 26, y + 36, 18, 1, P.text, _("使用須知"));
 	para(cr, x + 26, y + 52, w - 52, 13, P.text, 20, ns_notice_text(), 1);
 	modal_open = 0;
-	if (button(cr, x + w - 26 - 150, y + h - 56, 150, 36, _("同意並繼續"), B_PRIMARY)) { notice_ok_ = 1; ns_conf_set("netscan.notice_ok", "1"); }
-	if (button(cr, x + w - 26 - 150 - 100, y + h - 56, 90, 36, _("先看看"), B_NORMAL)) first_run_checked = 2;
+	if (button(cr, x + w - 26 - bw_ok, y + h - 56, bw_ok, 36, l_ok, B_PRIMARY)) { notice_ok_ = 1; ns_conf_set("netscan.notice_ok", "1"); }
+	if (button(cr, x + w - 26 - bw_ok - 10 - bw_look, y + h - 56, bw_look, 36, l_look, B_NORMAL)) first_run_checked = 2;
 	modal_open = 1;
 }
 static void fix_modal(cairo_t *cr)
 {
 	if (!fix_text[0] || !modal_open) return;
 	box(cr, 0, 0, W_, H_, 0, 0x000000, 0.45);
-	double w = 560, h = 260, x = (W_ - w) / 2, y = (H_ - h) / 2;
+	double w = 560, x = (W_ - w) / 2;
+	int wr = getenv("POMELO_NETSCAN_FIX_WRITE") && !strcmp(getenv("POMELO_NETSCAN_FIX_WRITE"), "1");
+	const char *l_cancel = _("取消"), *l_apply = _("確認套用"), *l_warn = _("修改本機網路的功能預設關閉（POMELO_NETSCAN_FIX_WRITE=1 才會啟用），目前只顯示建議。");
+	double bw_c = MAX(100, btn_w(cr, l_cancel) + 20), bw_a = MAX(110, btn_w(cr, l_apply) + 20);
+	if (wr && bw_c + bw_a + 10 > w - 48) { double k = (w - 48 - 10) / (bw_c + bw_a); bw_c *= k; bw_a *= k; }
+	double ph = para(cr, 0, 0, w - 48, 12.5, P.text, 19, fix_text, 0);
+	double wh = wr ? 0 : para(cr, 0, 0, w - 48, 11.5, P.warn, 16, l_warn, 0);
+	double h = MAX(260, 48 + ph + 12 + (wr ? 0 : wh + 8) + 34 + 18);
+	if (h > H_ - 20) h = H_ - 20;
+	double y = (H_ - h) / 2;
 	card(cr, x, y, w, h);
 	txt(cr, x + 24, y + 34, 16, 1, P.text, _("本機側處理：確認"));
 	para(cr, x + 24, y + 48, w - 48, 12.5, P.text, 19, fix_text, 1);
-	int wr = getenv("POMELO_NETSCAN_FIX_WRITE") && !strcmp(getenv("POMELO_NETSCAN_FIX_WRITE"), "1");
 	modal_open = 0;
-	if (!wr) txt(cr, x + 24, y + h - 70, 11.5, 0, P.warn, _("修改本機網路的功能預設關閉（POMELO_NETSCAN_FIX_WRITE=1 才會啟用），目前只顯示建議。"));
-	if (button(cr, x + w - 24 - 100, y + h - 52, 100, 34, _("取消"), B_NORMAL)) { fix_text[0] = 0; }
-	else if (wr && button(cr, x + w - 24 - 100 - 120, y + h - 52, 110, 34, _("確認套用"), B_DANGER)) { char o[400]; local_fix_apply("renew", o, sizeof o); toast("%s", o); fix_text[0] = 0; }
+	if (!wr) para(cr, x + 24, y + h - 52 - 8 - wh, w - 48, 11.5, P.warn, 16, l_warn, 1);
+	if (button(cr, x + w - 24 - bw_c, y + h - 52, bw_c, 34, l_cancel, B_NORMAL)) { fix_text[0] = 0; }
+	else if (wr && button(cr, x + w - 24 - bw_c - 10 - bw_a, y + h - 52, bw_a, 34, l_apply, B_DANGER)) { char o[400]; local_fix_apply("renew", o, sizeof o); toast("%s", o); fix_text[0] = 0; }
 	modal_open = fix_text[0] != 0;
 }
 

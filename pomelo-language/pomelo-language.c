@@ -3,7 +3,7 @@
  *
  *  - 介面語言、地區格式：寫入 settings.conf（region.lang / region.formats），重新登入後由 pomelo-session 套用；
  *    系統還沒有的語言，會開終端機產生（Ubuntu：sudo locale-gen；Fedora、Rocky：裝 glibc-langpack-<語言>）
- *  - 鍵盤配置：立即用 setxkbmap 套用，並同步到 fcitx5
+ *  - 鍵盤配置：立即套用（原生 Wayland：pomelo-msg keyboard set；X11：setxkbmap），並同步到 fcitx5
  *  - 輸入法：選擇 fcitx5 / ibus（input.framework），啟用或停用個別輸入法；沒安裝的提供安裝按鈕
  */
 #define _GNU_SOURCE
@@ -121,28 +121,71 @@ static void run_in_terminal(const char *cmd)
 /* 鍵盤配置                                                            */
 /* ------------------------------------------------------------------ */
 
-/* 值直接給 setxkbmap：含逗號的是多配置（拉丁字母鍵盤加該語言的鍵盤，Alt+Shift 切換；pomelo-session 同一套規則） */
-static const char *layouts[] = { "us", "gb", "jp", "kr", "de", "fr", "es", "it",
-	"pt", "br", "nl", "pl", "tr", "us,ru", "us,ua", "us,in", "us,bd", "us,ara", "us,il", "us,th" };
-static const char *layout_names[] = {
-	N_("美式英文"), N_("英式英文"), N_("日文"), N_("韓文"), N_("德文"), N_("法文"), N_("西班牙文"), N_("義大利文"),
-	N_("葡萄牙文"), N_("巴西葡萄牙文"), N_("荷蘭文"), N_("波蘭文"), N_("土耳其文"), N_("俄文（可切換美式英文）"),
-	N_("烏克蘭文（可切換美式英文）"), N_("印地文 InScript（可切換美式英文）"), N_("孟加拉文（可切換美式英文）"),
-	N_("阿拉伯文（可切換美式英文）"), N_("希伯來文（可切換美式英文）"), N_("泰文（可切換美式英文）"),
+/* layout、variant 直接給 setxkbmap／pomelo-msg：layout 含逗號的是多配置（拉丁字母鍵盤加該語言的鍵盤，預設 Alt+Shift 切換；
+ * pomelo-session 同一套規則）。variant 多配置時用逗號對齊 layout（us,ru 配 ",phonetic"＝第 2 個配置用 phonetic）。
+ * 設定檔：input.layout＝layout、input.variant＝variant（沒有就是預設變體） */
+typedef struct { const char *layout, *variant, *name; } Layout;
+static const Layout layouts[] = {
+	{ "us", "", N_("美式英文") }, { "gb", "", N_("英式英文") }, { "jp", "", N_("日文") }, { "kr", "", N_("韓文") },
+	{ "de", "", N_("德文") }, { "fr", "", N_("法文") }, { "es", "", N_("西班牙文") }, { "it", "", N_("義大利文") },
+	{ "pt", "", N_("葡萄牙文") }, { "br", "", N_("巴西葡萄牙文") }, { "nl", "", N_("荷蘭文") }, { "pl", "", N_("波蘭文") },
+	{ "tr", "", N_("土耳其文") }, { "us,ru", "", N_("俄文（可切換美式英文）") },
+	{ "us,ua", "", N_("烏克蘭文（可切換美式英文）") }, { "us,in", "", N_("印地文 InScript（可切換美式英文）") },
+	{ "us,bd", "", N_("孟加拉文（可切換美式英文）") }, { "us,ara", "", N_("阿拉伯文（可切換美式英文）") },
+	{ "us,il", "", N_("希伯來文（可切換美式英文）") }, { "us,th", "", N_("泰文（可切換美式英文）") },
+	/* 常用變體：美式國際（死鍵：' + e＝é）、土耳其 F 鍵盤、俄文拼音配置（按發音對應，a→а、sh→ш 用的是 phonetic）、泰文 Pattachote */
+	{ "us", "intl", N_("美式英文（國際，含死鍵）") }, { "tr", "f", N_("土耳其文（F 鍵盤）") },
+	{ "us,ru", ",phonetic", N_("俄文（拼音配置，可切換美式英文）") }, { "us,th", ",pat", N_("泰文（Pattachote，可切換美式英文）") },
 };
-/* 各介面語言建議的鍵盤（換介面語言時，鍵盤還是預設的美式英文才會跟著換；沒列的語言用美式英文） */
+#define NLAYOUTS ((int)LEN(layouts))
+static const char *layout_names[NLAYOUTS];   /* build 時填（名稱是 N_，pm_ui_choice 顯示時翻譯） */
+/* 各介面語言建議的鍵盤（換介面語言時，鍵盤還是預設的美式英文才會跟著換；沒列的語言用美式英文）。只選預設變體 */
 static const struct { const char *lang, *layout; } lang_layouts[] = {
 	{ "pt_PT", "pt" }, { "pt_BR", "br" }, { "tr", "tr" }, { "pl", "pl" }, { "ru", "us,ru" }, { "uk", "us,ua" },
 	{ "hi", "us,in" }, { "bn", "us,bd" }, { "ar", "us,ara" }, { "he", "us,il" }, { "th", "us,th" },
 };
 static int layout_sel;
 
-static void apply_layout(const char *lay)
+/* 切換輸入語言的按鍵（xkb 的 grp: 選項），寫在 input.group_toggle。xkeyboard-config 都有這四個 */
+static const char *toggle_keys[] = { "grp:alt_shift_toggle", "grp:ctrl_shift_toggle", "grp:win_space_toggle", "grp:caps_toggle" };
+static const char *toggle_names[4];
+static int toggle_sel;
+
+/* 多配置時的群組切換鍵（xkb 選項）：預設 Alt+Shift；input.group_toggle 可改（設定畫面有選項，也可以手改成別的 grp: 選項，
+ * pomelo-session 讀同一個設定）。不是 grp: 開頭或有怪字元就用預設 */
+static const char *group_toggle(void)
+{
+	const char *o = pm_conf_get("input.group_toggle", "grp:alt_shift_toggle");
+	if (!o || strncmp(o, "grp:", 4) || strlen(o) > 40 || strspn(o, "abcdefghijklmnopqrstuvwxyz0123456789_:") != strlen(o))
+		return "grp:alt_shift_toggle";
+	return o;
+}
+
+/* 目前選的配置寫進設定檔並套用 */
+static void apply_layout(const char *lay, const char *var);
+static void save_and_apply_layout(void)
+{
+	pm_conf_set("input.layout", layouts[layout_sel].layout);
+	pm_conf_set("input.variant", layouts[layout_sel].variant);
+	apply_layout(layouts[layout_sel].layout, layouts[layout_sel].variant);
+}
+
+/* 立刻套用鍵盤配置。在原生 Wayland（有 WAYLAND_DISPLAY 且 pomelo-compositor 認得 pomelo-msg keyboard）用
+ * compositor 的協定換 keymap，原生程式與 XWayland 程式都會跟著換；否則（X11、舊的 pomelo-wm＋Xorg）用 setxkbmap。
+ * 在背景的子行程做，不卡住視窗 */
+static void apply_layout(const char *lay, const char *var)
 {
 	if (fork() != 0) return;
 	if (dpy) close(ConnectionNumber(dpy));
-	if (strchr(lay, ',')) execlp("setxkbmap", "setxkbmap", "-layout", lay, "-option", "grp:alt_shift_toggle", (char *)NULL);
-	else execlp("setxkbmap", "setxkbmap", lay, (char *)NULL);
+	const char *opt = strchr(lay, ',') ? group_toggle() : "";
+	if (getenv("WAYLAND_DISPLAY")) {
+		pid_t p = fork();
+		if (p == 0) { execlp("pomelo-msg", "pomelo-msg", "keyboard", "set", lay, var, opt, (char *)NULL); _exit(127); }
+		int st = 0;
+		if (p > 0 && waitpid(p, &st, 0) == p && WIFEXITED(st) && WEXITSTATUS(st) == 0) _exit(0);
+	}
+	if (!getenv("DISPLAY")) _exit(1);
+	execlp("setxkbmap", "setxkbmap", "-layout", lay, "-variant", var, "-option", opt, (char *)NULL);   /* -option 空字串＝清掉舊的選項 */
 	_exit(127);
 }
 
@@ -192,17 +235,26 @@ static void install_in_terminal(const char *debs);
 /* ---- Pomelo 輸入法（pomelo-input）的引擎：跟 pomelo-input/engine.h 對應 ---- */
 /* lib：dlopen 的函式庫（「a|b」＝哪個有都可以）；pkgs：Debian 的套件名稱，「a|b」＝這個系統有哪個裝哪個；
  * rime：要下載的 Rime 方案資料（下面 rime_files 的組別）、schema：下載好了沒看這個方案檔 */
-typedef struct { const char *id, *name, *desc, *lib, *pkgs, *rime, *schema; } Eng;
+/* langs：適合哪些介面語言（逗號分隔的語言碼前綴；設定頁把符合目前介面語言的排在最前面） */
+typedef struct { const char *id, *name, *desc, *lib, *pkgs, *rime, *schema, *langs; } Eng;
 #define RIME_LIB "librime.so.1", "librime1t64|librime1"
 static const Eng engs[] = {
-	{ "chewing", N_("注音"), N_("新酷音引擎，內建"), NULL, NULL, NULL, NULL },
-	{ "rime-pinyin", N_("拼音（簡體）"), N_("全拼，打簡體字（Rime）"), RIME_LIB, "base", "luna_pinyin_simp" },
-	{ "rime-cangjie", N_("倉頡"), N_("倉頡第五代，香港常用（Rime）"), RIME_LIB, "base cangjie", "cangjie5" },
-	{ "rime-quick", N_("速成"), N_("簡易：只打倉頡碼的頭尾（Rime）"), RIME_LIB, "base cangjie quick", "quick5" },
-	{ "rime-jyutping", N_("粵拼"), N_("用粵語拼音打繁體字（Rime）"), RIME_LIB, "base cangjie jyutping", "jyut6ping3" },
-	{ "anthy", N_("日文"), N_("羅馬字輸入，轉換成漢字（Anthy）"), "libanthy.so.1|libanthy-unicode.so.0", "libanthy1t64|libanthy1", NULL, NULL },
-	{ "hangul", N_("韓文"), N_("兩排式、三排式（libhangul）"), "libhangul.so.1", "libhangul1", NULL, NULL },
-	{ "viet", N_("越南文"), N_("Telex 或 VNI，內建"), NULL, NULL, NULL, NULL },
+	{ "chewing", N_("注音"), N_("新酷音引擎，內建"), NULL, NULL, NULL, NULL, "zh_TW,zh_HK,zh_MO" },
+	{ "rime-pinyin", N_("拼音（簡體）"), N_("全拼，打簡體字（Rime）"), RIME_LIB, "base", "luna_pinyin_simp", "zh_CN,zh_SG" },
+	{ "rime-cangjie", N_("倉頡"), N_("倉頡第五代，香港常用（Rime）"), RIME_LIB, "base cangjie", "cangjie5", "zh_HK,zh_MO,zh_TW" },
+	{ "rime-quick", N_("速成"), N_("簡易：只打倉頡碼的頭尾（Rime）"), RIME_LIB, "base cangjie quick", "quick5", "zh_HK,zh_MO,zh_TW" },
+	{ "rime-jyutping", N_("粵拼"), N_("用粵語拼音打繁體字（Rime）"), RIME_LIB, "base cangjie jyutping", "jyut6ping3", "zh_HK,zh_MO" },
+	{ "anthy", N_("日文"), N_("羅馬字輸入，轉換成漢字（Anthy）"), "libanthy.so.1|libanthy-unicode.so.0", "libanthy1t64|libanthy1", NULL, NULL, "ja" },
+	{ "hangul", N_("韓文"), N_("兩排式、三排式（libhangul）"), "libhangul.so.1", "libhangul1", NULL, NULL, "ko" },
+	{ "viet", N_("越南文"), N_("Telex 或 VNI，內建"), NULL, NULL, NULL, NULL, "vi" },
+	/* 音譯引擎（pomelo-input 的 tables 資料夾，內建、不需要額外套件）與泰文組字檢查 */
+	{ "translit-hi", N_("印地文（拼音式）"), N_("打羅馬字（namaste）變天城文（नमस्ते），內建"), NULL, NULL, NULL, NULL, "hi" },
+	{ "translit-bn", N_("孟加拉文（拼音式）"), N_("Avro 風格：打羅馬字變孟加拉文，內建"), NULL, NULL, NULL, NULL, "bn" },
+	{ "translit-ar", N_("阿拉伯文（羅馬字音譯）"), N_("Arabizi：3 ＝ ع、7 ＝ ح，內建；原生的阿拉伯文鍵盤另外在鍵盤配置選"), NULL, NULL, NULL, NULL, "ar" },
+	{ "translit-he", N_("希伯來文（羅馬字音譯）"), N_("打羅馬字變希伯來文，詞尾字母自動換，內建"), NULL, NULL, NULL, NULL, "he" },
+	{ "translit-ru", N_("俄文（拼音式）"), N_("打羅馬字（privet）變西里爾字母（привет），內建"), NULL, NULL, NULL, NULL, "ru" },
+	{ "translit-uk", N_("烏克蘭文（拼音式）"), N_("打羅馬字變烏克蘭文，內建"), NULL, NULL, NULL, NULL, "uk" },
+	{ "thai", N_("泰文（組字檢查）"), N_("配合泰文鍵盤：擋掉重複的聲調與沒有子音可以疊的符號，內建"), NULL, NULL, NULL, NULL, "th" },
 };
 
 /* ---- Rime 方案資料：Fedora 的 librime 沒附，各發行版一律從 GitHub 下載固定版本，檢查大小與 SHA256。
@@ -404,6 +456,18 @@ static const Eng *eng_by_id(const char *id)
 	return NULL;
 }
 
+/* 這個引擎適合目前的介面語言嗎（engs[].langs 的前綴比對） */
+static int eng_fits_lang(const Eng *e)
+{
+	const char *l = pm_lang();
+	if (!e->langs) return 0;
+	char buf[96];
+	snprintf(buf, sizeof buf, "%s", e->langs);
+	for (char *save = NULL, *t = strtok_r(buf, ",", &save); t; t = strtok_r(NULL, ",", &save))
+		if (!strncmp(l, t, strlen(t))) return 1;
+	return 0;
+}
+
 /* 介面語言預設啟用的（跟 pomelo-input 的 default_engines 一樣） */
 static const char *default_engines(void)
 {
@@ -414,6 +478,9 @@ static const char *default_engines(void)
 	if (!strncmp(l, "ja", 2)) return "anthy";
 	if (!strncmp(l, "ko", 2)) return "hangul";
 	if (!strncmp(l, "vi", 2)) return "viet";
+	if (!strncmp(l, "hi", 2)) return "translit-hi";
+	if (!strncmp(l, "bn", 2)) return "translit-bn";
+	if (!strncmp(l, "th", 2)) return "thai";
 	return "";
 }
 
@@ -599,7 +666,7 @@ static void write_fcitx_profile(void)
 	FILE *f = fopen(path, "w");
 	if (f) {
 		char lay[32];   /* fcitx 的設定檔只用第一個配置（含逗號的多配置取逗號前的拉丁字母鍵盤） */
-		snprintf(lay, sizeof lay, "%.*s", (int)strcspn(layouts[layout_sel], ","), layouts[layout_sel]);
+		snprintf(lay, sizeof lay, "%.*s", (int)strcspn(layouts[layout_sel].layout, ","), layouts[layout_sel].layout);
 		int first = -1, n = 0;
 		for (int i = 0; i < nims; i++) if (ims[i].enabled && first < 0) first = i;
 		fprintf(f, "[Groups/0]\nName=%s\nDefault Layout=%s\nDefaultIM=%s\n\n", _("預設"), lay,
@@ -686,11 +753,10 @@ static void build(PmUI *u)
 				snprintf(base, sizeof base, "%.*s", (int)strcspn(l->code, "_"), l->code);
 				for (unsigned k = 0; k < LEN(lang_layouts); k++) {
 					if (strcmp(lang_layouts[k].lang, l->code) && strcmp(lang_layouts[k].lang, base)) continue;
-					for (unsigned m = 0; m < LEN(layouts); m++)
-						if (!strcmp(layouts[m], lang_layouts[k].layout)) {
-							layout_sel = (int)m;
-							pm_conf_set("input.layout", layouts[m]);
-							apply_layout(layouts[m]);
+					for (int m = 0; m < NLAYOUTS; m++)
+						if (!strcmp(layouts[m].layout, lang_layouts[k].layout) && !layouts[m].variant[0]) {
+							layout_sel = m;
+							save_and_apply_layout();
 							break;
 						}
 					break;
@@ -724,12 +790,18 @@ static void build(PmUI *u)
 	}
 
 	pm_ui_group(u, _("鍵盤"));
-	if (pm_ui_choice(u, _("鍵盤配置"), layout_names, LEN(layout_names), &layout_sel)) {
-		pm_conf_set("input.layout", layouts[layout_sel]);
-		apply_layout(layouts[layout_sel]);
+	for (int i = 0; i < NLAYOUTS; i++) layout_names[i] = layouts[i].name;   /* N_：pm_ui_choice 顯示時翻譯 */
+	if (pm_ui_choice(u, _("鍵盤配置"), layout_names, NLAYOUTS, &layout_sel)) {
+		save_and_apply_layout();
 		if (!strcmp(active_fw(), "fcitx5")) write_fcitx_profile();
 	}
+	toggle_names[0] = "Alt + Shift"; toggle_names[1] = "Ctrl + Shift"; toggle_names[2] = N_("Super + 空白鍵"); toggle_names[3] = "Caps Lock";
+	if (pm_ui_choice(u, _("切換輸入語言的按鍵"), toggle_names, 4, &toggle_sel)) {
+		pm_conf_set("input.group_toggle", toggle_keys[toggle_sel]);
+		save_and_apply_layout();
+	}
 	pm_ui_end(u);
+	pm_ui_note(u, _("切換輸入語言的按鍵只對「可切換美式英文」的鍵盤有用。"));
 
 	pm_ui_group(u, _("輸入法"));
 	int ofw = fw_sel;
@@ -749,18 +821,28 @@ static void build(PmUI *u)
 	if (!strcmp(fw, "pomelo")) {
 		pm_ui_end(u);
 		/* 啟用哪些輸入法：已安裝的點一下啟用或停用，還沒安裝的點一下就安裝 */
-		pm_ui_group(u, _("Pomelo 輸入法"));
-		for (unsigned i = 0; i < LEN(engs); i++) {
-			const Eng *e = &engs[i];
-			int st = eng_state(e), on = st == E_READY && eng_enabled(e->id);
-			char right[64];
-			if (dl_busy && dl_eng == e) snprintf(right, sizeof right, _("下載中 %d%%"), dl_total > 0 ? (int)((dl_done + (dl_part[0] ? MAX(file_size(dl_part), 0) : 0)) * 100 / dl_total) : 0);
-			else if (st == E_NEED_DATA) snprintf(right, sizeof right, _("要下載 %.1f MB"), rime_missing(e->rime) / 1e6);
-			else snprintf(right, sizeof right, "%s", st == E_NEED_PKG ? _("要安裝") : st == E_NO_PKG ? _("這個系統沒有") : on ? _("已啟用") : "");
-			if (pm_ui_item(u, NULL, _(e->name), _(e->desc), right[0] ? right : NULL, on)) {
-				if (st == E_READY) eng_toggle(e->id);
-				else if (st == E_NEED_PKG) eng_install(e);
-				else if (st == E_NEED_DATA) { rime_start_download(e); pm_ui_redraw(u); }
+		/* 先列適合目前介面語言的，再列其他的（兩個群組；沒有符合的就只有一組） */
+		int grp_open = 0;
+		for (int pass = 0; pass < 2; pass++) {
+			int any = 0;
+			for (unsigned i = 0; i < LEN(engs); i++) if (eng_fits_lang(&engs[i]) == !pass) any = 1;
+			if (!any) continue;
+			if (grp_open) pm_ui_end(u);
+			grp_open = 1;
+			pm_ui_group(u, pass ? _("其他語言的輸入法") : _("Pomelo 輸入法"));
+			for (unsigned i = 0; i < LEN(engs); i++) {
+				const Eng *e = &engs[i];
+				if (eng_fits_lang(e) != !pass) continue;
+				int st = eng_state(e), on = st == E_READY && eng_enabled(e->id);
+				char right[64];
+				if (dl_busy && dl_eng == e) snprintf(right, sizeof right, _("下載中 %d%%"), dl_total > 0 ? (int)((dl_done + (dl_part[0] ? MAX(file_size(dl_part), 0) : 0)) * 100 / dl_total) : 0);
+				else if (st == E_NEED_DATA) snprintf(right, sizeof right, _("要下載 %.1f MB"), rime_missing(e->rime) / 1e6);
+				else snprintf(right, sizeof right, "%s", st == E_NEED_PKG ? _("要安裝") : st == E_NO_PKG ? _("這個系統沒有") : on ? _("已啟用") : "");
+				if (pm_ui_item(u, NULL, _(e->name), _(e->desc), right[0] ? right : NULL, on)) {
+					if (st == E_READY) eng_toggle(e->id);
+					else if (st == E_NEED_PKG) eng_install(e);
+					else if (st == E_NEED_DATA) { rime_start_download(e); pm_ui_redraw(u); }
+				}
 			}
 		}
 		pm_ui_end(u);
@@ -797,6 +879,8 @@ static void build(PmUI *u)
 			pm_ui_end(u);
 			pm_ui_note(u, _("Telex：aa → â、ow → ơ、dd → đ，s f r x j 加聲調。VNI：6 7 8 9 加符號，1～5 加聲調。"));
 		}
+		if (eng_enabled("translit-hi") || eng_enabled("translit-bn") || eng_enabled("translit-ar") || eng_enabled("translit-he") || eng_enabled("translit-ru") || eng_enabled("translit-uk"))
+			pm_ui_note(u, _("拼音式／音譯輸入法：打拉丁字母，組字區即時顯示轉好的字，空白或標點送出；Backspace 刪一個字母，Esc 放棄這個字；底線 _ 可以切開字母（k_h）。要打英文，輕點 Shift 切到英文。"));
 		if (eng_enabled("anthy")) pm_ui_note(u, _("日文：打羅馬字（nihongo），空白鍵轉換成漢字，Enter 送出；F7 片假名。日文鍵盤的「半角/全角」鍵切換日文／英文。"));
 		pm_ui_group(u, _("注音"));
 		/* 自家的注音：新酷音引擎的設定 */
@@ -914,7 +998,10 @@ int main(int argc, char *argv[])
 	pm_conf_load();
 	scan_langs();
 	const char *lay = pm_conf_get("input.layout", "us");
-	for (unsigned i = 0; i < LEN(layouts); i++) if (!strcmp(layouts[i], lay)) layout_sel = (int)i;
+	const char *var = pm_conf_get("input.variant", "");
+	for (int i = 0; i < NLAYOUTS; i++) if (!strcmp(layouts[i].layout, lay) && !strcmp(layouts[i].variant, var ? var : "")) layout_sel = i;
+	const char *tg = group_toggle();
+	for (unsigned i = 0; i < LEN(toggle_keys); i++) if (!strcmp(toggle_keys[i], tg)) toggle_sel = (int)i;
 	const char *fw = pm_conf_get("input.framework", "auto");
 	for (unsigned i = 0; i < LEN(fw_keys); i++) if (!strcmp(fw_keys[i], fw)) fw_sel = (int)i;
 	scan_ims();

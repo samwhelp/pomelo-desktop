@@ -1,0 +1,6 @@
+#!/bin/sh
+# 測試用假防火牆輔助程式：只記錄；FAKE_FW_FAIL 設了，ban 就失敗
+echo "pomelo-firewall-helper $*" >> "$FAKE_LOG"
+[ "$1" = ban ] && [ -n "$FAKE_FW_FAIL" ] && exit 1
+echo '{"ok":true}'
+exit 0

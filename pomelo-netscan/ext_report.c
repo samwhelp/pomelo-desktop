@@ -232,7 +232,7 @@ int ext_report_text(const ExtResult *R, FILE *f, int color)
 	for (int i = 0; i < R->ntarget; i++) fprintf(f, "%s%s", i ? "、" : "", R->target[i]);
 	fprintf(f, "\n%s：%s；%s：%d／%d\n", _("模組"), R->modules, _("速率上限（每秒）／每主機並行"), R->rate, R->conc);
 	if (R->interrupted) fprintf(f, "%s\n", _("※ 檢測被中途停止，以下只有已完成的部分。"));
-	fprintf(f, "%s：%d　%s：%d　%s：%d　%s：%d　%s：%d　%s：%d\n\n", _("嚴重"), R->counts[ES_CRIT], _("高"), R->counts[ES_HIGH], _("中"), R->counts[ES_MED], _("低"), R->counts[ES_LOW], _("資訊"), R->counts[ES_INFO], _("通過"), R->pass);
+	fprintf(f, "%s：%d　%s：%d　%s：%d　%s：%d　%s：%d　%s：%d\n\n", _("嚴重"), R->counts[ES_CRIT], _("{風險}高"), R->counts[ES_HIGH], _("{風險}中"), R->counts[ES_MED], _("{風險}低"), R->counts[ES_LOW], _("資訊"), R->counts[ES_INFO], _("通過"), R->pass);
 	for (int i = 0; i < R->n; i++) {
 		const ExtFinding *x = &R->f[i];
 		fprintf(f, "%s[%s]%s %s  (%s)\n", color ? c[CLAMP_(x->sev, 1, 5)] : "", ext_sev_name(x->sev), z, x->title, x->endpoint);

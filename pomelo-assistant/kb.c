@@ -1076,6 +1076,7 @@ static int kb_emit(const KbHit *hits, int nh, int budget, int maxper, Buf *b)
 				chars++;
 			}
 		}
+		if (cut < len) cut = pm_utf8_cut(tx, cut);   /* 不拆組合符號／印度系連字 */
 		char cite[420], head[32];
 		kb_chunk_title(&hits[i], cite, sizeof cite);
 		snprintf(head, sizeof head, "\n[%d] ", ++k);

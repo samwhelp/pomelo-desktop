@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<!-- 主機醫生「處置」的管理員那一份（會終止行程、隔離檔案、改權限、停用自動啟動項目、鎖定帳號、移除 SSH 金鑰、封鎖 IP）：
+     經過 pkexec 執行 /usr/libexec/pomelo/pomelo-doctor-respond-admin。auth_admin（每次都要輸入密碼，不用 _keep 記住），
+     所以程式或小柚不能代替使用者同意：使用者先在畫面上看過完整說明並按「確定處置」，系統再問一次管理員密碼，逾時或取消就是拒絕。 -->
+<policyconfig>
+  <vendor>Pomelo</vendor>
+  <vendor_url>https://fedora.tw</vendor_url>
+  <action id="tw.fedora.pomelo.doctor-respond">
+    <description>Respond to a suspected attack with Host Doctor (stop a process, quarantine a file, disable an autostart item, lock an account, block an address)</description>
+    <description xml:lang="zh_TW">用主機醫生處置疑似被攻擊的跡象（終止行程、隔離檔案、停用自動啟動項目、鎖定帳號、封鎖來源位址）</description>
+    <description xml:lang="zh_CN">用主机医生处置疑似被攻击的迹象（终止进程、隔离文件、停用自动启动项目、锁定账号、封锁来源地址）</description>
+    <message>Host Doctor needs administrator permission to act on the evidence you chose. Each action is backed up first and can be undone (a stopped process cannot be restored).</message>
+    <message xml:lang="zh_TW">主機醫生需要管理員權限，才能處置你選的那一筆證據。每個動作都會先備份，之後可以還原（已結束的行程無法還原）。</message>
+    <message xml:lang="zh_CN">主机医生需要管理员权限，才能处置你选的那一笔证据。每个动作都会先备份，之后可以还原（已结束的进程无法还原）。</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/pomelo/pomelo-doctor-respond-admin</annotate>
+  </action>
+</policyconfig>

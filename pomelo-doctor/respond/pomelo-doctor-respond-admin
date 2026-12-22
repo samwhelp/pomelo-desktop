@@ -1,0 +1,14 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# pomelo-doctor-respond-admin — 主機醫生「處置」的管理員那一份（經過 pkexec 以 root 執行）。
+# 會終止行程、隔離檔案、改權限、停用自動啟動項目、鎖定帳號、改 authorized_keys、暫時封鎖來源 IP，所以跟只讀的 -admin／-intr-admin 分開；
+# polkit 動作 tw.fedora.pomelo.doctor-respond 每次都要輸入管理員密碼（auth_admin，不記住），小柚與任何自動化程序都不能代替使用者同意。
+# 只接受白名單操作（參數在 pomelo-doctor --respond-admin 裡逐項驗證）：
+#     do 動作 證據代碼 [--obj 對象] [--bind 識別] [--deep] [--ttl 秒]    動作＝kill kill9 quarantine unsuid nocap disable lock remkey blockip
+#     restore 記錄代碼 | expire | list | auto-run | auto-status | auto-set 鍵=值…
+# 沒有任何參數能指定指令或範本；對象一定要與「該筆證據導出的對象」逐字相同（helper 自己重新掃描、用證據代碼找回那一筆）。
+# 其他一律拒絕（結束碼 2）。
+unset LD_PRELOAD LD_LIBRARY_PATH IFS
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+exec /usr/bin/pomelo-doctor --respond-admin "$@"

@@ -1,0 +1,51 @@
+# 俄文拼音式（一般的羅馬字轉寫，不分大小寫：Sh＝Ш）。格式見 docs/輸入法.md
+# y ы、j й、' ь、'' ъ、eh э、ye е、yo ё、ya я、yu ю、zh ж、kh х、ts ц、ch ч、sh ш、shch ／ sch щ、x кс；_ 分隔（s_h＝сх）。
+# 規則是機器整理的，待母語者校對。
+@id	translit-ru
+@name	俄文（拼音式）
+@badge	Р
+@mode	simple
+@case	fold
+a	а	T
+b	б	T
+v	в	T
+w	в	T
+g	г	T
+d	д	T
+e	е	T
+ye	е	T
+yo	ё	T
+jo	ё	T
+zh	ж	T
+z	з	T
+i	и	T
+j	й	T
+y	ы	T
+k	к	T
+l	л	T
+m	м	T
+n	н	T
+o	о	T
+p	п	T
+r	р	T
+s	с	T
+t	т	T
+u	у	T
+f	ф	T
+h	х	T
+kh	х	T
+ts	ц	T
+c	ц	T
+ch	ч	T
+sh	ш	T
+shch	щ	T
+sch	щ	T
+''	ъ	T
+'	ь	T
+eh	э	T
+yu	ю	T
+ju	ю	T
+ya	я	T
+ja	я	T
+x	кс	T
+q	к	T

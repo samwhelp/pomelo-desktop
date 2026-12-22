@@ -8,7 +8,7 @@ CFLAGS ?= -O1 -g -pipe -Wall -Wextra -Wno-unused-parameter -Wno-format-truncatio
 override CFLAGS += -fstack-protector-strong -D_FORTIFY_SOURCE=2
 DR = ..
 DRCORE = $(DR)/store.c $(DR)/util.c $(DR)/logparse.c $(DR)/sec.c
-INTR_SRC = intr-util.c intr-data.c intr-persist.c intr-procs.c intr-kmod.c intr-fs.c intr-integrity.c intrusion.c intr-admin.c utmp.c logclass.c logview.c logcli.c timeline.c crosstool.c evidence.c intr-cli.c
+INTR_SRC = intr-util.c intr-data.c intr-persist.c intr-procs.c intr-kmod.c intr-fs.c intr-integrity.c intrusion.c intr-admin.c utmp.c logclass.c logview.c logcli.c timeline.c crosstool.c evidence.c intr-cli.c ioc-util.c ioc-logs.c ioc-mem.c ioc-priv.c ioc-live.c ioc-vuln.c
 STUB = test/stub-sample.c
 
 all: test/pomelo-intr-tool
@@ -19,10 +19,14 @@ test/pomelo-intr-tool: test/intr-tool.c $(INTR_SRC) $(DRCORE) $(STUB) intr.h
 test/test-intr: test/test-intr.c $(INTR_SRC) $(DRCORE) $(STUB) intr.h
 	$(CC) $(CFLAGS) -DDR_CORE_TEST -I. -o $@ test/test-intr.c $(INTR_SRC) $(DRCORE) $(STUB) -lm
 
-test: test/test-intr
+test/test-ioc: test/test-ioc.c $(INTR_SRC) $(DRCORE) $(STUB) intr.h ioc.h
+	$(CC) $(CFLAGS) -DDR_CORE_TEST -I. -o $@ test/test-ioc.c $(INTR_SRC) $(DRCORE) $(STUB) -lm
+
+test: test/test-intr test/test-ioc
 	TESTTMP=$${TESTTMP:-/tmp} TZ=Asia/Taipei test/test-intr test/fixtures
+	TESTTMP=$${TESTTMP:-/tmp} TZ=Asia/Taipei test/test-ioc test
 
 clean:
-	rm -f test/pomelo-intr-tool test/test-intr
+	rm -f test/pomelo-intr-tool test/test-intr test/test-ioc
 
 .PHONY: all test clean

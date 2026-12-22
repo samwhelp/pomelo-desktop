@@ -325,7 +325,11 @@ static int sched_add(const char *scope, const char *freq, const char *hhmm, cons
 	FILE *o = fopen(f, "w");
 	if (!o) { fprintf(stderr, "%s\n", _("無法寫入單元檔")); return 2; }
 	fprintf(o, "[Unit]\nDescription=Pomelo Host Doctor: scheduled virus scan (%s)\n\n[Service]\nType=oneshot\n"
-	           "ExecStart=%s --scan-virus %s --notify --quiet\nNice=19\nIOSchedulingClass=idle\nCPUSchedulingPolicy=idle\nTimeoutStartSec=6h\n", scope, bin, scope);
+	           "ExecStart=%s --scan-virus %s --notify --quiet\nNice=19\nIOSchedulingClass=idle\nCPUSchedulingPolicy=idle\nTimeoutStartSec=6h\n"
+	           /* 沙箱強化（使用者單元，只用 seccomp／prctl 類；ProtectSystem 等要命名空間的在 Ubuntu 24.04+ 會 226/NAMESPACE，所以不加）。
+	            * 未加 MemoryDenyWriteExecute：clamscan 的某些版本用 LLVM／JIT 執行病毒碼的位元組碼；未加 UMask：掃描結果與隔離檔的權限由程式自己決定 */
+	           "NoNewPrivileges=yes\nRestrictSUIDSGID=yes\nRestrictRealtime=yes\nLockPersonality=yes\nSystemCallArchitectures=native\nRestrictNamespaces=yes\n"
+	           "RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6\nSystemCallFilter=@system-service\nSystemCallErrorNumber=EPERM\n", scope, bin, scope);
 	fclose(o);
 	snprintf(f, sizeof f, "%s/pomelo-doctor-virus-%s.timer", dir, scope);
 	o = fopen(f, "w");

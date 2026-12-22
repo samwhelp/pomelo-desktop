@@ -299,15 +299,93 @@ double pm_textw(cairo_t *cr, const char *s)
 	return e.x_advance;
 }
 
+/* 字簇邊界判斷用：這個碼位是「接在前一個字後面、不能獨立斷開」的符號嗎（組合符號、印度系母音符號與連字符號、
+ * 泰文上下標、零寬連字、變體選擇符、膚色修飾）。印度系各文字區塊（U+0900–0DFF）的排列大致相同，用區塊內位移判斷。 */
+static int cp_extend(unsigned c)
+{
+	if (c >= 0x0300 && c <= 0x036f) return 1;
+	if (c >= 0x0483 && c <= 0x0489) return 1;
+	if ((c >= 0x0591 && c <= 0x05bd) || c == 0x05bf || c == 0x05c1 || c == 0x05c2 || c == 0x05c4 || c == 0x05c5 || c == 0x05c7) return 1;
+	if ((c >= 0x0610 && c <= 0x061a) || (c >= 0x064b && c <= 0x065f) || c == 0x0670 || (c >= 0x06d6 && c <= 0x06dc) || (c >= 0x06df && c <= 0x06e8) || (c >= 0x06ea && c <= 0x06ed)) return 1;
+	if (c >= 0x0900 && c <= 0x0dff) {
+		unsigned o = c & 0x7f;
+		return o <= 0x03 || (o >= 0x3a && o <= 0x4d) || (o >= 0x51 && o <= 0x57) || o == 0x62 || o == 0x63;
+	}
+	if (c == 0x0e31 || (c >= 0x0e34 && c <= 0x0e3a) || (c >= 0x0e47 && c <= 0x0e4e)) return 1;
+	if (c == 0x0eb1 || (c >= 0x0eb4 && c <= 0x0ebc) || (c >= 0x0ec8 && c <= 0x0ecd)) return 1;
+	if (c >= 0x1ab0 && c <= 0x1aff) return 1;
+	if (c == 0x200c || c == 0x200d || (c >= 0xfe00 && c <= 0xfe0f) || (c >= 0xfe20 && c <= 0xfe2f)) return 1;
+	if (c == 0x3099 || c == 0x309a || (c >= 0x1f3fb && c <= 0x1f3ff) || (c >= 0xe0100 && c <= 0xe01ef)) return 1;
+	return 0;
+}
+/* 印度系的連字符號（virama）：後面的子音要跟它連在一起 */
+static int cp_virama(unsigned c)
+{
+	return (c >= 0x0900 && c <= 0x0dff && ((c & 0x7f) == 0x4d)) || c == 0x0dca || c == 0x0e3a || c == 0x200d;
+}
+
+/* 取出 s[i] 開始的一個碼位（最多讀到 end；不合法的位元組當成一個碼位），*adv 回傳位元組數 */
+static unsigned cut_decode(const char *s, size_t i, size_t end, size_t *adv)
+{
+	unsigned char c = (unsigned char)s[i];
+	size_t n = c < 0x80 ? 1 : c >= 0xf0 ? 4 : c >= 0xe0 ? 3 : c >= 0xc0 ? 2 : 1;
+	unsigned cp = n == 1 ? c : n == 2 ? c & 0x1f : n == 3 ? c & 0x0f : c & 0x07;
+	size_t k = 1;
+	for (; k < n && i + k < end && ((unsigned char)s[i + k] & 0xc0) == 0x80; k++)
+		cp = cp << 6 | ((unsigned char)s[i + k] & 0x3f);
+	*adv = k;
+	return cp;
+}
+/* 退到 pos 前一個字元的開頭 */
+static size_t cut_prev(const char *s, size_t pos)
+{
+	size_t p = pos;
+	int k = 0;
+	do p--; while (p > 0 && ((unsigned char)s[p] & 0xc0) == 0x80 && k++ < 3);
+	return p;
+}
+
+/* s 的前 max 個位元組以內最長的安全長度：一定落在 UTF-8 字元邊界上，並且盡量落在字簇邊界上
+ * （不把組合符號、印度系母音符號、連字符號後面的子音跟它前面的字拆開；整串都是同一個字簇才退回字元邊界）。
+ * s 不超過 max 位元組就回傳 strlen(s)。不合法的 UTF-8 位元組當成單獨一個字元。 */
+size_t pm_utf8_cut(const char *s, size_t max)
+{
+	size_t total = 0;
+	while (total <= max && s[total]) total++;
+	if (total <= max) return total;      /* 整串放得下 */
+	/* s[max] 是第一個放不下的位元組：若它是連續位元組，退到這個字元的開頭 */
+	size_t cut = max;
+	{
+		size_t back = 0;
+		while (cut > 0 && back < 3 && ((unsigned char)s[cut] & 0xc0) == 0x80) { cut--; back++; }
+		if (((unsigned char)s[cut] & 0xc0) == 0x80) cut = max;   /* 不合法的連續位元組，不退 */
+	}
+	size_t char_cut = cut;
+	/* 在 cut 這個位置斷開會拆字簇嗎：後面的字元是組合符號，或前面的字元是連字符號 */
+	while (cut > 0) {
+		size_t adv;
+		unsigned next = cut_decode(s, cut, cut + 4, &adv);   /* s 以 NUL 結尾；連續位元組不會越過 NUL */
+		size_t pp = cut_prev(s, cut), padv;
+		unsigned prev = cut_decode(s, pp, cut, &padv);
+		if (!cp_extend(next) && !cp_virama(prev)) return cut;
+		cut = pp;
+	}
+	return char_cut;   /* 整串都是一個字簇，沒有更好的邊界 */
+}
+
 /* 文字太長時以「…」截斷（以 UTF-8 字元為單位） */
 void pm_ellipsize(cairo_t *cr, const char *s, double maxw, char *out, size_t n)
 {
-	snprintf(out, n, "%s", s);
-	if (pm_textw(cr, out) <= maxw)
+	if (!n) return;
+	size_t sl = pm_utf8_cut(s, n - 1);
+	memcpy(out, s, sl);
+	out[sl] = 0;
+	if (s[sl] == 0 && pm_textw(cr, out) <= maxw)
 		return;
-	size_t len = strlen(out);
+	size_t len = sl;
 	while (len > 0) {
-		do len--; while (len > 0 && ((unsigned char)out[len] & 0xc0) == 0x80);
+		/* 退一個字簇（不拆組合符號、印度系連字），再放「…」 */
+		len = pm_utf8_cut(out, len - 1);
 		if (len + 4 > n) continue;
 		memcpy(out + len, "…", 4);
 		if (pm_textw(cr, out) <= maxw || len == 0)
@@ -361,7 +439,9 @@ size_t pm_text_fit(cairo_t *cr, const char *s, size_t len, double maxw)
 		int k = start ? can_break(prev, c) : 0;
 		if (k == 2) brk = start;
 		else if (k == 1) weak = start;
-		snprintf(buf, sizeof buf, "%.*s", (int)MIN(i, sizeof buf - 1), s);
+		size_t bl = i < sizeof buf - 1 ? i : pm_utf8_cut(s, sizeof buf - 1);
+		memcpy(buf, s, bl);
+		buf[bl] = 0;
 		/* 行尾的空白不算寬度（不然剛好放得下的一行會因為後面的空白被擠到下一行） */
 		if (start && c != ' ' && pm_textw(cr, buf) > maxw) break;
 		fit = i;

@@ -20,7 +20,8 @@ RUN if grep -q '"rhel' /etc/os-release || grep -q 'ID_LIKE=.*rhel' /etc/os-relea
 RUN if ! pkg-config --exists xcb-imdkit; then \
       dnf -y install cmake extra-cmake-modules xcb-util-devel uthash-devel \
       && curl -fsSL https://github.com/fcitx/xcb-imdkit/archive/refs/tags/1.0.9.tar.gz | tar xz -C /tmp \
-      && cmake -S /tmp/xcb-imdkit-1.0.9 -B /tmp/xb -DCMAKE_INSTALL_PREFIX=/opt/xcb-imdkit -DCMAKE_BUILD_TYPE=Release \
+      && HF=$(for f in -fcf-protection=full -mbranch-protection=standard -fno-plt; do cc -Werror $f -x c -c -o /dev/null /dev/null 2>/dev/null && printf '%s ' $f; done) \
+      && CFLAGS="-fstack-protector-strong -fstack-clash-protection $HF" LDFLAGS='-Wl,-z,relro,-z,now,-z,noexecstack' cmake -S /tmp/xcb-imdkit-1.0.9 -B /tmp/xb -DCMAKE_INSTALL_PREFIX=/opt/xcb-imdkit -DCMAKE_BUILD_TYPE=Release \
       && cmake --build /tmp/xb -j4 && cmake --install /tmp/xb && rm -rf /tmp/xb /tmp/xcb-imdkit-1.0.9 && dnf clean all; fi
 
 # pomelo-compositor：wlroots 不依賴各發行版系統套件（Rocky 9 的 EPEL 根本沒有這個套件），
@@ -77,7 +78,8 @@ RUN echo 'int main(void){return 0;}' > /tmp/t.c \
  && patch -p1 < /tmp/wlroots-0.17.1-client-list-no-override-redirect.patch \
  && mkdir -p subprojects \
  && for p in wayland libdrm pixman wayland-protocols; do meson wrap install $p >/dev/null; done \
- && LDFLAGS='-Wl,-rpath,$ORIGIN,--enable-new-dtags' meson setup build \
+ && HF=$(for f in -fcf-protection=full -mbranch-protection=standard -fno-plt; do cc -Werror $f -x c -c -o /dev/null /dev/null 2>/dev/null && printf '%s ' $f; done) \
+ && CFLAGS="-fstack-protector-strong -fstack-clash-protection -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=2 $HF" LDFLAGS='-Wl,-z,relro,-z,now,-z,noexecstack -Wl,-rpath,$ORIGIN,--enable-new-dtags' meson setup build \
       --prefix=/opt/wlroots --libdir=lib64 --buildtype=release \
       -Dxwayland=enabled -Dexamples=false -Drenderers=gles2 -Dbackends=auto \
       -Dallocators=gbm -Dsession=auto -Dxcb-errors=disabled \

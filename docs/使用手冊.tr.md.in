@@ -1,0 +1,1705 @@
+# Pomelo Kullanım Kılavuzu ({{名稱}})
+
+Pomelo {{版本}}　·　{{日期}}
+
+> Makine çevirisidir, henüz anadili konuşan biri tarafından gözden geçirilmemiştir. Bu sayfa ile Geleneksel Çince kılavuz (使用手冊.md) arasında çelişki olursa, Çince kılavuz esas alınır.
+
+Pomelo, X11 üzerinde çalışan, hafif ve az kaynak kullanan bir masaüstüdür. İçinde şunlar bulunur:
+- Üstte menü çubuğu, Dock, başlatıcı ve arama.
+- Sistem Ayarları, dosya yöneticisi, terminal, metin düzenleyici.
+- Hesap makinesi, görüntü görüntüleyici, çizim programı, medya oynatıcı, PDF okuyucu, arşiv yöneticisi.
+- Giriş yöntemleri (Zhuyin, Pinyin, Cangjie, Quick, Jyutping, Japonca, Korece, Vietnamca), ekran görüntüsü ve ekran kaydı.
+- Yapay zekâ yardımcısı «Pomi» ve kendi oturum açma ekranı.
+
+Masaüstünün tamamı için GNOME gerekmez; boştayken bellekte sürekli yalnızca birkaç on MB yer tutar.
+
+Bu kılavuz, Pomelo'nun {{名稱}} üzerinde nasıl kurulacağını, kullanılacağını ve kaldırılacağını anlatır.
+
+![Pomelo masaüstü: üstte menü çubuğu, altta Dock](圖/01-桌面.png)
+<!--if rpm-->
+
+Kılavuzdaki ekran görüntüleri Ubuntu'da alınmıştır; {{名稱}} üzerinde de aynı görünür.
+<!--endif-->
+<!--if debian-->
+
+Kılavuzdaki ekran görüntüleri Ubuntu'da alınmıştır; {{名稱}} üzerinde de aynı görünür.
+<!--endif-->
+
+---
+
+## 1. Sistem Gereksinimleri
+
+- **Bilgisayar**: {{電腦}} ({{架構}}).
+- **Bellek**:
+  - 2 GB veya üzeri.
+  - Yardımcı Pomi'yi kullanmak için 8 GB veya üzeri önerilir; hafif model çalışırken yaklaşık 1,3 GB yer kaplar.
+- **Ekran**: Pomelo oturum açma ekranı kullanıldığında görüntünün çekirdeği Pomelo'nun kendi Wayland kompozitörüdür (pomelo-compositor):
+  GTK ve Firefox gibi Wayland destekleyen programlar doğrudan Wayland ile görüntülenir (0.40'tan itibaren); Pomelo'nun ayar programları, Denetim Merkezi, bildirimler, başlatıcı
+  ve kilit ekranı da öyledir (0.40'tan itibaren); diğer programlar (menü çubuğu, Dock, dosya yöneticisi, terminal…) yerleşik XWayland üzerinden görüntülenir;
+  eski oturum açma ekranında (GDM vb.) Pomelo seçilirse sistemin X11'i (Xorg) üzerinde çalışır.
+- **Sanal makineler** (isteğe bağlı): işlemcide donanım sanallaştırma olmalıdır (Intel VT-x / AMD-V, BIOS ayarlarından açılır), aksi hâlde çok daha yavaş olur;
+  bellek, bu bilgisayara ve sanal makineye aynı anda yetecek kadar olmalıdır (örneğin 4 GB'lık bir sanal makine çalıştıracaksanız 8 GB veya üzeri önerilir), disk alanı ise sanal diskin boyutuna bağlıdır.
+- **Konteynerler** (isteğe bağlı): Docker, Pomelo'dan ayrı kurulur; «Konteynerler» programı ilk açıldığında bir «Kur» düğmesi bulunur.
+<!--if ubuntu-->
+- **Sistem sürümü**: Ubuntu 24.04 ve 26.04. Her sürümün kendi paketi vardır; dosya adındaki sürüm numarası sisteminizle aynı olanı indirin.
+  Kendi sürümünüzü görmek için: `lsb_release -d`
+<!--endif-->
+<!--if debian-->
+- **Sistem sürümü**: Debian 13 (trixie). Kendi sürümünüzü görmek için: `cat /etc/debian_version` (13.x gösterir)
+- **sudo**: Debian kurulurken root parolası belirlendiyse hesabınız varsayılan olarak `sudo` kullanamaz. Önce `su -` ile root'a geçin,
+  `usermod -aG sudo hesabınız` komutunu çalıştırın, oturumu kapatıp yeniden açın; artık `sudo` kullanabilirsiniz (ya da kurulum komutlarını doğrudan root olarak çalıştırın).
+<!--endif-->
+<!--if fedora-->
+- **Sistem sürümü**: Fedora 44, 45. Her sürümün kendi paketi vardır; dosya adındaki sürüm numarası sisteminizle aynı olanı indirin. Kendi sürümünüzü görmek için: `cat /etc/fedora-release`
+<!--endif-->
+<!--if rocky-->
+- **Sistem sürümü**: Rocky Linux 9 (9.8 ve üzeri); AlmaLinux 9 ve RHEL 9 için de geçerlidir. Kendi sürümünüzü görmek için: `cat /etc/rocky-release`
+- **İki ek yazılım deposu gerekir**: Zhuyin motoru libchewing gibi bileşenler EPEL'de, geliştirme bileşenleri CRB'dedir. Kurulum adımlarında ikisi birlikte etkinleştirilir.
+<!--endif-->
+
+## 2. Kurulum
+
+Önce kurulum paketini açın ve açılan klasöre girin:
+
+<!--if ubuntu-->
+```
+tar xzf pomelo-{{版本}}-ubuntu24.04-amd64.tar.gz      # dosya adını indirdiğinizle değiştirin
+cd pomelo-{{版本}}-ubuntu24.04
+sudo apt install ./*.deb
+```
+
+En yalın kurulum için (hiçbir önerilen paket kurulmaz):
+
+```
+sudo apt install --no-install-recommends ./*.deb
+```
+<!--endif-->
+<!--if debian-->
+```
+tar xzf pomelo-{{版本}}-debian13-amd64.tar.gz
+cd pomelo-{{版本}}-debian13
+sudo apt install --no-install-recommends libwebkitgtk-6.0-4 gstreamer1.0-plugins-good gstreamer1.0-libav
+sudo apt install ./*.deb
+```
+
+İlk apt komutu, Pomi Tarayıcı'nın web motorunu yalın biçimde kurar: Debian'daki WebKitGTK, bir dizi ses-görüntü eklentisini ve görüntü araçlarını «önerir»
+(ImageMagick, Ghostscript… yaklaşık 300 MB; tarayıcının bunlara ihtiyacı yoktur). Diğer paketler, önerilenlerle birlikte her zamanki gibi kurulur.
+
+En yalın kurulum için (hiçbir önerilen paket kurulmaz):
+
+```
+sudo apt install --no-install-recommends ./*.deb
+```
+<!--endif-->
+<!--if fedora-->
+```
+tar xzf pomelo-{{版本}}-fedora<44 veya 45>-x86_64.tar.gz
+cd pomelo-{{版本}}-fedora<44 veya 45>
+sudo dnf install ./*.rpm
+```
+
+En yalın kurulum için (hiçbir önerilen paket kurulmaz):
+
+```
+sudo dnf install --setopt=install_weak_deps=False ./*.rpm
+```
+<!--endif-->
+<!--if rocky-->
+```
+sudo dnf install epel-release
+sudo dnf config-manager --set-enabled crb
+tar xzf pomelo-{{版本}}-rocky9.8-x86_64.tar.gz
+cd pomelo-{{版本}}-rocky9.8
+sudo dnf install ./*.rpm
+```
+
+En yalın kurulum için (hiçbir önerilen paket kurulmaz):
+
+```
+sudo dnf install --setopt=install_weak_deps=False ./*.rpm
+```
+<!--endif-->
+
+Kurulum, mevcut masaüstünüzü veya oturum açma ekranınızı **değiştirmez**. Eski masaüstünüz yerinde durur; oturum açarken hangisini kullanacağınızı seçebilirsiniz.
+
+### Kurulumdan sonra yapmanız önerilen üç şey
+
+1. **Önce sistemi güncelleyin.** Temiz bir kurulumda, güncellemesi çoktan çıkmış, herkesçe bilinen açıklar sık görülür. «Yazılım» → sistem güncellemelerini açın ve hepsini güncelleyin (ya da `sudo apt upgrade` / `sudo dnf upgrade`).
+2. **«Sistem Doktoru» → «Güvenlik Sıkılaştırma» bölümüne gidip «Önerilir» düzeyini uygulayın.** Her madde için önce hangi dosyanın değişeceği, nedeni ve olası yan etkileri açıklanır; yalnızca maddeyi işaretleyip «Onayla»ya bastığınızda ve yönetici parolasını girdiğinizde işlem yapar. Değişiklikten önce otomatik yedek alır, istediğiniz zaman tek tıkla geri yükleyebilirsiniz.
+3. **Listelediği uyarı maddeleriyle ilgilenin.** SSH ile parolayla giriş, disk şifreleme ve sıkı güvenlik duvarı kuralları yalnızca uyarı olarak gösterilir; sizin yerinize değiştirilmez, kararı kendiniz vermelisiniz (örneğin bir sunucuda yalnızca anahtarla girişe geçin).
+
+Bu adımlar tamamlanınca risk belirgin biçimde azalır, ancak tam güvenlik garanti edilemez; sonrasında da düzenli olarak güncelleyin. Komut satırı: `pomelo-doctor --hardening`.
+
+<!--if rpm-->
+**SELinux hakkında**: Kurulumdan önce `semanage` komutunun var olduğundan emin olun (`command -v semanage`; yoksa `sudo dnf install policycoreutils-python-utils` çalıştırın).
+Pomelo oturum açma ekranı kurulurken doğru güvenlik etiketlerini ayarlamak için bu komut kullanılır.
+<!--endif-->
+
+**Yükseltme**: Yeni sürümün kurulum paketini indirin ve aynı komutla kurun; tüm ayarlarınız korunur.
+
+Kurulum paketindeki «開發用» (geliştirme) klasörü, Pomelo için program yazarken kullanılan başlık dosyası paketini (libpomelo-dev) içerir; normal kullanım için kurmanız gerekmez.
+
+## 3. İlk Oturum Açma
+
+### Eski oturum açma ekranını kullanma
+
+Önce oturumu kapatın, sonra oturum açma ekranında «Pomelo» oturumunu seçin:
+
+- **GDM** ({{預設登入畫面}} için varsayılan): kullanıcı adınıza tıklayın, sonra sağ alttaki dişli simgesine tıklayın, «Pomelo»yu seçin ve parolanızı girin.
+- **LightDM, SDDM**: oturum açma ekranındaki oturum menüsünden «Pomelo»yu seçin.
+
+Oturum açma ekranı seçiminizi hatırlar; bir sonraki sefer doğrudan Pomelo açılır.
+
+### Pomelo oturum açma ekranına geçme (isteğe bağlı)
+
+Pomelo'nun kendi oturum açma ekranı vardır: büyük saat, avatar, arka plan olarak masaüstü duvar kâğıdınız; sürekli yalnızca yaklaşık 2 MB bellek kullanır. Geçmeden önce **mutlaka önce deneyin**:
+
+```
+sudo pomelo-dm-switch try      # Ctrl+Alt+F7'de denemek için bir Pomelo oturum açma ekranı açar, hiçbir ayarı değiştirmez
+sudo pomelo-dm-switch on       # sorun yoksa bundan sonra her açılışta bunu kullanır
+sudo pomelo-dm-switch off      # eskisine döner (GDM, LightDM, SDDM)
+```
+
+**Giriş yapamazsanız**:
+1. Ctrl+Alt+F3'e basın ve metin ekranından oturum açın.
+2. `sudo pomelo-dm-switch off` komutunu çalıştırın.
+3. Yeniden başlatmak için `sudo reboot` komutunu çalıştırın.
+
+Oturum açma ekranının arka planı, saati, yazı boyutu, kullanıcı listesinin gösterilip gösterilmeyeceği, otomatik oturum açma ve ekranın altındaki ileti «Sistem Ayarları → Oturum Açma Ekranı» bölümünden ayarlanır.
+
+![Pomelo oturum açma ekranı (kullanıcı listesi gösterilmiyor, arka plan gradyan, karşılama iletisi eklenmiş)](圖/07-登入畫面.png)
+
+<!--if rpm-->
+> Pomelo oturum açma ekranı, {{名稱}} üzerinde gerçek bilgisayarlarda henüz tam olarak sınanmamıştır (özellikle SELinux açıkken);
+> lütfen önce `try` ile deneyin, sorunsuz oturum açabildiğinizden emin olduktan sonra `on` kullanın.
+<!--endif-->
+<!--if debian-->
+> Pomelo oturum açma ekranı, {{名稱}} üzerinde şimdilik yalnızca sanal makinede sınanmıştır; lütfen önce `try` ile deneyin, sorunsuz oturum açabildiğinizden emin olduktan sonra `on` kullanın.
+<!--endif-->
+
+## 4. Masaüstünü Tanıma
+
+- **Menü çubuğu (ekranın en üstü)**
+  - **En soldaki Pomelo simgesi**: Bu bilgisayar hakkında, Sistem Ayarları, ekranı kilitle, uyku, kapat vb.
+    - Bu menüyü kendiniz düzenleyebilirsiniz: simgeye sağ tıklayın → «Menüyü Düzenle…».
+    - Sık kullandığınız programları, web sitelerini veya komutları ekleyebilirsiniz.
+  - **Geçerli programın adı**: Tıklayınca pencereyi küçültebilir, büyütebilir veya kapatabilirsiniz.
+  - **Sağdaki durum alanı**: giriş yöntemi (注/EN), harici aygıtlar, ağ, ses düzeyi, pil, saat, Denetim Merkezi.
+    - Denetim Merkezi ile Wi-Fi, Bluetooth, koyu mod ve rahatsız etme modunu hızla değiştirebilir, parlaklığı ve ses düzeyini ayarlayabilirsiniz.
+    - Arka planda çalışan programların (örneğin Telegram, Nextcloud, Slack, Discord) simgeleri de buradadır: sol tık genellikle programı açar, sağ tık menüsünü açar.
+- **Dock (ekranın en altı)**
+  - Sabitlenmiş programlar ile çalışan programlar burada durur.
+  - Bir simgeye sağ tıklayarak Dock'ta tutabilir veya kaldırabilirsiniz.
+  - **Sürükleme**: Dock'a sabitlenmiş programları sola ve sağa sürükleyip yerlerini değiştirebilirsiniz (diğer simgeler yer açar); Dock'un dışına sürükleyip (simgenin köşesinde kırmızı bir çarpı belirir) bıraktığınızda Dock'tan kaldırılır.
+    Sabitlenmemiş çalışan programlar ile çöp kutusu sürüklenemez. Programları başlatıcıdan veya «Sistem Ayarları → Uygulama Menüsü»nden de Dock'a sürükleyebilirsiniz.
+  - En sağda çöp kutusu bulunur.
+- **Başlatıcı (Super+A)**
+  - Tüm programları listeler, arama yapılabilir (yazarken tüm kategorilerde aranır).
+  - Üstte kategori sekmeleri vardır: **Tümü, Yardımcı Programlar, Ofis, Belgeler, Eğlence, Üretkenlik, Diğer** (programı olmayan kategoriler gösterilmez). Fareyle tıklayın ya da Tab / Shift+Tab ile geçin.
+    Programlar kendi türlerine göre otomatik sınıflandırılır (örneğin hesap tabloları ve sunumlar Ofis'e; kelime işlemci, metin düzenleyici ve PDF okuma Belgeler'e; ses-görüntü ve resimler Eğlence'ye;
+    tarayıcı, yardımcı, konteynerler ve sanal makineler Üretkenlik'e; dosyalar, terminal, yazılım merkezi ve hesap makinesi Yardımcı Programlar'a; çeşitli ayar sayfaları Diğer'e girer).
+  - Sınıflandırma beğenilmezse: simgeye sağ tıklayıp alttaki kategori listesinden birini seçin (yanına onay işareti konur, bir sonraki açılışta da korunur); «Otomatik»i seçmek eski hâle döndürür.
+  - Simgeye sağ tıklayın → «Düzenle…» ile adı, simgeyi değiştirebilir veya programı listeden gizleyebilirsiniz.
+  - **Sürükleme**: simgeyi üstteki kategori sekmesine sürüklerseniz (sekme parlar) kategorisi değişir; bir kategori sekmesi içinde başka bir yere sürüklerseniz (bir ekleme çizgisi belirir) sıra değişir,
+    bu da bir sonraki açılışta korunur; sürüklerken altta beliren Dock satırına (yalnızca sürüklerken görünür) bırakırsanız Dock'ta tutulur. Sürüklemeden doğrudan bırakmak programı açar. Esc sürüklemeyi iptal eder.
+    «Tümü» sekmesinde ve yazarak aramada programlar ada göre sıralanır, sırası değiştirilemez.
+  - Sağ tık menüsü: Aç, Dock'ta tut / Dock'tan kaldır, Düzenle…, Menüden gizle, Sil… (yalnızca kendi eklediğiniz programlar için; sistemin sağladığı programlar gridir, «Menüden gizle»yi kullanın), kategorilere taşıma.
+    Boş yere sağ tık: «Uygulama veya komut ekle…», «Uygulama menüsünü düzenle…» (doğrudan Sistem Ayarları'ndaki ilgili sayfayı açar).
+- **Arama (Super+Boşluk)**
+  - Yazarak programları, dosyaları, komutları bulabilir, doğrudan matematik işlemleri de yapabilirsiniz.
+  - Bir soru yazdıktan sonra «Yardımcıya sor»u seçerseniz soru Pomi'ye iletilir.
+- **Masaüstü (duvar kâğıdının üstü)**
+  - Sağ tıkla arka plan resmini değiştirebilir, görünümü, masaüstü ile Dock'u, ekran ayarlarını düzenleyebilir veya terminali ve Sistem Ayarları'nı açabilirsiniz.
+- **Pencereler**
+  - Küçült, büyüt, kapat düğmeleri sağ üsttedir. Sola almak için: «Sistem Ayarları → Görünüm → Pencere düğmelerinin konumu».
+  - Başlık çubuğuna çift tıklamak pencereyi büyütür veya eski boyutuna döndürür.
+  - Super+Tab tüm pencereleri gösterir.
+
+Super, klavyedeki Windows tuşudur.
+
+![Sol üstteki Pomelo menüsü](圖/02-Pomelo選單.png)　![Denetim Merkezi](圖/05-控制中心.png)
+
+Solda: sol üstteki Pomelo menüsü. Sağda: Denetim Merkezi.
+
+![Başlatıcı (Super+A): bir simgeye sağ tıklayarak düzenleyebilirsiniz](圖/03-啟動器.png)
+
+![Arama (Super+Boşluk): bulunamazsa doğrudan Pomi'ye sorabilirsiniz](圖/04-搜尋.png)
+
+### Birden çok masaüstü (sanal masaüstleri)
+
+Pomelo varsayılan olarak **4 masaüstü** ile gelir («Sistem Ayarları → Birden çok masaüstü»nden 2～10 arasında değiştirilebilir). Her masaüstünün kendi pencere kümesi vardır; geçiş yaparken yalnızca o masaüstünün pencereleri görünür;
+menü çubuğu, Dock, duvar kâğıdı, Pomi ve bildirimler her masaüstünde bulunur. Pencerelerin büyütülmüş durumu, tam ekranı ve konumu her masaüstünde ayrı korunur; her masaüstü ayrıca en son hangi pencereyi kullandığınızı da hatırlar.
+
+- **Hangi masaüstünde olduğunuzu görme**: menü çubuğunun ortasında bir sıra küçük nokta vardır (uzun olan geçerli masaüstüdür). Geçmek için noktaya tıklayın; noktaların üzerinde fare tekerleğini çevirmek önceki / sonraki masaüstüne geçirir; en soldaki küçük kareye tıklamak «Masaüstlerine genel bakış»ı açar; sağ tık masaüstü listesini gösterir.
+- **Yeni açılan pencereler** geçerli masaüstünde görünür (iletişim kutuları ana pencereleriyle birlikte). Ayarlardan «Aynı programın pencereleriyle aynı masaüstüne koy» seçilebilir.
+- **Geçiş animasyonu**: eski ve yeni masaüstlerinin pencereleri yaklaşık 0,2 saniyede sağa-sola kayar; başınız dönüyorsa veya bilgisayar yavaşsa ayarlardan kapatılabilir.
+- **Dock**: varsayılan olarak yalnızca geçerli masaüstünün pencerelerini gösterir (ve çalışıyor diye işaretler); ayarlarda «Dock tüm masaüstlerinin pencerelerini gösterir» açılırsa, başka masaüstündeki bir programa tıklamak otomatik olarak oraya geçirir.
+  Dock simgesine sağ tıklayıp pencerelerini «Masaüstü N'e taşı» veya «Tüm masaüstlerinde göster» yapabilirsiniz.
+- **Alt+Tab** varsayılan olarak yalnızca geçerli masaüstünün pencereleri arasında geçiş yapar; ayarlarda «Alt+Tab diğer masaüstlerindeki pencerelere de geçer» açılırsa onlara da geçer.
+
+| Tuşlar veya hareket | İşlev |
+|---|---|
+| Ctrl+Alt+← ／ Ctrl+Alt+→ | Önceki ／ sonraki masaüstüne geç (baştan sona dönmez) |
+| Super+1～9 | Doğrudan 1～9. masaüstüne atla |
+| Super+Alt+1～9 | Geçerli pencereyi o masaüstüne taşı (varsayılan olarak siz de onunla gidersiniz; ayarlardan eski masaüstünde kalacak şekilde değiştirilebilir) |
+| Ctrl+Alt+Shift+← ／ → | Geçerli pencereyi önceki ／ sonraki masaüstüne taşı |
+| Super+Tab, Super+E veya Ctrl+Alt+↑ | Masaüstlerine genel bakış (bir kez daha basın veya Esc ile çıkın) |
+| Dokunmatik yüzeyde üç veya dört parmakla sola-sağa kaydırma | Parmaklarınızı izleyerek masaüstü değiştirir; üç parmakla yukarı kaydırmak masaüstlerine genel bakışı açar |
+| Pencere başlığına sağ tık | «Masaüstü 1／2／3…'e taşı» (geçerli olan işaretlidir, seçilemez), «Yeni masaüstüne taşı», «Tüm masaüstlerinde göster», «Pencereyi Kapat» |
+
+> Pencereyi masaüstüne taşımak için Super+**Alt**+rakam kullanılır, Super+Shift+rakam değil: Super+Shift+3／4／5 zaten ekran görüntüsü kısayollarıdır.
+> Terminalin eski «Super+1～9 ile n. sekmeye atla» kısayolunun yerini masaüstü geçişi aldı; sekmeler için Ctrl+Tab, Ctrl+PageUp／PageDown kullanın veya doğrudan sekmeye tıklayın.
+
+**Masaüstlerine genel bakış**: her masaüstü küçük bir masaüstü olarak çizilir, içinde pencerelerin canlı küçültülmüş görüntüleri bulunur (durağan resim değil; video ve terminal hareket etmeye devam eder); geçerli masaüstü mavi bir çerçeveyle gösterilir.
+Küçük bir masaüstüne tıklayarak ona geçin; bir pencerenin küçük resmine tıklayarak bulunduğu masaüstüne geçip onu öne getirin; pencerenin küçük resmini başka bir masaüstüne **sürükleyip** bırakarak oraya taşıyın;
+alttaki «Masaüstü ekle» düğmesi yeni masaüstü ekler (en çok 10); küçük masaüstüne sağ tıklayıp «Bu masaüstünü kapat»ı seçebilirsiniz (önce boş olmalı; sonraki masaüstleri öne kayar); pencere küçük resmine sağ tık «Masaüstüne taşı» menüsünü açar.
+Yön tuşları＋Enter ve 1～9 rakam tuşlarıyla da seçilebilir; Esc ile çıkılır.
+
+**Yardımcıya** konuşarak veya yazarak söyleyebilirsiniz: «İkinci masaüstüne geç», «Bu pencereyi üçüncü masaüstüne taşı», «Şu an kaçıncı masaüstündeyim», «Sonraki masaüstü», «Tüm masaüstlerini göster», «Masaüstü ekle», «Bu pencereyi tüm masaüstlerinde göster».
+
+**Komut satırı** (betik yazmak için): `pomelo-msg workspace goto 2`, `next`, `prev`, `move 3` (pencere sizinle gelir; `--stay` eklerseniz gelmez), `stick`／`unstick`／`toggle-stick`, `add`, `remove N`, `current` (geçerli masaüstünü yazdırır), `count`; `pomelo-msg overview` masaüstlerine genel bakışı açıp kapatır.
+Masaüstü numaraları 1'den başlar. X11 programları için (örneğin wmctrl, xdotool) Pomelo, EWMH standardına uygun olarak `_NET_NUMBER_OF_DESKTOPS`, `_NET_CURRENT_DESKTOP`, `_NET_WM_DESKTOP` (0xFFFFFFFF = tüm masaüstleri), `_NET_DESKTOP_NAMES` değerlerini de sağlar,
+bu nedenle `wmctrl -s 1`, `wmctrl -r :ACTIVE: -t 2` gibi komutlar eskisi gibi çalışır.
+
+**Birden çok ekran**: tüm ekranlar masaüstünü birlikte değiştirir (her ekranda aynı masaüstü numarası gösterilir). Masaüstlerine genel bakış, fare imlecinin bulunduğu ekranda gösterilir.
+**Yeniden oturum açıldığında veya yeniden başlatıldığında** pencerelerin masaüstleri geri yüklenmez (pencereler zaten kapanır); oturum boyunca pencerenin masaüstü hatırlanır. Eski X11 pencere yöneticisi (pomelo-wm) birden çok masaüstünü desteklemez.
+
+## 5. Sık Kullanılan Kısayollar
+
+| Tuş | İşlev |
+|---|---|
+| Super+Boşluk | Arama (programlar, dosyalar, komutlar; Çince yazılabilir) |
+| Super+A | Başlatıcı (tüm programlar) |
+| Super+Tab | Masaüstlerine genel bakış (tüm masaüstleri ve pencereler, yukarıdaki «Birden çok masaüstü»ne bakın) |
+| Ctrl+Alt+← ／ → | Önceki ／ sonraki masaüstüne geç (Super+1～9 doğrudan atlar, Super+Alt+1～9 pencereyi taşır) |
+| Alt+Tab | Pencere değiştir (varsayılan olarak yalnızca geçerli masaüstünde) |
+| Super+Return | Terminal |
+| Super+Q | Pencereyi kapat |
+| Super+M | Simge durumuna küçült |
+| Super+↑ ／ Super+↓ | Büyüt ／ eski boyutuna döndür |
+| Super+← ／ Super+→ | Sol ／ sağ yarıya yapıştır |
+| Super+Ctrl+F | Tam ekran |
+| Super+L | Ekranı kilitle (ekranda yalnızca koyu zemin kalıp parola kutusu yoksa herhangi bir tuşa basın, görünür) |
+| Super+Shift+Space | Yardımcı Pomi'yi çağır |
+| Super+Shift+V | Pomi ile konuşarak iletişim (konuşma bitince otomatik gönderilir) |
+| Super+Shift+3 | Tüm ekranın görüntüsünü al («Resimler»e kaydedilir) |
+| Super+Shift+4 | Sürükleyerek seçilen alanın görüntüsünü al (Boşluk tuşu pencere seçmeye geçirir) |
+| Super+Shift+5 | Ekran görüntüsü ve kayıt araç çubuğu |
+| Ekran görüntüsü alırken ayrıca Ctrl | Yalnızca panoya kopyalar, dosyaya kaydetmez |
+| Klavyedeki oynat／duraklat, önceki, sonraki tuşları | Medya oynatıcıyı denetler |
+| Klavyedeki hesap makinesi tuşu | Hesap makinesini açar |
+| Super+Shift+R | Pomelo'yu yeniden başlat (menü çubuğunda veya Dock'ta sorun olduğunda) |
+| Super+Shift+Q | Oturumu kapat |
+
+**Terminal**: Ctrl+Shift+C／Ctrl+Shift+V kopyalama ve yapıştırma (metni seçtikten sonra doğrudan fare orta tuşuyla da yapıştırılabilir), Ctrl+Shift+T yeni sekme,
+Ctrl+Shift+N yeni pencere, Ctrl+Shift+artı／eksi／0 yazıyı büyütme ve küçültme, Ctrl+Shift+K ekranı temizleme. Sağ tık menüsünde yukarıdakilerin hepsi vardır,
+ayrıca geçerli klasörü dosya yöneticisinde açabilirsiniz; seçilen şey bir adresse bağlantıyı doğrudan açabilirsiniz. Terminaldeki bir program (örneğin vim, htop) fareyi kendisi kullanıyorsa,
+sağ tık o programa verilir; bu durumda Shift tuşuna basılı tutarak sağ tıklamak terminalin menüsünü açar.
+
+## 6. Sistem Ayarları
+
+Sol üstteki Pomelo menüsünden →«Sistem Ayarları…» ile açın (masaüstünde sağ tıklayarak da açılır). Ayar programındaki metin alanlarında (Wi-Fi parolası, adres, ad…)
+Ctrl+C／Ctrl+V ile kopyalayıp yapıştırabilirsiniz; sağ tık menüsünde Kes, Kopyala, Yapıştır, Tümünü temizle vardır (parola alanına yalnızca yapıştırılabilir). İçerik şöyledir:
+
+![Sistem Ayarları](圖/06-系統設定.png)
+
+
+- **Genel**: bu bilgisayar hakkında, yazılım güncelleme, depolama, tarih ve saat, aygıt yöneticisi.
+- **Sistem Doktoru (eski adıyla sağlık denetimi)**: tüm bilgisayarı tek seferde denetleme, geçmiş eğilimleri görme, yavaşlamanın nedenini teşhis etme, güvenliğe genel bakış (aşağıdaki «Sistem Doktoru ve sağlık denetimi»ne bakın). «Sağlık Denetimi» sayfası Sistem Doktoru'na katılmıştır; Sistem Ayarları'ndaki girişi doğrudan onu açar.
+- **Görünüm**: koyu mod, vurgu rengi, yazı boyutu, pencere düğmelerinin konumu, pencere gölgeleri ve animasyonlar.
+  - «Pencere gölgeleri ve animasyonlar» yerleşiktir: 0.35'ten itibaren Pomelo'nun ekran çekirdeği (pomelo-compositor) doğrudan çizer; pencerelerde yumuşak gölgeler ve yuvarlak köşeler vardır,
+    pencere ve menü açılıp kapanırken solarak belirir ve kaybolur; hep açıktır, picom kurmaya gerek yoktur.
+    Burada bir anahtar yalnızca eski X11 yolunda (pomelo-wm; örneğin başka bir oturum yöneticisi veya startx ile) bulunur: ilk açıldığında
+    picom kurulur (parola girmeniz gerekir); kendiniz ayarlamak isterseniz `/usr/share/pomelo/picom.conf` dosyasını `~/.config/pomelo/picom.conf` olarak kopyalayıp düzenleyin.
+<!--if rocky-->
+    Rocky 9'da picom paketi yoktur (EPEL'de de yok), eski X11 yolunda açılamaz; varsayılan pomelo-compositor'da gölgeler ve animasyonlar yine vardır.
+<!--endif-->
+- **Duvar kâğıdı, masaüstü ve Dock, menü çubuğu** (sol üstteki Pomelo menüsünü düzenlemek dahil).
+- **Ekran**: çözünürlük, döndürme, birden çok ekranın dizilimi. Değişiklikten sonra 15 saniye içinde «Koru»ya basmazsanız otomatik olarak geri alınır.
+  - **Harici ekran**: oturum açıkken takılınca hemen yanar: daha önce ayarlanmışsa hatırlanan dizilim kullanılır, ayarlanmamışsa ana ekranın yanına konur (sağ doluysa sola, üste, alta).
+    Çıkarıldığında o ekrandaki pencereler ana ekrana geri taşınır.
+  - Her ekranın üstünde menü çubuğu vardır; Dock normalde ana ekrandadır, fareyi başka bir ekranın en altına götürürseniz Dock oraya taşınır.
+- **Arama**, **Uygulama Menüsü** (başlatıcıda ve aramada görünen programları düzenleme, kullanımı aşağıda), **Yardımcı**, **Bildirimler**.
+  - **Uygulama Menüsü**: solda kategoriler (Tümü, Yardımcı Programlar, Ofis, Belgeler, Eğlence, Üretkenlik, Diğer, Gizli; her birinde program sayısı yazar), sağda o kategorinin programları,
+    sağ üstte **liste** veya **simge** görünümü arasında geçiş, sol üstte arama, en alttaki **Dock** bölümü ise Dock'a şu an sabitlenmiş programlardır. Hepsi **sürükleyerek** yapılabilir:
+    - Programı soldaki kategoriye sürükleyin → kategorisi değişir («Gizli»ye sürüklemek menüden gizlemektir; «Gizli»den kategoriye sürüklemek gizliliği kaldırıp o kategoriye koymaktır).
+    - Aynı kategori içinde başka bir yere sürükleyin (mavi ekleme çizgisi belirir) → sıra değişir, başlatıcının kategori sekmeleri de bu sırayı izler; sıralanmamış olanlar sonda ada göre gelir.
+    - En alttaki Dock bölümüne sürükleyin → Dock'ta tutulur; Dock bölümünde sola-sağa sürükleyin → yer değişir; Dock bölümünden dışarı sürükleyin → Dock'tan kaldırılır. Dock hemen değişir.
+    - Sürüklerken imleci izleyen yarı saydam bir simge, parlayan bir hedef, bir ekleme çizgisi ve bırakınca ne olacağını söyleyen küçük bir etiket vardır; Esc iptal eder.
+    - **Sağ tık** (program üzerinde): Aç, Düzenle… (Enter), Yeniden adlandır… (F2), Özel program olarak kopyala, Dock'ta tut / Dock'tan kaldır, Menüden gizle / Gizliliği kaldır,
+      kategorilere taşı (geçerli olan işaretlidir), Sistem varsayılanına döndür (yalnızca sistem programı değiştirildiyse), Sil… (Delete; yalnızca kendi eklediğiniz programlar silinebilir, önce onay istenir ve Dock'taki, kategorideki, sıradaki ayarları da temizlenir;
+      sistemin sağladığı programlar gridir, bunun yerine «Menüden gizle»yi kullanın).
+      Boş yerde: Uygulama veya komut ekle… (Ctrl+N), Gizli programları göster, Tümünü geri al… (tüm programların adı, simgesi, gizliliği, kategorisi ve sırası sistem varsayılanına döner; kendi eklediğiniz programlara ve Dock'a dokunulmaz).
+      Soldaki kategoride: ada göre sırala (özel sırayı temizler); «Gizli»de: Tümünün gizliliğini kaldır. Dock bölümünde: sola taşı, sağa taşı, Dock'tan kaldır, varsayılan Dock'a döndür, Dock'u boşalt.
+    - **Klavye**: yön tuşları seçimi taşır, Home／End, Enter düzenler, F2 yeniden adlandırır, Delete gizler (kendi eklediğiniz programda siler, önce onay ister), Ctrl+N ekler, Esc sürüklemeyi veya seçimi iptal eder.
+    - **Ekleme**: sağ üstteki «Ekle…» veya Ctrl+N; ad, komut (zorunlu), açıklama, simge, kategori, «Başlatıcı sekmesi», terminalde çalışıp çalışmayacağı girilir; kaydedildikten sonra program başlatıcıda ve aramada görünür.
+      Kendi eklediğiniz programlar `~/.local/share/applications/pomelo-custom-*.desktop` dosyasında saklanır (`X-Pomelo-Custom=true` işaretiyle); ad ve komut boş olamaz, satır sonu gibi denetim karakterleri içeremez.
+      Sistem programını değiştirmek (ad, gizleme, kategori…) yalnızca kendi klasörünüze bir kopya koyar, sistemin dosyalarına dokunmaz; «Geri al» o kopyayı silmektir.
+    - Şu an yalnızca yukarıdaki altı kategori vardır; yeni kategori tanımlanamaz.
+    - `~/.config/pomelo/settings.conf` içinde saklanır: `launcher.cat.<program kimliği>` (kategori 0～5; yoksa otomatik), `launcher.order.<0～5>` (o kategorinin program kimlikleri, virgülle ayrılmış, öne sıralanır),
+      `dock.apps` (Dock'a sabitlenen programlar; hepsi kaldırılırsa `-` yazılır), `appmenu.grid` (1 = simge görünümü).
+- **Ses**, **Kamera** (web kamerası), **Klavye**, **Fare ve İz Çubuğu**, **Ekran Süresi**.
+- **Kullanıcılar ve Gruplar**, **Oturum Açma Ekranı**, **Yazıcılar ve Tarayıcılar**, **Ağ**, **Bluetooth**, **Güç**.
+
+Yönetici yetkisi gerektiren ayarlarda parola penceresi açılır.
+
+![Görünüm: koyu mod, vurgu rengi, yazı boyutu, pencere düğmelerinin konumu](圖/11-外觀.png)
+
+### Ağ, kurumsal Wi-Fi ve VPN
+
+Sistem Ayarları →«Ağ»: üstte ağ kartları (kablolu, Wi-Fi), altta sırayla VPN'ler ve yakındaki Wi-Fi ağları; her öğenin sağ tık menüsü vardır (ağ kartı: Ayrıntılar; Wi-Fi: Bağlan, Bu ağı unut; VPN: Bağlan／Bağlantıyı kes, Otomatik Bağlan, Düzenle, Sil).
+
+- **Kurumsal Wi-Fi (WPA-Enterprise)**: listede «Kurumsal» işareti olan ve altında 802.1X yazan ağlar; şirket veya okul hesabınızla oturum açarsınız. İlk tıklamada ayar sayfası açılır:
+  EAP yöntemi (PEAP veya TTLS), 2. aşama kimlik doğrulaması (MSCHAPv2 veya PAP), kimlik, parola, anonim kimlik (isteğe bağlı) ve sunucu sertifikası (CA) —
+  ağ yöneticisinin verdiği sertifika dosyasını seçmek en güvenlisidir; «Doğrulama»yı seçerseniz başkaları bu ağı taklit edip parolanızı çalabilir; ekranda kırmızı bir uyarı gösterilir ve Bağlan'a basınca bir kez daha sorulur.
+  Bağlanılamazsa (örneğin parola yanlış yazıldıysa) yanlış ayar bırakılmaz, düzelttikten sonra doğrudan yeniden denenebilir.
+- **VPN**: WireGuard ve OpenVPN desteklenir (L2TP, PPTP, IPsec desteklenmez; NetworkManager'da zaten bulunan bu tür VPN'ler yine listelenir, bağlanılabilir, bağlantısı kesilebilir, silinebilir).
+  - **İçe aktarma**: «WireGuard yapılandırmasını içe aktar»a basıp `.conf` dosyasını ya da «OpenVPN yapılandırmasını içe aktar»a basıp `.ovpn` dosyasını seçin (X11 oturumunda dosyayı doğrudan pencereye de sürükleyebilirsiniz).
+    İçe aktarınca bu VPN'in ayar sayfası otomatik açılır.
+  - **Ayar sayfası**: üstteki büyük düğme bağlanır／bağlantıyı keser; «Otomatik Bağlan»; «Bağlıyken tüm trafiği VPN üzerinden gönder» (kapalıysa yalnızca VPN iç ağının trafiği VPN'den gider;
+    WireGuard'da tüm trafiğin yönlendirilmesi için yapılandırma dosyasındaki AllowedIPs içinde 0.0.0.0/0 bulunmalıdır); ad ve DNS; OpenVPN kullanıcı adı ve parola istiyorsa «Kullanıcı adı ve parola»ya girin.
+    «Parolayı hatırla» açıksa parola saklanır; hatırlanmazsa her bağlanışta yeniden girmeniz gerekir.
+  - **Parolaların işlenmesi**: VPN ve kurumsal Wi-Fi parolaları komut parametrelerinde görünmez (`ps` ile görülmez): saklananlar nmcli düzenleyicisinin standart girdisinden verilir,
+    yalnızca bağlanmak için kullanılanlar 0600 izinli geçici bir dosyadan verilir (`$XDG_RUNTIME_DIR` içinde, işi bitince silinir). Virgül veya ters eğik çizgi içeren OpenVPN parolası hatırlanamaz (nmcli biçim kısıtı); «Parolayı hatırla»yı kapatın.
+  - **Eksik paket**: OpenVPN için `network-manager-openvpn` gerekir (Fedora ve Rocky'de adı `NetworkManager-openvpn`; yalnızca temel paketi kurun, `-gnome` olanı kurmayın).
+    Kurulu değilse OpenVPN'i içe aktarma yeri «Kur» düğmesine dönüşür (yönetici yetkisiyle kurulur). WireGuard için yalnızca çekirdekte WireGuard modülü olması yeterlidir (Linux 5.6 ve üzerinin hepsinde var), ayrıca paket kurmak gerekmez.
+<!--if rocky-->
+    Rocky 9'da `NetworkManager-openvpn` ve `openvpn` EPEL'dedir; EPEL etkin değilse önce `sudo dnf install epel-release` çalıştırın.
+<!--endif-->
+
+### Sistem Doktoru ve sağlık denetimi
+
+Sağlık denetimi «Sistem Doktoru»na katılmıştır (uygulama menüsü → Sistem Doktoru; Sistem Ayarları'ndaki «Sistem Doktoru (Sağlık denetimi)», ağ ayarlarındaki «Ağı Denetle»,
+Etkinlik İzleyici'deki «Nedenini bul» ve güç sayfasındaki «Pili denetle» de onu açar). «Sağlık denetimi» sekmesinde «Şimdi denetle»ye basın; yaklaşık 20 saniye ile iki dakika arasında sekiz kategori denetlenir,
+üstte sonucu ve ilerlemeyi yazan bir durum kartı, altında her kategori için bir kart bulunur; kırmızı işlem gerektirir, turuncu dikkat edilmesi önerilendir; her maddede neyin bulunduğunu, neden önemli olduğunu ve ne yapılması önerildiğini görmek için kartı açın.
+Her tam denetim geçmişe kaydedilir; «Eğilim» sekmesinde seyri ve tahmini görürsünüz, «Tanıla» sekmesi yavaşlamanın nedenini bulur, «Güvenlik» sekmesi bağlantıları, oturum açmaları ve güvenlik duvarını gösterir.
+Komut satırı: `pomelo-doctor --check [kategoriler…] [--json] [--admin]` (eski `pomelo-system --check` ona yönlendirilir).
+
+![Sağlık denetimi: sonuç ve sekiz kategorinin durumu](圖/40-健康檢查.png)
+
+- **Ağ**: bu bilgisayardan internete kadar her adım denetlenir (ağ hizmeti → Wi-Fi anahtarı → ağ kartı → IP → yönlendirici → DNS → internet),
+  nerede koptuğu söylenir; ayrıca Wi-Fi'nin şifrelenip şifrelenmediğine, sinyal gücüne, kanalın kalabalık olup olmadığına, VPN ve proxy'ye bakılır. Ağ ayarlarındaki «Ağı Denetle» aynı denetimdir.
+- **Güvenlik**: güvenlik güncellemeleri, güvenlik duvarı, ağdan hangi hizmetlere bağlanılabildiği (veritabanı, Docker yönetim arayüzü gibi tehlikeli olanlar kırmızıyla işaretlenir),
+  SSH oturum açma ayarları, docker grubu, otomatik oturum açma, otomatik ekran kilidi, disk şifreleme, güvenli önyükleme, AppArmor／SELinux,
+  oturum açılırken otomatik çalışan programlar, şüpheli programlar (geçici klasörden çalışanlar, sistem çekirdeği gibi görünenler, bilinen madencilik programları), parola koruması olmayan SSH özel anahtarları.
+  «Bunları da denetle (yönetici parolası gerekir)»e basarsanız ayrıca şunlar denetlenir: parolasız hesaplar, eski yöntemle şifrelenmiş parolalar, parola girmeden sudo kullanma ayarları,
+  hiçbir pakete ait olmayan setuid programlar, son 24 saatte kaç başarısız SSH girişi olduğu. Bu bölüm yalnızca okur, sonuçta yalnızca bulgu (hesap adı) gösterilir, parolalar okunmaz.
+- **Sistem ve yazılım güncellemeleri**: sistem sürümünün hâlâ desteklenip desteklenmediği (desteği biterse güvenlik güncellemesi olmaz), kaç güncelleme olduğu, paket listesinin ne zamandır güncellenmediği,
+  otomatik güvenlik güncellemesinin açık olup olmadığı, yarım kalmış paket olup olmadığı, güncellemelerin tamamlanması için yeniden başlatma gerekip gerekmediği, bellenim güncellemeleri.
+- **Açılış ve sistem kararlılığı**: başlatılamayan veya sürekli yeniden başlayan hizmetler, yakın zamanda çöken programlar, disk okuma-yazma hataları, açılışın ne kadar sürdüğü ve en yavaş adımlar,
+  sistem günlüğünün çok büyük olup olmadığı, diskin dolmak üzere olup olmadığı, saatin otomatik düzeltilip düzeltilmediği.
+- **Sistem hizmetleri**: SSH, Apache, Nginx, MySQL／MariaDB, PostgreSQL, Docker, Redis, MongoDB, Samba kuruluysa
+  çalışıp çalışmadığı, dinlemesi gereken bağlantı noktalarını dinleyip dinlemediği, sürekli çöküp çökmediği; web sitesi sertifikasının ne zaman dolacağı; Docker konteynerlerinin sürekli yeniden başlayıp başlamadığı.
+  «Web sitesi açılmıyor» ise önce buraya bakın.
+- **Bilgisayar yavaşladı**: 1,5 saniye ölçüm yapılır; işlemcinin, belleğin ya da diskin yetişemediğine ve hangi programın yol açtığına bakılır; işlemcinin aşırı ısınıp hız düşürüp düşürmediği,
+  arka planda güncelleme veya dizin oluşturma yapılıp yapılmadığı, yakın zamanda bellek yetmediği için sistem tarafından zorla sonlandırılan program olup olmadığı. Etkinlik İzleyici'deki «Nedenini bul» da budur.
+- **Donanım ve sürücüler**: bu bilgisayarın işlemcisi, belleği, anakartı ve BIOS'u; ekran kartında sürücü kullanılıp kullanılmadığı (kullanılmıyorsa görüntü işlemciyle çizilir, daha yavaştır),
+  sürücüsü olmayan aygıtlar, eksik bellenim, bulunamayan ses çıkışı, sık sık başarısız olan USB bağlantısı, disk sağlığı.
+- **Pil** (dizüstü): sağlık durumu (özgün kapasitenin yüzde kaçının kaldığı), şarj-deşarj sayısı, şarj sınırı. «Güç ve Kilit Ekranı» sayfasında da «Pili denetle» vardır.
+- **Disk**: sağlık durumu ve temizlik «Depolama»dadır; buradan tıklayınca onu açar.
+
+Denetim yalnızca okur. Düzeltme yolu olan maddelerin sağında düğme bulunur (örneğin «Güvenlik duvarını aç», «Genel DNS kullan», günlük için «Yalnızca son 500 MB'ı tut»);
+basınca önce ekranın üstünde «…yapılsın mı?» diye sorulur ve ne yapılacağı anlatılır, tamam derseniz uygulanır; yönetici yetkisi gerekenlerde parola penceresi açılır.
+
+**Virüs taraması**: Sistem Doktoru'nun solundaki «Virüs Taraması» sekmesinde (Sistem Ayarları'ndaki eski virüs tarama sayfası oraya taşındı); dosya yöneticisinde bir klasöre sağ tıklayıp →«Virüs Taraması Yap…» seçebilir ya da Pomi'ye «Virüs taraması yap» diyebilirsiniz.
+Açık kaynaklı ClamAV kullanılır; ilk kullanımda kurup kurmayacağınız sorulur (program yaklaşık 30 MB, virüs tanımları yaklaşık 230 MB; kurulduktan sonra arka planda otomatik güncellenir).
+«İndirilenler»i, tüm ev klasörünü veya harici aygıtı taramayı seçebilirsiniz; tarama sırasında öncelik düşürülür, çalışan programları etkilemez; yaklaşık 1～1,5 GB bellek kullanır.
+Bulunan dosyalar «Karantina»ya alınabilir (karantina alanına taşınır, izinleri alınır, sonra geri yüklenebilir) ya da karantinadan kalıcı olarak silinebilir (önce onay istenir).
+ClamAV en çok Windows virüslerini bulmada başarılıdır; flash belleği veya indirilen dosyaları bir Windows bilgisayarına vermeden önce taramaya uygundur; yalnızca siz Tara'ya bastığınızda çalışır,
+arka planda sürekli izlemez, algılama oranı da ticari virüsten koruma yazılımlarından düşüktür; ek bir koruma katmanı olarak düşünün. Virüs taraması sayfası, virüs tanımlarının kaç gün önce güncellendiğini gösterir;
+bir haftayı geçerse uyarır, «Virüs tanımlarını güncelle» hemen günceller.
+
+**Paket listesi (SBOM)**: Sistem Doktoru'nun solundaki «Paketler ve güvenlik açıkları» sekmesinde (Sistem Ayarları'ndaki eski paket listesi sayfası oraya taşındı). Liste bu bilgisayarda hangi paketlerin kurulu olduğunu gösterir — ad, sürüm, lisans, tek cümlelik açıklama;
+aranabilir; «Dışa Aktar» CycloneDX 1.5 JSON'unu (güvenlik araçlarında ve denetimlerde sık kullanılan standart biçim) ya da CSV'yi «İndirilenler» klasörüne kaydeder.
+Kurulu paketlerde bilinen güvenlik açığı (CVE) olup olmadığını öğrenmek için «Güvenlik açığı verisini indir»e basın: dağıtımın kendi yayımladığı güvenlik açığı listesi bütün olarak bu bilgisayara indirilir
+(Ubuntu yaklaşık 11 MB, Debian yaklaşık 6 MB, Rocky yaklaşık 6 MB), eşleştirme yerelde yapılır, paket listeniz yüklenmez; verileri sonra güncellemek isterseniz yeniden basın,
+bir haftayı geçince uyarılırsınız. Eşleştirme sonucu iki türlüdür: **kurulabilir güncelleme var** (kırmızı ışık) düzeltmenin çıktığı ve yazılım güncellemesini kurmanız gerektiği anlamına gelir; **dağıtım henüz düzeltme yayımlamadı**
+(mavi ışık) çoğunlukla düşük riskli veya hâlâ değerlendirilen sorunlardır, düzeltme çıkınca yazılım güncellemelerinde görünür. Bir pakete girerek her CVE'nin önem derecesini, açıklamasını, düzeltme sürümünü görebilirsiniz;
+«Ayrıntılar» dağıtımın güvenlik açığı sayfasını açar. Güvenlik denetimine bir de «Bilinen açıklar» maddesi eklenir. Terminal: `pomelo-system --sbom` (metin),
+`--sbom --json` (CycloneDX), `--sbom --csv`, `--sbom --update` (güvenlik açığı verisini güncelle).
+<!--if fedora-->
+Fedora'nın paket başına herkese açık güvenlik açığı verisi yoktur; burada dnf'nin güncelleme bilgisiyle eşleştirme yapılır ve yalnızca düzeltmesi çıkmış açıklar listelenebilir.
+<!--endif-->
+<!--if rocky-->
+Rocky'de ClamAV'ı kurabilmek için önce EPEL yazılım deposunu etkinleştirmek gerekir (`sudo dnf install epel-release`).
+<!--endif-->
+
+Terminalde de denetleyebilirsiniz: `pomelo-system --check` (tümü), `pomelo-system --check network security` (yalnızca belirli kategoriler),
+`--json` eklenirse programların okuması için çıktı verir.
+
+### Ekran Koruyucu
+
+Bir süre boşta kalındığında Pomelo ekranı bir görüntüyle kapatır (gizliliği korur, paneli de dinlendirir). **Sistem Ayarları → Ekran Koruyucu** (veya `pomelo-screensaver --settings` komutu) ile şunlar yapılabilir:
+
+- Açıp kapatma, «Şu kadar boşta kalınca başlat» seçimi (1, 2, 5, 10, 15, 30 dakika ya da hiçbir zaman).
+- Küçük resim ızgarasından birini seçme: **Saat** (ekranda iz kalmasın diye yavaşça hareket eder), **Fotoğraf slayt gösterisi** («Resimler» klasörü veya seçtiğiniz klasör; JPEG, PNG, WebP, GIF desteklenir, bozuk resimler otomatik atlanır),
+  **Pomi**, **Akan renkler**, **Yıldızlı gökyüzü**, **Baloncuklar**, **Metin iletisi**, **Düz siyah** ya da her seferinde **Rastgele**. Tam ekran görmek için «Önizleme»ye basın, çıkmak için herhangi bir tuşa basın.
+- Çıkarken parola istenip istenmeyeceği: varsayılan «Kilit süresini izle»; «Her zaman parola sor» seçilirse fareyi oynatınca önce kilit ekranı belirir, masaüstü görünmez.
+- Pille çalışırken başlatılmayabilir veya düz siyaha çevrilebilir; video oynatırken ve tam ekran programlarda başlamaz; farenin hafifçe titremesi (masanın sarsılması) ekran koruyucuyu kapatmaz.
+
+Boşta kalındıktan sonraki sıra: **Ekran koruyucu → ekranı kilitle → ekranı kapat → uyku**; ilk üçünün süresi hem «Güç ve Kilit Ekranı» hem «Ekran Koruyucu» sayfasında görünür,
+ayarlar birbiriyle çeliştiğinde (örneğin ekran, ekran koruyucudan önce kapanıyorsa) bir ipucu gösterilir. Komutlar: `pomelo-screensaver --preview --kind <ekran koruyucu adı>`, `--list`, `--lock-now`.
+
+Pomi'ye ayrıca «Ekran koruyucuyu başlat», «Ekran koruyucuyu fotoğraf yap», «10 dakika sonra ekran koruyucuyu başlat» diyebilirsiniz.
+
+## 7. Giriş Yöntemleri
+
+Pomelo'nun kendi giriş yöntemi vardır; kurulduktan sonra hemen kullanılır, fcitx veya ibus'u ayrıca kurmanız gerekmez.
+
+- **Giriş yöntemini／İngilizceyi değiştirme**: Shift'e bir kez hafifçe basın veya Ctrl+Boşluk'a basın. Menü çubuğunun sağında geçerli giriş yöntemi görünür (örneğin «注»), İngilizcede «英» görünür.
+- **Karakter seçme**: Zhuyin'i yazdıktan sonra Boşluk veya ↓ ile aday listesini açın. 1～9 rakamlarıyla karakter seçilir; ←→ ile vurguyu kaydırıp Enter ile de seçebilir,
+  fareyle tıklayabilir, tekerlekle sayfa çevirebilirsiniz. Aday yoksa Enter yazılanı olduğu gibi gönderir.
+- **Tam genişlik／yarım genişlik**: Shift+Boşluk.
+- **Ayar**: «Sistem Ayarları → Dil ve Giriş»: Zhuyin klavye düzenini (standart, Hsu, Eten, Pinyin…) ve sayfa başına aday sayısını seçebilirsiniz.
+
+![Zhuyin'i yazdıktan sonra ↓ ile aday listesini açın, 6'ya basınca «柚» olur](圖/10-注音輸入.png)
+
+**Diğer diller için giriş yöntemleri**: «Dil ve Giriş» içindeki «Pomelo Girişi»nde bir kez tıklamak yöntemi etkinleştirir; aynı anda birkaçını etkinleştirebilir,
+Ctrl+Shift+Boşluk ile sırayla değiştirebilir ya da menü çubuğunun sağındaki göstergeye tıklayarak seçebilirsiniz.
+- **Pinyin (Basitleştirilmiş), Cangjie, Quick, Jyutping**: ilk etkinleştirmede önce Rime motoru kurulur (terminal açılır, parola girmeniz gerekir), ardından sözlük ağdan indirilir
+  (Pinyin yaklaşık 10 MB, Jyutping yaklaşık 22 MB); indirme bitince otomatik etkinleşir; ilk yazmadan önce sözlüğün hazırlanması on küsur saniye sürer.
+- **Japonca**: Romaji yazın (örneğin nihongo), Boşluk Kanji'ye çevirir, Enter gönderir; ←→ başka bir bölüme geçer, Shift+←→ bölüm uzunluğunu ayarlar, F7 Katakana'ya çevirir.
+- **Korece**: iki sıralı (varsayılan), üç sıralı veya Romaji.
+- **Vietnamca**: Telex (varsayılan) veya VNI; örneğin Telex'te «Vieetj Nam» yazarsanız «Việt Nam» olur. Ayrıca kurmak gerekmez.
+- Henüz kendiniz seçmediyseniz, önce arayüz diline göre bir tanesi etkinleştirilir: Geleneksel Çince için Zhuyin, Basitleştirilmiş Çince için Pinyin, Hong Kong için Cangjie ve Quick, Japonca, Korece ve Vietnamca için kendi giriş yöntemleri.
+<!--if rocky-->
+- Rocky 9'da Rime motoru yoktur, bu yüzden Pinyin, Cangjie, Quick ve Jyutping kullanılamaz.
+<!--endif-->
+
+Qt programlarında (örneğin VLC, VirtualBox) da yazılabilir (0.33'ten itibaren, Qt'nin yerleşik IBus eklentisi üzerinden, ayrıca kurmak gerekmez).
+Pomelo oturum açma ekranı kullanılırken doğrudan Wayland ile görüntülenen GTK, Qt, Firefox ve Pomi Tarayıcı gibi programlarda da yazılabilir (0.40'tan itibaren), aday listesi yine metin imlecini izler;
+parola alanlarında dönüştürme otomatik olarak kapanır. Eski oturum açma ekranında GTK4 programları ibus-gtk4 adlı küçük paket üzerinden yazar (Pomi Tarayıcı kurulurken birlikte kurulur).
+
+**Kısıt**: Flatpak ve Snap sürümü programlar (örneğin yazılım mağazasından kurulan VLC) kendi yalıtılmış ortamlarına sahiptir ve henüz Pomelo giriş yöntemini kullanamaz.
+Bu programlarda Çince yazmak için şunu kullanın:
+<!--if deb-->
+Fcitx 5 (`sudo apt install fcitx5 fcitx5-chewing`), ardından «Dil ve Giriş»te giriş yöntemi çerçevesini Fcitx 5 olarak değiştirin.
+<!--endif-->
+<!--if fedora-->
+Fcitx 5 (`sudo dnf install fcitx5 fcitx5-chewing fcitx5-gtk3 fcitx5-qt5`), ardından «Dil ve Giriş»te giriş yöntemi çerçevesini Fcitx 5 olarak değiştirin.
+<!--endif-->
+<!--if rocky-->
+IBus (`sudo dnf install ibus ibus-chewing`, Chewing EPEL'dedir; Rocky 9'da Fcitx 5 yoktur), ardından «Dil ve Giriş»te giriş yöntemi çerçevesini IBus olarak değiştirin.
+<!--endif-->
+
+**Arayüz dili**:
+- «Dil ve Giriş»te değiştirilir, yeniden oturum açınca geçerli olur. Toplam 14 dil vardır: Geleneksel Çince, İngilizce, Basitleştirilmiş Çince, Japonca, Korece, Fransızca, Almanca, İspanyolca, İtalyanca, Brezilya Portekizcesi, Rusça, Vietnamca, Tayca, Endonezce.
+- Tayca arayüz için Tay yazı tipi gerekir (varsayılan Noto Sans CJK'de Tay harf biçimleri yoktur; Tay yazı tipi yoksa tüm arayüz kutucuk olur): `pomelo-desktop` kurulurken birlikte kurulması önerilir (Debian／Ubuntu'da `fonts-tlwg-loma-ttf`, Fedora／Rocky'de `google-noto-sans-thai-fonts`; `fonts-noto-core` içindeki Noto Sans Thai de olur); yalnızca tek tek paket kuranlar bunu kendileri eklesin.
+- **Metin dizgisi (0.43)**: Arapça, İbranice, Hintçe, Bengalce, Tayca ve Vietnamca HarfBuzz／FriBidi ile dizilir (bitişik yazı, ligatürler, ton ve ünlü işaretlerinin üst üste binmesi, sağdan sola sıra);
+  ilgili Noto yazı tipleri gerekir (Debian／Ubuntu'da `fonts-noto-core`, Fedora／Rocky'de `google-noto-sans-arabic-fonts`, `-hebrew-`, `-devanagari-`, `-bengali-`, `-thai-fonts`; `libpomelo0` kurulurken birlikte kurulması önerilir),
+  yazı tipi olmayan metin kutucuk olarak görünür, program çökmez. Arayüz dili Arapça veya İbranice olduğunda tüm arayüz sağdan sola aynalanır (düğmeler, kenar çubukları, kaydırma çubukları, menü çubuğu ve Dock sağ-sol yer değiştirir);
+  metin düzenleyici (pomelo-edit) sağdan sola ve karışık yönlü metin düzenlemeyi destekler: her satırın yönünü ilk güçlü yönlü karakter belirler, Ctrl＋sol Shift (soldan sağa) veya Ctrl＋sağ Shift (sağdan sola) ile de değiştirilebilir, bir kez daha basmak otomatiğe döndürür; sol-sağ tuşları ekrandaki yöne göre hareket eder. Kelime işlemci, hesap tablosu ve sunum şimdilik yalnızca «doğru görüntüleme»yi garanti eder, imleç hareketi ve seçim tam değildir, terminalde sağdan sola desteği yoktur. Arayüz dili Arapça olduğunda «Dil ve Giriş» sayfasında «Doğu Arap rakamlarını kullan» anahtarı bulunur (varsayılan kapalı, 0–9 kullanılır; açılınca ekrandaki rakamlar ٠–٩ olur, dosya adlarındaki ve yollardaki rakamlar da birlikte değişir, yeniden oturum açınca geçerli olur). Ayrıntılar için `docs/多語系與文字排版.md` dosyasına bakın.
+<!--if deb-->
+- Sistemde henüz bulunmayan dil için terminal açılır ve `sudo locale-gen` ile oluşturulur.
+<!--endif-->
+<!--if rpm-->
+- Sistemde henüz bulunmayan dil için terminal açılır ve ilgili `glibc-langpack-<dil>` paketi kurulur.
+<!--endif-->
+
+## 8. Yardımcı «Pomi»
+
+Pomi, masaüstünde dolaşan küçük bir robottur; arkasında bilgisayarınızda çalışan bir yapay zekâ vardır. Söyledikleriniz ağa gönderilmez; yalnızca hava durumuna bakarken ve tarayıcıyla arama yaparken ağa bağlanılır (daha fazlasını yapabilmesini isterseniz «Çevrimiçi beyin»i kendiniz açabilirsiniz, bu bölümün sonuna bakın).
+
+- **İlk kullanım**: «Sistem Ayarları → Yardımcı»da «İndir»e basarak yapay zekâ modelini indirin.
+  - Hafif sürüm yaklaşık 1,1 GB'tır; 12 GB ve üzeri belleği olan bilgisayarlarda varsayılan olarak standart sürüm kullanılır, yaklaşık 2,5 GB.
+  - Yalnızca bir kez indirmek yeterlidir.
+- **Çağırma**: ona tıklayın, Super+Shift+Space'e basın ya da aramada bir soru yazıp «Yardımcıya sor»u seçin.
+- **Konuşarak**: balondaki giriş kutusunun sağındaki mikrofona veya Super+Shift+V'ye basıp doğrudan «Terminali aç», «Ses düzeyini 30 yap» deyin.
+  - Cümleyi bitirince bir an durun (yaklaşık bir saniye), otomatik gönderilir; erken bitirmek için mikrofona bir kez daha basın, vazgeçmek için Esc'ye basın.
+  - İlk kullanımda yardımcı ayarlarındaki «Sesli Giriş (Mikrofon)» bölümünde «İndir»e basmanız gerekir (yaklaşık 264 MB); sonrasında tamamen çevrimdışı çalışır: ses yalnızca bilgisayarınızda tanınır ve tanındıktan sonra silinir.
+  - Ayarlarda «Dene»ye basarak mikrofonu sınayabilirsiniz; ayrıca «Dinleme bitince önce giriş kutusuna koy»u seçip metni onayladıktan veya düzelttikten sonra Enter ile gönderebilirsiniz.
+  - Mandarin, Kantonca, İngilizce, Japonca, Korece desteklenir. Eş sesli yanlış sözcük duyulursa (örneğin «終端機»in «中斷劑» olarak duyulması), program adları, sık kullanılan komutlar
+    ile «Belgeler», «Masaüstü», «İndirilenler»deki dosya adları otomatik olarak düzeltilir.
+
+  ![Pomi dinliyor: giriş kutusu sesinizle birlikte oynar, konuşma bitince bir an durduğunuzda otomatik gönderilir](圖/22-小柚用說的.png)
+- **Bilgisayar denetimi**: Pomi ilk açıldığında doğrudan tıklayabileceğiniz «Güvenlik denetimi çalıştır», «Bilgisayarımı denetle», «Ağda sorun ne?», «Bilgisayarım neden yavaş?» düğmeleri vardır;
+  ayrıca «İnternete bağlanamıyorum», «Güncelleme var mı», «Açılış çok yavaş», «Web sitesi açılmıyor», «Pil sağlığı» da diyebilirsiniz. Pomi «Sağlık denetimi»nin ilgili kategorisini çalıştırır,
+  işlem gerektiren, dikkat edilmesi önerilen maddeleri ve önerileri sizin için derler; «Sağlık denetimini aç» derseniz Sistem Doktoru açılır, «Sağlık denetimi» sekmesinde düzeltme düğmelerine basabilirsiniz.
+  Denetimin kendisi önceden yazılmış bir programdır, yapay zekânın kendi uydurduğu komutlar değildir, bu yüzden sonuç tahmin değildir.
+- **Hızlı komutlar**: yaygın söyleyişler modeli beklemeden hemen yapılır. Örneğin:
+  - Program, web sitesi, dosya açma: «Terminali aç», «Tarayıcıyı aç ve Yahoo'ya git», «Belgelerdeki fiyat teklifini aç», «Yapılacaklar belgesini aç»
+  - Program kapatma, değiştirme: «Terminali kapat», «Tarayıcıyı kapat», «Firefox'a geç», «Hesap makinesini simge durumuna küçült» (aynı programın birkaç penceresi açıksa hepsi kapanır)
+  - Metin dosyasının sonuna yazı ekleme: «Yapılacaklar.txt dosyasının sonuna „süt al" ekle», «„Telefon faturasını öde"yi yapılacakların sonuna ekle»;
+    yalnızca «a belgesinin altına yazı ekle» derseniz Pomi ne ekleneceğini sorar. «Bu dosya», metin düzenleyicide şu an bakılan dosyadır.
+  - Ayar değiştirme: «Ses düzeyini 30 yap», «Koyu modu aç»
+  - Hatırlatma ve sorgulama: «10 dakika sonra bana mola vermemi hatırlat», «Bugün günlerden ne», «Taipei hava durumu»
+  - Selamlama ve basit sorular: «Merhaba», «Sen kimsin», «Hangi modelsin», «Neler yapabilirsin», «Teşekkürler»
+  - Birden çok dosya bulunursa listelenir; tıklayın veya «ikinci» deyin, açılır.
+- **Karmaşık sorular**: diğer sorulara model yanıt verir; sıradan bir bilgisayarda yaklaşık 1～5 saniye sürer.
+- **Dosya işlemleri önce size sorulur**: oluşturma, dosyanın sonuna yazı ekleme, kopyalama, taşıma ve çöp kutusuna atmadan önce her zaman bir onay penceresi açılır.
+  - Var olan dosyaların üzerine yazılmaz, doğrudan silinmez.
+  - Yazı yalnızca düz metin dosyalarının (.txt, .md gibi) sonuna eklenebilir; Word ve PDF henüz değiştirilemez. Dosyanın metin düzenleyicide kaydedilmemiş değişiklikleri varsa Pomi önce kaydetmenizi ister.
+- **Stil ve ses**: yardımcı ayarlarında şunları seçebilirsiniz:
+  - Altı renk düzeni, her birinin koyu sürümü vardır.
+  - Göz rengi, ses efektleri.
+  - Yanıtları sesli okutma. İlk seferde yaklaşık 90 MB çevrimdışı ses indirilir. Çince ses, anakara aksanlı bir kadın sesidir; Japonca ve Tayca için şimdilik çevrimdışı ses yoktur.
+
+- **Çevrimiçi beyin (isteğe bağlı, varsayılan kapalı)**: «Sistem Ayarları → Yardımcı»nın «Beyin» bölümünde «Yerel (varsayılan)»ı «Çevrimiçi»ye çevirirseniz Pomi karmaşık soruları çevrimiçi yapay zekâyla yanıtlayabilir,
+  ayrıca bilgi arayabilir, web sayfalarını okuyabilir, belirttiğiniz metin dosyalarını okuyabilir, duvar kâğıdını değiştirebilir ve (ayrıca işaretlenirse) komut çalıştırabilir.
+  - Kendi API anahtarınız olmalıdır: OpenAI uyumlu hizmetler (OpenAI, OpenRouter, Groq, DeepSeek veya kendi kurduğunuz Ollama vb.), Claude (Anthropic), Google Gemini kullanılabilir.
+    Hizmet sağlayıcının sitesine kaydolun, API anahtarı oluşturun, ödemeyi ayarlayın, sonra anahtarı ayarlardaki «API anahtarı»na yapıştırıp «Bağlantıyı sına»ya basarak doğrulayın.
+  - «Çevrimiçi»ye geçmeden önce bir açıklama gösterilir, kabul ettikten sonra etkinleşir; istediğiniz zaman yerele dönebilirsiniz. Yazdığınız sorular ve Pomi'nin yanıt verebilmek için okuduğu bilgiler (dosya adları, sistem durumu, web sayfası içeriği…)
+    seçtiğiniz hizmet sağlayıcıya gönderilir; «Terminali aç», «Ses düzeyini 30 yap» gibi sık kullanılan komutlar ise yine yalnızca bilgisayarınızda işlenir. Pomi bir dosyanın tamamını, panoyu veya ekran görüntüsünü kendiliğinden eklemez; dosyayı okumadan önce her seferinde size sorar.
+  - Anahtar yalnızca bilgisayarınızda saklanır (`~/.config/pomelo` altında, yalnızca sizin hesabınız okuyabilir). Çevrimiçi hizmetler genellikle kullanıma göre ücretlendirilir, ücreti hesabınız öder.
+  - Paket kurma, kapatma, dosya yazma, duvar kâğıdı değiştirme ve komut çalıştırma gibi işlemler, çevrimiçi yapay zekâ istese bile her zaman önce bir onay penceresi açar ve onaylayan sizsiniz.
+  - Ağa bağlanılamazsa otomatik olarak yerel modele geçilir (ayarlardan kapatılabilir). Ayrıntılar için `docs/AI小幫手.md` içindeki «Çevrimiçi beyin» bölümüne bakın.
+
+![Pomi: «bugün günlerden ne» sorusuna hemen yanıt verir; iki fiyat teklifi bulunca seçmeniz için listeler](圖/08-小柚.png)
+
+## 9. Ekran Görüntüsü ve Ekran Kaydı
+
+- **Super+Shift+3**: tüm ekran.
+- **Super+Shift+4**: seçilen alan.
+- **Super+Shift+5**: araç çubuğu (ekran görüntüsü ve kayıt).
+- **Super+Ctrl+Esc**: kaydı durdur.
+
+Ekran görüntüleri «Resimler» klasörüne, kayıtlar «Video» klasörüne kaydedilir. Ekran görüntüsünden sonra sağ altta bir küçük resim belirir, tıklayınca açılır;
+küçük resme sağ tıklayıp «Boya'da Düzenle»yi seçerseniz ok, metin ekleyebilir veya kırpabilirsiniz (10. bölümdeki «Boya»ya bakın).
+
+![Ekran görüntüsü ve kayıt araç çubuğu (Super+Shift+5)](圖/09-截圖工具.png)
+
+**Ekran kaydı**
+
+Araç çubuğunun ortasındaki kırmızı noktalı üç düğme kayıt içindir: «Tüm Ekranı Kaydet», «Pencereyi kaydet», «Seçimi Kaydet».
+
+- Pencere kaydı: kaydedilecek pencereye tıklayın. Tıkladığınız anda pencerenin bulunduğu konum ve boyut kaydedilir; kayıt sırasında pencereyi başka yere sürüklerseniz veya boyutunu değiştirirseniz görüntü onu izlemez
+  (izlemesini istiyorsanız tüm ekranı kaydedin veya sonra kurgulayın).
+- Kayıt sırasında menü çubuğunun sağ üstünde kırmızı bir sayaç vardır; tıklayınca kayıt durur. Sayaca sağ tıklayınca tam menü açılır: kaydı durdur, kaydı duraklat (sürdür),
+  kayıt klasörünü «Dosyalar»da göster, kaydı bırak ve sil. Duraklatınca sayaç turuncu olur ve durur, duraklatılan süre kayda girmez;
+  durdurulunca öncesindeki ve sonrasındaki parçalar otomatik olarak tek dosyada birleştirilir.
+- Kayıt bitince sağ altta bir küçük resim belirir (ortasında oynat düğmesi vardır); tıklayınca oynatılır; sağ tık «Aç», «Dosyalar'da göster», «Sil» seçeneklerini sunar.
+- Araç çubuğundaki «Seçenekler» ayar penceresini açar: kayıt yeri, geri sayım, mikrofon, bilgisayarın sesi, fare imleci, saniyedeki kare sayısı (15／30／60),
+  dosya biçimi (otomatik, MP4, WebM, MKV), kalite (küçük dosya, standart, yüksek); bilgisayarda web kamerası (`/dev/video*`) varsa ayrıca «Kayıt sırasında web kamerasını göster» bulunur,
+  dört köşeden (sol üst, sağ üst, sol alt, sağ alt) ve boyuttan (küçük, orta, büyük) biri seçilebilir; kamera görüntüsü kaydın köşesine bindirilir. Ayarlar hatırlanır.
+- Biçimler: MP4, H.264＋AAC'dir, WebM, VP9＋Opus'tur (özgür biçim), MKV her şeyi taşıyabilir. «Otomatik» MP4'ü seçer;
+  bilgisayardaki ffmpeg'de H.264 kodlayıcısı yoksa WebM olarak kaydedilir ve kayıt bitince bildirimle haber verilir. Seçilen biçim kullanılamıyorsa yine otomatik olarak kullanılabilir olana geçilir, doğrudan başarısız olmaz.
+- Sorun olduğunda bildirimle nedeni açıklanır: mikrofon veya kamera bulunamadı (bu seferlik o kaynak kaydedilmez, diğerleri her zamanki gibi kaydedilir), disk alanı yetersiz (kayıttan önce denetlenir;
+  kaydın ortasında dolmak üzereyse önce düzgünce kaydedilir sonra durdurulur, kaydedilen kısım korunur), ffmpeg'in beklenmedik biçimde sonlanması (o ana kadar kaydedilen korunur). Hata olduğunda 0 baytlık veya oynatılamayan dosya bırakılmaz.
+
+Kayıt için ffmpeg gerekir; bunu ayrıca kendiniz kurarsınız (Pomelo önceden kurmaz). İlk kayıtta sorulur, «Kur»a basarsanız kurulum için bir terminal açılır
+<!--if deb-->
+(`ffmpeg`; Ubuntu ve Debian sürümleri libx264 içerir, MP4 kaydedilebilir).
+<!--endif-->
+<!--if fedora-->
+(Fedora resmî deposundaki `ffmpeg-free`; libx264 yoktur, H.264 için OpenH264 kullanılır, ayrıca VP9／Opus vardır, MP4 ve WebM kaydedilebilir).
+<!--endif-->
+<!--if rocky-->
+(önce EPEL ve CRB eklenir, sonra `ffmpeg-free` kurulur; libx264 yoktur, H.264 için OpenH264 kullanılır, ayrıca VP9／Opus vardır, MP4 ve WebM kaydedilebilir).
+<!--endif-->
+
+## 10. Metin Düzenleyici, Hesap Makinesi, Takvim, Görüntü Görüntüleyici, Boya, Medya Oynatıcı ve PDF Okuyucu
+
+Bu programlar başlatıcıdadır. Dosya yöneticisinde metin dosyasına, fotoğrafa, müziğe, videoya veya PDF'ye çift tıklandığında da otomatik olarak bunlarla açılır.
+
+**Metin düzenleyici**
+
+![Metin Düzenleyici: üstte menü çubuğu ve sekmeler, solda dosya listesi](圖/15-文字編輯器.png)
+
+- Üstteki menü çubuğunda «Dosyalar», «Düzen», «Görünüm» vardır (Alt+F／E／V veya F10 ile de açılabilir, ←／→ ile menüler arasında geçilir).
+- Her dosya bir sekmededir: Ctrl+N yeni sekme, Ctrl+W kapat, Ctrl+Tab geçiş, Alt+1～9 doğrudan o numaralı sekmeye atlar. Dosya yöneticisinden başka bir metin dosyası açarsanız aynı pencereye eklenir;
+  ayrı pencere için «Dosyalar → Yeni pencere» kullanın.
+- Soldaki dosya listesi klasörlerin ağaç yapısıdır, tıklayınca açılır; sağ tıkla klasörde yeni dosya oluşturulabilir. Ctrl+B gösterir veya gizler, kenarı sürükleyerek genişlik ayarlanır.
+- Arama ve değiştirme: Ctrl+F arama (tüm eşleşmeler işaretlenir, «kaçıncı／toplam» gösterilir, Aa büyük-küçük harf duyarlıdır), F3／Shift+F3 sonraki／önceki,
+  Ctrl+H değiştirme («Değiştir» geçerli olanı, «Tümünü Değiştir» hepsini birden değiştirir; yanlış değiştirdiyseniz Ctrl+Z ile geri alın).
+- Diğer: Ctrl+A tümünü seç, Ctrl+L satıra git, Ctrl+O dosya aç (yol Tab ile tamamlanabilir), Ctrl+artı／eksi yazı tipi boyutu;
+  «Görünüm»de otomatik satır kaydırma ve satır numaraları kapatılabilir veya sabit genişlikli yazı tipine geçilebilir.
+- Big5 eski metin dosyaları otomatik olarak doğru Çince'ye dönüştürülür, kaydederken yine Big5 olarak kaydedilir; Windows satır sonlu (CRLF) dosyalar da CRLF olarak kaydedilir.
+- Dosya başka bir program tarafından değiştirilirse (örneğin Pomi'den sona yazı eklemesini istediniz), değişmemiş sekmeler otomatik olarak yeniden yüklenir, Ctrl+Z ile önceki içeriğe dönülebilir;
+  sizin tarafınızda da kaydedilmemiş değişiklik varsa altta «Kaydetmek başka yerdeki değişikliklerin üzerine yazar» uyarısı çıkar.
+
+**Hesap makinesi**
+
+![Hesap Makinesi: mühendislik modu, yazdıkça hesaplar](圖/12-計算機.png)
+
+- Tüm işlemi doğrudan klavyeden yazabilirsiniz, örneğin `12*(3+4)`; üstteki satır sonucu önceden hesaplar, Enter veya = ile onaylayın.
+- «Temel／Mühendislik» geçişi: mühendislik modunda parantez, üs, kök, trigonometrik fonksiyonlar, logaritma, faktöriyel, π vardır; sağ üstte derece mi radyan mı kullanıldığı gösterilir (DEG／RAD ile değiştirilir).
+- `200+10%` 220 olarak hesaplanır (200'ün %10'u eklenir).
+- Sağ üstteki saat simgesi hesap geçmişidir; bir kayda tıklayıp sonucu kullanabilirsiniz. Ctrl+C sonucu kopyalar, Ctrl+V işlemi yapıştırır.
+
+**Takvim**
+
+![Takvim: Çin ay takvimi, güneş terimleri ve çok günlük etkinlikler gösterilen ay görünümü; solda mini takvim ve takvim listesi](圖/45-行事曆.png)
+
+- Üstten «Ay, Hafta, Gün, Gündem» arasında geçiş yapılabilir (Ctrl+1～4), «Bugün» ve sol-sağ oklar tarihi değiştirir, soldaki mini takvimde bir tarihe tıklayınca oraya atlanır; T bugüne döner, N yeni etkinlik ekler, Ctrl+F arar.
+- Yeni etkinlik: sağ üstteki «+ Yeni», N tuşu, ay görünümünde tarih hücresine çift tıklama veya hafta／gün görünümünde doğrudan bir zaman aralığı sürükleme (bırakınca düzenleme penceresi açılır).
+  Etkinliğe yer, not, tüm gün, saat dilimi, yineleme (her gün, her hafta seçilen günler, her ay, her yıl; bitiş tarihi veya sayısı belirlenebilir), hatırlatma (etkinlikten birkaç dakika ile birkaç gün önce, birden çok tanımlanabilir) eklenebilir.
+- Var olan etkinlikler: çift tıklayarak düzenle, başka bir zamana veya güne sürükle, alt kenarı sürükleyerek süreyi ayarla, sağ tık (düzenle, kopyala, çoğalt, sil, takvim rengini değiştir).
+  Yinelenen etkinlikte önce «Yalnızca bunu» mu «Tüm etkinlikler» mi diye sorulur.
+- Solda birden çok takvim oluşturulabilir (kişisel, iş…), her birinin bir rengi vardır; daireye tıklayarak gösterilir veya gizlenir; veriler standart `.ics` dosyalarıdır ve `~/.local/share/pomelo/calendar/` altında durur,
+  dosya yöneticisinde başka yerden gelen `.ics` dosyasına (Google, Nextcloud dışa aktarımı, e-posta eki) çift tıklanırsa içe aktarma penceresi açılır.
+- Ay görünümü Tayvan'ın resmî tatillerini, telafi tatillerini ve telafi çalışma günlerini, ayrıca Çin ay takvimini ve yirmi dört güneş terimini işaretler (ayarlardan kapatılabilir); menü çubuğunun sağ üstündeki tarih ve saate tıklamak mini takvimi ve o günün etkinliklerini açar.
+- Hatırlatmalar masaüstüne oturum açıldığında arka plan programı tarafından üstlenilir; takvim penceresi kapalı olsa da bildirim çıkar, bildirime tıklayınca o etkinlik açılır; bilgisayar uykudayken veya kapalıyken kaçırılan hatırlatmalar açılışta bir kez telafi edilir.
+- Yardımcı: «Yarın öğleden sonra üçte toplantı», «Bugün neler var», «Gelecek hafta ne var». Komut satırı: `pomelo-calendar --add "başlık" --start "2026-11-20 14:00" --remind 10m`, `pomelo-calendar --list --json`.
+- İsteğe bağlı olarak CalDAV ile Nextcloud, Radicale, Synology, Fastmail gibi sunucularla eşitlenebilir (Ayarlar → CalDAV). Tam açıklama (dosya biçimi, komut satırı, tatil verisi kaynakları, eşitleme ve çakışmaların nasıl ele alındığı) için `docs/行事曆.md` dosyasına bakın.
+
+**Sistem Doktoru** (uygulama menüsü → Sistem Doktoru; Sistem Ayarları'ndaki «Sistem Doktoru (Sağlık denetimi)»; eski sağlık denetimi onun «Sağlık denetimi» sekmesine katılmıştır)
+
+- Sağlık denetimi: sekiz kategorideki (ağ, güvenlik, güncellemeler, kararlılık, hizmetler, performans, donanım, pil) bilgisayar sağlık denetiminin madde madde sonuçları ve düzeltme düğmeleri, sonuçları dışa aktarma.
+- Virüs taraması, paketler ve güvenlik açıkları: solda her biri için bir sekme vardır (Sistem Ayarları'ndaki eski virüs tarama ve paket listesi sayfaları buraya taşındı, işlevleri değişmedi).
+- Genel bakış: sağlık puanı, risk puanı, diskin tahmini kaç gün sonra dolacağı, en önemli üç şey (tek tıkla düzeltmeyle; düzeltmeden önce mutlaka size sorar); «Şimdi denetle» sekiz kategorinin tamamını çalıştırır.
+- Eğilim: disk, bellek, açılış süresi ve sağlık denetimi puanının çizgi grafikleri, 7／30／90／180 gün seçilebilir; kırmızı noktalar belirgin olarak anormal günlerdir, grafikteki noktaya tıklayarak o günün öncesinde ve sonrasında eklenen veya güncellenen paketleri, çekirdek sürüm değişikliklerini ve başarısız hizmetleri görebilirsiniz; sağ tık göstergeyi değiştirir, resim olarak kaydeder, rapor dışa aktarır. Veri 7 günden azsa veya dalgalanma çok büyükse doğrudan «Yeterli veri yok» der, rastgele tahmin yapmaz.
+- Tanıla: bilgisayar yavaşladığında «Tanılamayı başlat»a basın (yaklaşık 1 saniye); en olası nedenler, kanıtlar ve öneriler, bu bilgisayarın olağan durumuyla karşılaştırılarak listelenir; «Açılışı da çözümle»yi işaretlerseniz açılışta hangi hizmetin en yavaş olduğuna da bakılır.
+- Güvenlik: yapılacaklar listesi, ağ bağlantıları (kimin dinlediği, kimin bağlandığı), oturum açma kayıtları (başarısız, kaba kuvvet, sudo), güvenlik duvarı (etkinleştirilebilir, kapatılabilir, bir bağlantı noktasına izin verilebilir veya engellenebilir), ayarlar ve izinler tek bir risk puanında birleştirilir. Yönetici yetkisi gerektiren maddeler yalnızca «Yönetici olarak tara»ya basarsanız yapılır (salt okunur).
+- Ayarlar: örnekleme sıklığı, geçmişin kaç gün saklanacağı, bildirimler, işlem adlarının kaydedilip kaydedilmeyeceği (varsayılan kaydetmez), HTML／PDF rapor dışa aktarma (kimliksizleştirilebilir). Veriler yalnızca bu bilgisayarda durur.
+- Yardımcı: «Bilgisayar çok yavaş», «Neden bu kadar takılıyor», «Açılış yavaşladı», «Disk daha ne kadar yeter», «Bu ayki sağlık denetimi nasıl». Komut satırı: `pomelo-doctor --help`.
+- Sızma denetimi, günlük, müdahale: sonraki bölüme bakın.
+- Güvenlik Sıkılaştırma: sistemi daha güvenli bir duruma getirir. Kurulumla birlikte gelen kısım (çekirdek ağ koruması) Docker'ı, sanal makineleri ve VPN'i etkilemez; diğer maddeler (güvenlik güncellemelerinin otomatik kurulması, SSH'ta root girişine izin verilmemesi, izinlerin sıkılaştırılması, güvenlik duvarının varsayılan olarak gelen bağlantıları engellemesi vb.) «Temel» ve «Önerilir» olmak üzere iki düzeye ayrılır; her madde için önce hangi dosyanın değişeceği, nedeni ve olası yan etkileri açıkça yazılır; yalnızca maddeyi işaretleyip «Onayla»ya bastığınızda ve yönetici parolasını bir kez daha girdiğinizde işlem yapar, değişiklikten önce otomatik yedek alır, istediğiniz zaman tek tıkla geri yükleyebilirsiniz. SSH'ta parolayla girişi kapatma, disk şifreleme ve sıkı güvenlik duvarı yalnızca hatırlatılır, kararı kendiniz verirsiniz. Pomi size mevcut durumu söyleyebilir ama sizin yerinize onaylamaz. Komut satırı: `pomelo-doctor --hardening`. Tam açıklama için `docs/主機醫生.md` dosyasına bakın.
+
+### Sızma Denetimi, Günlükler ve Saldırıya Uğrandığında Yapılacaklar
+
+Sistem Doktoru'nun solundaki «Sızma denetimi», «Günlük», «Müdahale» sekmeleri «Bilgisayarım ele geçirildi mi?» ve «Ele geçirildiyse ne yapmalıyım?» sorularını yanıtlamak içindir.
+
+**Sızma denetimi**: «Denetimi başlat»a basın (yaklaşık 3～5 saniye, salt okunur, öncelik en düşüğe çekilir); şunlara bakar: sistem dosyalarının değiştirilip değiştirilmediği, bir trojanın yeniden başlatmadan sonra da hayatta kalabileceği çeşitli yerler (zamanlanmış görevler, hizmetler, kabuk başlangıç dosyaları, ld.so.preload, PAM, sudoers, SSH anahtarları, yeni eklenen hesaplar…),
+şüpheli veya gizlenmiş işlemler, olağandışı ağ bağlantıları, şüpheli çekirdek modülleri, dosya sistemindeki tuhaflıklar. Sonuç önce tek cümlelik bir bulgu ve önem derecesidir (kırmızı = yüksek, turuncu = orta, mavi = düşük);
+her madde «Neden önemli», «Kanıt», «Önerilen eylem» ve düğmelere (normal olarak işaretle, zaman çizelgesine ekle, günlükte görüntüle) açılır. «Tam denetim» tüm sistem dosyalarını doğrular (daha yavaş); «Yönetici denetimi» root ve diğer kullanıcıların bölümlerine de bakar (salt okunur, yönetici parolası sorulur).
+Haftada bir otomatik olarak hafif bir denetim yapılır, çok şüpheli bir durumda size bildirim gelir.
+
+**Bu denetimin sınırına dikkat edin**: denetim bu bilgisayarın üzerinde yapılır, yalnızca «belirti bulundu» veya «bilinen belirti bulunamadı» diyebilir, ele geçirilmediğinin garantisini vermez —
+usta bir saldırgan (örneğin çekirdek düzeyinde bir rootkit) makinenin kendisinde yapılan denetimleri aldatabilir. Ele geçirildiğinden şüphe ediyorsanız, dışarıdan temiz bir ortamla (açılış diski) bir kez daha denetleyin.
+
+**Günlük**: sistem günlüğü, oturum açma kayıtları (auth.log／secure, wtmp, btmp), çekirdek iletileri, güvenlik duvarı ve paket kayıtları tek bir yerde görülür; zamana, düzeye, hizmete, anahtar sözcüğe göre süzülebilir; 14 tür güvenlik olayı (başarısız girişler, başarılı girişler, sudo, yeni hesap, parola değişikliği, SSH anahtarı, hizmet başlatma-durdurma, çekirdek hataları, modüller, güvenlik duvarı, paketler, zamanlanmış görevler…) renk ve simgelerle işaretlenir;
+bir satıra tıklayınca ayrıştırılmış alanlar ve öncesi-sonrası görünür, sağ tıkla kopyalanabilir, bu kaynak IP'ye veya hizmete göre süzülebilir, «Olay zaman çizelgesi»ne eklenebilir veya kanıt olarak işaretlenebilir; dışa aktarılabilir (kimliksizleştirilebilir). «Olay zaman çizelgesi» işaretlediğiniz olayları tek bir zaman ekseninde sıralar, aynı kullanıcıdan, aynı kaynak IP'den veya 10 dakika içindeki ilişkili olayları otomatik bulur.
+
+**Müdahale**: bilgisayar gerçekten ele geçirildiyse bu sayfa sizi altı adımda yönlendirir: önce kapatmayın ve dosya silmeyin → ağı geçici olarak kesin (önce size sorar) → kanıt paketi oluşturun (SHA-256 ile, şifrelenebilir, parola özetleri ve özel anahtarlar olmadan) → tüm parolaları ve anahtarları değiştirin → temiz bir ortamdan yeniden kurun veya geri yükleyin → bildirin ve yardım isteyin.
+Bu sayfa yalnızca iki şey yapar: kanıtları saklamak ve ağı geçici olarak kesmek; ikisi de kendiliğinden çalıştırılmaz.
+
+Komut satırı: `pomelo-doctor --intrusion [--deep] [--json] [--brief]` (çıkış kodu 0 = bilinen belirti bulunamadı, 1 = düşük veya orta düzeyde belirti var, 2 = yüksek düzeyde belirti var),
+`pomelo-doctor --logs [--since 24h] [--security] [--unit sshd] [--grep dizge] [--json]`, `pomelo-doctor --evidence klasör`. Yardımcı ayrıca «Ele geçirildi mi» ve «Son zamanlarda kim oturum açtı» sorularını anlar.
+
+**Görüntü görüntüleyici**
+
+![Görüntü Görüntüleyici: sağ üstte yakınlaştırma, döndürme, slayt gösterisi, çöp kutusu, bilgi](圖/13-看圖.png)
+
+- PNG, JPEG, GIF ve WebP (animasyon dahil), BMP, TIFF, SVG desteklenir. Telefonla çekilmiş dikey fotoğraflar otomatik olarak düzeltilir.
+- ←／→ aynı klasördeki önceki, sonraki görüntü; tekerlek yakınlaştırır, basılı tutup sürüklemek taşır, çift tıklamak «Pencereye Sığdır» ile «Gerçek Boyut» arasında geçiş yapar.
+- F tam ekran, S slayt gösterisi, R döndürme, I fotoğraf bilgisi (çekim zamanı, kamera modeli, diyafram ve enstantane).
+- Delete çöp kutusuna atar, Ctrl+Z hemen geri alır. Sağ tık menüsünde ayrıca «Görüntüyü Kopyala», «Boya'da Düzenle», «Duvar Kağıdı Yap» vardır.
+- iPhone'un HEIC fotoğrafları, AVIF: ilk açışta ekranda «Kur» düğmesi çıkar, libheif'i kurar (yaklaşık 5 paket); kurulunca pencereye dönün, görüntü görünür.
+<!--if rpm-->
+  Fedora／Rocky'nin resmî depolarında HEVC çözücüsü yoktur (patent nedeniyle), libheif kurulsa da yalnızca AVIF görüntülenebilir; iPhone'un HEIC fotoğrafları için ayrıca
+  RPM Fusion deposunu ekleyip `libheif-freeworld` kurmak gerekir.
+<!--endif-->
+- TIFF: sistemde libtiff yoksa ekranda «Kur» düğmesi çıkar (çoğu sistemde zaten vardır). Çok sayfalı TIFF'te yalnızca ilk sayfa gösterilir.
+- SVG: yerleşik nanosvg ile çizilir, sıradan simgeler ve çizimler sorunsuzdur; SVG içindeki metin ve filtre efektleri gösterilmez.
+
+**Boya**
+
+![Boya: üstte araçlar, kalınlık, ön plan ve arka plan renkleri, palet](圖/23-繪圖.png)
+
+- Araçlar (üst sıra, parantez içinde hızlı tuşlar): seçim (S), kalem (P), fırça (B), sprey (A), silgi (E), boya kovası (F), renk seçici (I), metin (T),
+  çizgi (L), ok (W), dikdörtgen (R), yuvarlak köşeli dikdörtgen, elips (O).
+- Sol tuş ön plan rengiyle, sağ tuş arka plan rengiyle çizer; palette sol tuş ön plan rengini, sağ tuş arka plan rengini seçer; ön plan veya arka plan renk karesine (ya da en sağdaki renk çarkına) tıklayarak rengi kendiniz ayarlayabilirsiniz,
+  ayarladığınız renkler paletin sağında kalır. X ön plan ile arka plan rengini yer değiştirir, [ ve ] kalınlığı ayarlar.
+- Çizerken Shift'e basılı tutun: çizgi ve oklar 45°'nin katlarına kilitlenir, dikdörtgen ve elips kare ve daire olur. Şekiller için «Dış çizgi», «Doldur» veya «Dış çizgi ve dolgu» seçilebilir.
+- Metin: tıklayıp yazın (giriş yöntemiyle Çince de yazılabilir), Enter yeni satır, başka yere tıklamak metni yerleştirir; yazı boyutu ve kalın yazı üstten seçilir.
+- Seçim: bir alan çerçeveleyin, sürükleyerek taşıyabilir, sağ alt köşedeki kareyi çekerek büyütüp küçültebilirsiniz (Shift basılıyken oran korunur), yön tuşları bir piksel kaydırır.
+  Ctrl+C／X／V kopyala, kes, yapıştır (başka programda kopyalanan görüntü, örneğin ekran görüntüsü, yapıştırılabilir), Delete siler, «Görüntü → Seçime göre kırp» yalnızca seçili kısmı bırakır.
+- «Görüntü» menüsü: yeniden boyutlandır, tuval boyutu, döndür, çevir, renkleri ters çevir; seçim varsa yalnızca seçili kısmı değiştirir. Görüntünün sağ alt köşesindeki kareyi sürükleyerek de tuval boyutu değiştirilebilir.
+- Görünüm: Ctrl+tekerlek yakınlaştırır-uzaklaştırır, Ctrl+0 pencereye sığdır, Ctrl+1 gerçek boyut; çok yakınlaşınca piksel ızgarası gösterilir. Orta tuş veya Boşluk'a basılı tutup sürüklemek görüntüyü kaydırır.
+- PNG, JPEG, GIF (ilk kare), WebP, BMP, TIFF, SVG açılabilir; kaydederken uzantıya göre PNG, JPEG veya BMP olarak kaydedilir (varsayılan olarak «Resimler» klasörüne).
+  Ctrl+Z／Ctrl+Y geri al, yinele. «Boya'da Düzenle» hem Görüntü Görüntüleyici'nin sağ tık menüsünde hem de ekran görüntüsü küçük resminin sağ tık menüsünde vardır.
+
+**Medya oynatıcı**
+
+![Medya Oynatıcı: solda kapak, sağda çalma listesi](圖/14-影音播放器.png)
+
+- Dosya yöneticisinde müziğe veya videoya çift tıklamak oynatmayı başlatır. Bir klasöre sağ tıklayıp «Medya Oynatıcı'da Çal»ı seçerseniz tüm klasör (alt klasörler dahil) bir çalma listesi olur.
+- Aynı anda yalnızca bir oynatıcı açılır: başka bir dosya açarsanız zaten açık olana verilir.
+- Boşluk oynat／duraklat, ←／→ 5 saniye geri／ileri sarma (Shift ile 30 saniye), ↑／↓ ses düzeyi, N／P sonraki／önceki, F tam ekran (video), L çalma listesini göster veya gizle.
+- Altta rastgele çalma ve yineleme (tüm liste／bu parça) vardır. Kapatıp yeniden açarsanız önceki liste ve konumdan devam eder.
+![Kitaplık: albümlere göre gezinme, kapağı olanlar kapakla gösterilir](圖/16-音樂庫.png)
+
+- **Kitaplık**: sağdaki listenin üstünden «Kitaplık»a geçince «Müzik» klasörü (alt klasörler dahil) otomatik düzenlenir; «Şarkılar», «Sanatçılar», «Albümler»e göre gezilebilir.
+  Bir sanatçıya veya albüme tıklayınca içindeki şarkılar listelenir, «Tümünü Çal»a basmak veya bir şarkıya çift tıklamak çalmayı başlatır; sağ tıkla «Çalma Listesine Ekle» yapılabilir.
+  İlk düzenleme biraz zaman alır, sonrasında yalnızca yeni veya değişen dosyalar okunur; yeni şarkı ekledikten sonra sağ üstteki yenile düğmesine basın. Albüm kapağı için klasördeki `cover.jpg` kullanılır.
+- Çalarken üstteki menü çubuğunda bir nota simgesi belirir, tıklayınca duraklatılabilir veya şarkı değiştirilebilir. Klavyedeki oynat／duraklat, önceki, sonraki tuşları da çalışır. Pomi'ye «Sonraki», «Müziği duraklat», «Müziği çal» da diyebilirsiniz.
+- **Desteklenen biçimler**:
+  | Tür | Uzantılar | ffmpeg gerekir mi |
+  |------|--------|---------------|
+  | Müzik | MP3, FLAC, Ogg (Vorbis), Opus, WAV | Hayır, kurulunca hemen çalar |
+  | Müzik | M4A, AAC (ayrıca WMA, APE gibi seyrek biçimler) | Gerekir |
+  | Video | MP4, MKV, WebM, AVI, MOV (ayrıca M4V, OGV, FLV, 3GP, WMV, TS, MPEG) | Gerekir |
+  | Altyazı | Aynı adlı `.srt`; MKV ve MP4 içine gömülü metin altyazıları | Gerekir (ffmpeg'de subtitles filtresi olmalı; yoksa video yine oynar, yalnızca altyazı gösterilmez) |
+
+  Çalma listeleri `.m3u`, `.m3u8` olabilir. Videonun görüntüsü ve sesi ayrı birer ffmpeg işlemiyle çözülür; ilerleme çubuğunu sürüklemek, duraklatmak, tam ekran ve ses düzeyi birbirini engellemez.
+- **ffmpeg'i ayrıca kendiniz kurmalısınız**: Pomelo ffmpeg'i varsayılan kuruluma koymaz (kurulum diskinde de yoktur), çünkü dağıtımların ffmpeg lisansları ve çözebildikleri kodekler farklıdır.
+  ffmpeg olmadan MP3, FLAC, Ogg, Opus, WAV yine çalar; video veya M4A açıldığında ekranda açıklama çıkar, «ffmpeg'i Kur»a basarsanız bir terminal açılır ve aşağıdaki ilgili komutu çalıştırır
+  (parolanızı girmeniz gerekir). Kurulduktan sonra bir kez daha oynat'a basın.
+<!--if deb-->
+  Bu bilgisayar için: `sudo apt install ffmpeg`. Debian'ın ffmpeg'i main'de, Ubuntu'nunki universe'dedir (masaüstü sürümünde varsayılan olarak etkindir).
+  Debian ve Ubuntu'nun ffmpeg'inde çözücüler eksiksizdir: H.264, HEVC, AAC, VP9, AV1, Opus, Vorbis, MP3 oynatılabilir.
+<!--endif-->
+<!--if fedora-->
+  Bu bilgisayar için: `sudo dnf install ffmpeg-free` (Fedora resmî deposu). `ffmpeg-free`'de patent lisansları nedeniyle HEVC (H.265) çözücüsü yoktur
+  (örneğin iPhone'la çekilen videolar için); H.264, Cisco'nun ücretsiz sunduğu openh264 ile sağlanır (`ffmpeg-free` onu otomatik kurar); AAC, VP9, AV1, Opus, Vorbis, MP3, FLAC oynatılabilir.
+  HEVC oynatmak için RPM Fusion deposunu ekleyip `sudo dnf swap ffmpeg-free ffmpeg --allowerasing` komutuyla tam ffmpeg'e geçebilirsiniz.
+  Çözülemeyen bir dosyayla karşılaşılırsa oynatıcı hangi kodek olduğunu ve hangi komutun çalıştırılacağını doğrudan ekrana yazar.
+<!--endif-->
+<!--if rocky-->
+  Bu bilgisayar için: Rocky 9'un varsayılan depolarında ffmpeg yoktur, önce EPEL ve CRB'yi etkinleştirmek gerekir (ikisi de ücretsiz topluluk depolarıdır):
+  `sudo dnf install epel-release && sudo /usr/bin/crb enable && sudo dnf install ffmpeg-free`; «ffmpeg'i Kur» düğmesi bunu bu sırayla yapar.
+  EPEL'deki `ffmpeg-free`'de patent lisansları nedeniyle HEVC (H.265) çözücüsü yoktur; H.264 openh264 ile sağlanır (otomatik kurulur); AAC, VP9, AV1, Opus, Vorbis, MP3, FLAC oynatılabilir.
+  HEVC oynatmak için RPM Fusion'daki tam ffmpeg'e geçilebilir.
+<!--endif-->
+- Video oynatılamazsa program çökmez: bozuk veya video olmayan dosyalar «Açılamıyor» açıklamasını gösterir ve otomatik olarak sonrakine geçer;
+  bilgisayardaki ffmpeg'de bir çözücü eksikse ekranda hangisi olduğu (örneğin H.265) ve ne kurulması gerektiği yazılır.
+- Video, kapak veya boş yere sağ tık: oynat／duraklat, önceki, sonraki, tam ekran, çalma listesini göster veya gizle, rastgele, yinele, sessiz, altyazı değiştir, dosya yöneticisinde göster.
+  Listedeki bir şarkıya sağ tık oynatmayı, listeden kaldırmayı, dosya yöneticisinde göstermeyi veya tüm çalma listesini temizlemeyi sunar.
+- Altyazı: videonun yanında aynı adlı bir `.srt` altyazı dosyası (örneğin `film.srt`, `film.zh-TW.srt`) varsa veya MKV, MP4 içine gömülü metin altyazısı varsa otomatik gösterilir (Çince öncelikli),
+  Big5 eski altyazılar da olur. V tuşu altyazıları ve «Kapalı»yı sırayla değiştirir, videoya sağ tıklayarak doğrudan seçebilirsiniz. DVD ve Blu-ray türü resim altyazılar henüz desteklenmez.
+- Video oynarken ekran kararmaz veya otomatik kilitlenmez.
+
+**PDF okuyucu**
+
+![PDF Okuyucu: solda sayfa küçük resimleri, üstte sayfa numarası, yakınlaştırma ve arama](圖/17-PDF閱讀器.png)
+
+- Dosya yöneticisinde PDF'ye çift tıklamak onu açar; başka bir PDF açılırsa aynı pencerede yeni sekme olur. Aynı dosyayı bir dahaki açışta en son bakılan sayfaya dönülür.
+- Soldaki kenar çubuğu «Küçük Resimler» ile «Yer İmleri» arasında geçiş yapar (F4 gösterir veya gizler), tıklayınca oraya atlanır; kenarı sürükleyerek genişlik ayarlanır.
+- Üst araç çubuğu: önceki／sonraki sayfa, sayfa numarası (tıklayın, numarayı yazın, Enter ile atlayın), uzaklaştır／oran／yakınlaştır (orana tıklayıp «Genişliğe Sığdır» veya «Sayfaya Sığdır» seçilebilir),
+  döndürme, el aracı, arama.
+- Fareyle sürükleyerek metin seçilir, çift tıklamak bir sözcüğü, üç kez tıklamak tüm satırı seçer, Ctrl+C kopyalar. Fare orta tuşuna basılı tutarak (veya el aracını açarak) sayfa sürüklenebilir.
+- Ctrl+F arama: eşleşmeler sarıyla, geçerli olan turuncuyla işaretlenir, sağda «kaçıncı／toplam» gösterilir; Enter veya F3 sonraki, Shift+Enter önceki.
+  İngilizcede büyük-küçük harf ayrımı yapılmaz, tam genişlikli Latin harfleri ve rakamlar da bulunur.
+- Belgedeki bağlantılar: sayfa içi bağlantılar doğrudan atlar; adresler önce tarayıcıda açılıp açılmayacağını sorar.
+- Parolalı PDF'lerde önce parola istenir. Yazarın «Yazdırmaya izin verme» veya «Kopyalamaya izin verme» koyduğu belgeler bu kısıtlamalara uyar.
+- Yakınlaştırma: Ctrl+tekerlek, Ctrl+artı／eksi; Ctrl+0 sayfaya sığdır, Ctrl+1 gerçek boyut, Ctrl+2 genişliğe sığdır. Ctrl+Shift+artı／eksi döndürür.
+- Diğer: Ctrl+P yazdır (CUPS ve yazıcı gerekir), Ctrl+D belge özellikleri (yazar, oluşturan program, sayfa boyutu…), F11 tam ekran (PageDown／Boşluk bir seferde bir sayfa).
+- Taramalarda sık görülen JPEG 2000, JBIG2 görüntüleri için `libopenjp2`, `jbig2dec` kitaplıkları gerekir (kurulurken birlikte kurulması önerilir); yoksa o görüntü gri kutu olarak gösterilir.
+
+![PDF Okuyucu'da doldurma ve imzalama: fosforlu kalem, yapışkan notlar ve el yazısı imza](圖/18-PDF註解與簽名.png)
+
+PDF'yi değiştirme: araç çubuğunda el aracının yanındaki dört düğme (Yorum, Doldur ve İmzala, Sayfaları Düzenle, İçeriği Düzenle; menü çubuğundaki «Araçlar»da da vardır) altta bir araç sırası daha açar. Değiştirilmiş belgenin sekme adının önünde «•» bulunur, Ctrl+S ile kaydetmeyi unutmayın
+(Ctrl+Shift+S farklı kaydet); Ctrl+Z geri al, Ctrl+Shift+Z yinele. Kaydedilmeden kapatılırsa kaydetmek isteyip istemediğiniz sorulur.
+
+- **Yorumlar**:
+  - Fosforlu kalem, altı çizili, üstü çizili: aracı seçip metnin üzerinde sürükleyin. Önce metni seçip sağ tıklayarak «Vurgula»yı da seçebilirsiniz.
+  - Yapışkan not: sayfaya tıklayın, içeriği yazın (Enter yeni satır, Ctrl+Enter tamam). Notun simgesine tıklamak içeriği yanında gösterir, çift tıklamak düzenletir.
+  - Metin: sayfaya tıklayın, doğrudan sayfaya yazın (büyük, orta, küçük seçilebilir).
+  - Kalem, kutu, elips, çizgi, ok: sayfada sürükleyin. Sağdan renk ve kalınlık seçilebilir.
+  - «Seç» aracıyla yoruma tıklayın: sürükleyip taşıyabilir, sağ alt köşeyi çekerek boyutlandırabilir, Delete ile silebilirsiniz; sağ tık menüsü de vardır.
+- **Form doldurma**: doldurulabilir alanları olan PDF'lerde (başvuru formları, anketler…) açılışta alanların açık mavi bir çerçevesi olur, doğrudan tıklayıp doldurabilirsiniz:
+  - Metin alanları: tıklayıp yazın (Çince de olur), Tab sonraki alana (Shift+Tab öncekine) geçer, Enter veya başka yere tıklamak değeri yazar,
+    Esc iptal eder. Çok satırlı alanlarda Enter yeni satırdır, çok uzun metin otomatik sarılır ve küçültülür. Karakter sınırı olan ve kutu başına tek karakterlik alanlar da kendi kurallarına uyar.
+  - Onay kutuları ve radyo düğmeleri tıklayınca değişir; açılır liste ve listeler tıklayınca seçenekleri gösterir.
+  - Doldurulan her alan bir adımdır, Ctrl+Z ile geri alınabilir; Ctrl+S ile kaydetmeyi unutmayın. Başka programlarda (örneğin Adobe okuyucusu) açınca da doldurulanlar görünür.
+  - Dijital imzalı belgelerde imzadan sonra form doldurmak imzayı geçersiz kılmaz (imza ayrıntılarında «yalnızca yorum ve form eklendi» yazar).
+- **Doldur ve İmzala**:
+  - «İmza Ekle…»ye basın, kutuda fareyle imzalayıp «Kaydet»e basın; ayrıca «Görüntüden…» ile imza fotoğrafı da kullanabilirsiniz (beyaz arka plan otomatik kaldırılır).
+  - Kayıtlı imza araç çubuğunda görünür, tıklayıp sonra sayfaya tıklayarak yerleştirin; yerleştirdikten sonra sürükleyebilir, sağ alt köşeden büyütüp küçültebilirsiniz (oran değişmez).
+    Araç çubuğundaki imzaya sağ tıklayarak silebilirsiniz. İmzalar kendi ev klasörünüzde (`~/.local/share/pomelo/signatures`) saklanır, yalnızca siz görürsünüz.
+  - «Metin» ile formun boş hücrelerine yazı yazılabilir.
+  - Bu, imzanın görünüşünü sayfaya koymaktır, herkes kopyalayabilir; «bunu ben imzaladım, imzalandıktan sonra değiştirilmedi» kanıtı için aşağıdaki dijital imzayı kullanın.
+- **Dijital imza** (dijital kimlikle imzalama, belgenin imzalandıktan sonra değiştirilmediğini kanıtlar):
+
+  ![PDF Okuyucu'da dijital imzalar: üstte durum çubuğu, solda imza paneli ve imza ayrıntıları](圖/19-PDF數位簽章.png)
+
+  - «Doldur ve İmzala»daki «Sertifikayla İmzala…» (veya «Araçlar» menüsü): bir dijital kimlik seçin, parolasını girin, «İleri»ye basın,
+    sayfada imza yerini sürükleyerek belirleyin (yalnızca tıklarsanız varsayılan boyut kullanılır), neden ve yeri yazın (boş bırakılabilir), «İmzala ve Kaydet»e basın.
+    Kayıtlı bir el yazısı imza varsa görünüme eklenir; imzalandıktan sonra hemen kaydedilir.
+  - Belgede boş bir imza alanı (üzerinde «İmzalamak için tıklayın» yazan kesik çizgili kutu) varsa doğrudan tıklayıp oraya imzalayabilirsiniz.
+  - Dijital kimlik:
+    - Henüz yoksa «Yeni Oluştur…»a basın, ad, e-posta, parola girin (en az 6 karakter).
+      Kendi oluşturduğunuz kimlik belgenin imzalandıktan sonra değiştirilmediğini kanıtlar, ancak başkaları bunun sizin olduğunuzu doğrulayamaz (noter onaysız mühür gibi).
+    - Şirketin veya sertifika kuruluşunun verdiği .p12／.pfx dosyası «İçe Aktar…» ile eklenebilir.
+    - Dijital kimlikler kendi ev klasörünüzde (`~/.local/share/pomelo/digital-ids`) saklanır, parola hatırlanmaz, unutulursa kullanılamaz.
+  - Kart okuyucudaki sertifika (Tayvan Doğal Kişi Sertifikası, Ticari Sertifika gibi akıllı kartlar): kart okuyucuyu ve kartı takın, «Kart Okuyucuyu Oku»ya basın, karttaki imza sertifikaları listede görünür,
+    birini seçin, kartın PIN kodunu girin (okuyucunun tuş takımı varsa okuyucudan girin). Özel anahtar karttan çıkmaz, imzayı kartın kendisi atar.
+    - Kart okuyucunun sürücüsü (pcscd) ve kartın PKCS#11 modülü gerekir: Doğal Kişi Sertifikası için bu, İçişleri Bakanlığı Sertifika Yönetim Merkezi'nin HiCOS bileşenidir,
+      diğer kartlar için çoğunlukla opensc yeterlidir. Pomelo kendisi arar; bulamazsa «Modül Seç…»e basıp .so dosyasını seçin.
+    - PIN kodu çok kez yanlış girilirse kart kilitlenir, son denemede sizi uyarır.
+  - Zaman damgası: imzalarken «Zaman damgası ekle»yi işaretlerseniz zaman damgası sunucusu (varsayılan `http://timestamp.digicert.com`, değiştirilebilir)
+    imzalama zamanını kanıtlar, başkaları doğrularken bilgisayarınızın saatine güvenmek zorunda kalmaz; sertifika sonradan dolsa bile imzalama anında geçerli olduğu kanıtlanabilir.
+    Yalnızca imzanın özeti gönderilir, belge içeriği gönderilmez. İmza ayrıntılarında zaman damgasının zamanı ve hangi sunucunun kanıtladığı gösterilir.
+  - İmzalı belge açıldığında üstte bir durum çubuğu görünür: yeşil = tüm imzalar geçerli; sarı = imza geçerli ancak imzalayanın kimliği doğrulanamıyor
+    veya imzadan sonra sayfa içeriği değiştirilmiş; kırmızı = geçersiz imza var (belge imzadan sonra kurcalanmış). «İmza Paneli»ne basın, solda tüm imzalar listelenir,
+    birine tıklayıp ayrıntıları görün: imza zamanı, neden, sertifikayı kimin verdiği; ayrıca «İmzalı Sürümü Görüntüle» yapılabilir.
+  - İmzadan sonra yorum, fosforlu kalem veya başkalarının imzası eklenirse ilk imza yine geçerlidir; ancak sayfa düzenleme (silme, yeniden sıralama, sayfa ekleme) imzayı geçersiz kılar,
+    bu yüzden ilk imza kaldırılır (dosya kaydedilmeden önce Ctrl+Z ile geri alınabilir).
+  - Sertifikanın karşı tarafın kendisine ait olduğundan eminseniz, imza ayrıntılarında «Bu Sertifikaya Güven»e basabilirsiniz, bundan sonra onun imzaladığı belgelerde «Kimlik doğrulandı» görünür.
+- **Sayfaları düzenle**: tüm sayfaların küçük resimleri gösterilir. Tıklamak seçer (Ctrl＋tık ekler, Shift＋tık aralık seçer), sürükleyerek sıra değiştirilir;
+  üstte sola／sağa döndür, sil (Delete ile de olur), ayıkla (seçili sayfalar yeni bir belge olur), dosya ekle (seçili sayfanın arkasına eklenir), boş sayfa ekle bulunur.
+  Bir sayfaya çift tıklamak okuma ekranına döner ve o sayfaya atlar.
+- **Dosyaları birleştir** (Araçlar → Dosyaları Birleştir…): «Dosya Ekle…»ye basıp yolu girin (Tab tamamlar), ↑↓ ile sırayı ayarlayın, «Birleştir» yeni bir sekme oluşturur,
+  her özgün dosya yer imlerinde birer madde olur. Özgün dosyalar değişmez. Açma parolası olan dosyaların birleştirilebilmesi için önce sekmede açılması gerekir.
+- **Sayfa numarası ekle** (Araçlar → Sayfa Numarası Ekle…): biçimi (örneğin «Sayfa 1／9»), konumu, yazı boyutunu, ilk numarayı, hangi sayfadan başlanacağını seçin (kapağa numara verilmesini istemiyorsanız kullanılır).
+- **İçeriği düzenle** (sayfadaki özgün yazıyı değiştirme, filigranları kaldırma):
+
+  ![PDF Okuyucu'da içerik düzenleme: her satırın bir çerçevesi var, tıklayınca değiştirilebilir](圖/20-PDF編輯內容.png)
+
+  - Metin düzenleme: fareyi sayfanın üzerine getirin, değiştirilebilen her satırın soluk bir çerçevesi olur. Bir satıra tıklayın, çıkan kutuda metni değiştirin, Enter ile bitirin;
+    metnin tümü silinirse o satır silinmiş olur. Yazı tipi varsayılan «Otomatik»tir: özgüne en yakın olan kullanılır (Ming, Kai, Hei; kalın yazı da korunur);
+    kutunun altından Hei, Ming, Kai veya kalın seçilebilir (yalnızca yazı tipini değiştirmek, metni değiştirmemek de olur). Yeni metin özgün yerine konur, aynı satırın devamındaki metin onunla birlikte kayar.
+    Değiştirilen metin seçilebilir, aranabilir, kopyalanabilir.
+  - Metin ekleme: renk ve boyut seçin, sayfada metin eklenecek yere tıklayın (tıklanan yer ilk satırın sol üst köşesidir), yazıp Ctrl+Enter'a basın (Enter yeni satır);
+    kutunun altından yazı tipi (Hei, Ming, Kai) ve kalın seçilebilir, bir sonraki sefer hatırlanır.
+    «Yorumlar»daki «Metin»den farklı olarak bu, doğrudan sayfa içeriğine yazılır, seçilebilir ve aranabilir, başkaları da bunu yorum gibi silemez.
+  - Filigran kaldırma: «Filigranı Kaldır…»a basın, tüm belgede filigran olabilecek şeyler (örneğin eğik yarı saydam büyük yazı, her sayfada aynı desen,
+    üst ve alt bilgi) ve kaç sayfada göründükleri listelenir; kesin filigran gibi görünenler zaten işaretlidir, onayladıktan sonra «Kaldır»a basın.
+
+    ![PDF Okuyucu'da filigran kaldırma: kaldırılacak maddeleri işaretleyin](圖/21-PDF移除浮水印.png)
+
+  - Dijital imzası olan bir belgenin içeriği değiştirilirse imza «İmzadan sonra içerik değiştirilmiş» gösterir. Yanlış yaptıysanız Ctrl+Z ile geri alın.
+- Açma parolası olan belge kaydedilince aynı parolayı korur; yazarın «Değiştirmeye izin verme» koyduğu belgeler yalnızca sahip parolası girilerek değiştirilebilir.
+- Kaydetme, değişiklikleri özgün dosyanın sonuna ekler (sayfa düzenleme ve birleştirmede dosya yeniden yazılır); diğer tüm PDF okuyucuları sorunsuz açabilir, yorumları ve imzaları görür.
+
+## 11. Uzak Masaüstü
+
+Bir Windows bilgisayarın masaüstüne bağlanır (RDP protokolü), örneğin iş veya ev bilgisayarını uzaktan kullanmak için. Protokolün kendisi FreeRDP kitaplığını kullanır, pencereleri ve ayar arayüzünü Pomelo'nun kendisi çizer,
+bu yüzden `xfreerdp`'yi ayrıca kurmak gerekmez (onunla çakışmaz da, ikisi birlikte kurulabilir).
+
+![Uzak Masaüstü: sık kullanılan bilgisayarlar listesi, hızlı bağlantı](圖/24-遠端桌面.png)
+
+- **Hızlı bağlantı**: üstteki alana bilgisayar adını veya IP'yi yazın («kullanıcı@bilgisayar» de yazılabilir), Enter'a basınca bağlanır, kaydedilmez.
+- **Bilgisayarlarım**: sık kullandığınız bilgisayarları listeye ekleyin, sonra bir kez tıklamak seçer, çift tıklamak doğrudan bağlanır. Bir kez tıklamak ayarları düzenletir.
+  Windows tarafında önce «Ayarlar → Sistem → Uzak Masaüstü»nde «Uzak Masaüstünü Etkinleştir» açılmalıdır (Home sürümünde bu özellik yoktur, yalnızca Pro ve üzeri sürümlere bağlanılabilir,
+  ancak her sürüm istemci olarak kullanılabilir: Pomelo'nun Uzak Masaüstü'yle başkalarının bilgisayarlarına bağlanabilirsiniz).
+- Bilgisayar eklerken şunlar ayarlanabilir:
+  - **Ekran boyutu**: «Pencereye Sığdır» Windows'tan çözünürlüğü pencerenin boyutuna getirmesini ister, pencereyi genişletirken buna uyar; «Tam Ekran», yaygın sabit çözünürlükler
+    veya genişlik ile yüksekliği kendiniz yazabileceğiniz «Özel…» de seçilebilir. Bağlandıktan sonra **Ctrl+Alt+Enter** ile istediğiniz zaman tam ekran açılıp kapanır; tam ekranda fareyi ekranın en üstüne götürünce bir araç çubuğu çıkar
+    (pencere modu, Ctrl+Alt+Del, bağlantıyı kes).
+  - **Renk derinliği**: 16／24／32 bit; bant genişliği kötüyse daha düşüğünü seçmek veri tasarrufu sağlar.
+  - **Ağ kalitesi**: otomatik algıla／modem／orta hızlı geniş bant／yüksek hızlı geniş bant／yerel ağ; duvar kâğıdı, pencere sürükleme önizlemesi, animasyonlar ve temaların otomatik kapatılıp kapatılmayacağını etkiler
+    (bant genişliği ne kadar darsa o kadar çok şey kapatılır); kullanılıp kullanılamayacağını değil, yalnızca akıcılığı etkiler.
+  - **Ses**: uzak bilgisayarın sesinin bu bilgisayarda çalınıp çalınmayacağı.
+  - **Panoyu paylaş**: açıksa kopyalanan metin iki tarafta da yapıştırılabilir (yalnızca metin, görüntü ve dosya olmaz).
+  - **Konsol oturumuna bağlan**: yöneticilerin uzak sunucuda bakım yaparken kullanması içindir (sıradan kullanıcıların işaretlemesi gerekmez).
+  - **Aygıt eşleme**: bu bilgisayardaki bir klasörü uzak bilgisayara paylaşır; bağlandıktan sonra Windows'un «Bu Bilgisayar»ında／dosya gezgininde ek bir sürücü görünür, iki taraf arasında dosya kopyalanabilir;
+    ayrıca bu bilgisayarın yazıcısı paylaşılabilir, uzak bilgisayardan yazdırılan belgeler bu bilgisayarın yazıcısından çıkar.
+- Parola anahtarlıkta (pomelo-keyring) saklanır, ayar dosyasına yazılmaz; anahtarlık yoksa veya kilitliyse her bağlanışta parola sorulur.
+- Bir bilgisayara ilk kez bağlanırken ya da bilgisayar yeniden kurulduğunda veya sertifikası değiştiğinde, sertifikasına güvenip güvenmeyeceğiniz sorulur (Windows'un varsayılan uzak masaüstü sertifikaları güvenilir bir kuruluş tarafından verilmemiştir, bu normaldir;
+  «Geçen seferkinden farklı» uyarısı çıkarsa, önce bağlantıyı kimsenin ortada yakalamadığından emin olun, sonra güvenmeyi seçin).
+
+  ![Uzak masaüstü oturum açma ekranı: bazı sunucularda (xrdp gibi) önce kullanıcı adı ve parola girmek gerekmez, doğrudan «Atla, uzak ekranda oturum aç»a basılabilir](圖/25-遠端桌面登入.png)
+
+- Bağlantı koptuğunda (ağ sorunu, karşı tarafın oturumu kapatması veya başka bir yerden girilip sizin düşürülmeniz) nedeni söylenir ve doğrudan «Yeniden bağlan»a basabilirsiniz.
+
+  ![Bağlandıktan sonraki ekran: bu bilgisayarı kullanmak gibi, klavye ve fare doğrudan iletilir](圖/26-遠端桌面連線.png)
+
+## 12. Kelime İşlemci
+
+Word (.docx) ve OpenDocument (.odt) belgelerini açar, düzenler ve kaydeder; bu iki dosya türüne çift tıklamak varsayılan olarak «Kelime İşlemci» (pomelo-writer) ile açar.
+Dizgi motoru ve dosya biçimi okuma-yazma kodu kendisi tarafından yazılmıştır; LibreOffice veya Microsoft Office'in ayrıca kurulması gerekmez, birbirlerinin dosyalarını açabilirsiniz.
+
+![Kelime İşlemci: başlık stilleri, görüntüler ve solda anahat paneli](圖/27-文書處理器.png)
+
+- **Düzenleme**: doğrudan yazın, silin; **Ctrl+Z**／**Ctrl+Y** geri al／yinele.
+- **Biçim**: araç çubuğunun en solundaki «Gövde metni／Başlık 1／Başlık 2／Başlık 3» paragraf stilini belirler (başlıklar otomatik olarak kalın ve büyük olur),
+  diğer düğmeler kalın, italik, altı çizili, yazı tipi, boyut ve yazı rengini ayarlar; paragraflar sola／ortaya／sağa／iki yana hizalanabilir;
+  madde işaretli ve numaralı listeler eklenebilir; basit tablolar eklenebilir, satır ve sütun eklenip silinebilir.
+- **Anahat**: araç çubuğunun en sağındaki «Anahat» düğmesi (veya «Ekle» menüsündeki «Anahat») solda belgedeki tüm başlıkları listeleyen bir panel açar,
+  tıklayınca o bölüme atlanır; panelde imlecin şu an hangi başlığın altında olduğu da işaretlenir.
+- **Görüntüler**: «Ekle» menüsündeki «Resim…» ile PNG veya JPEG görüntü eklenebilir; görüntü kendi satırını kaplar (aynı paragrafta metinle karışmaz);
+  görüntüye tıklamak vurgulayarak seçer, Backspace／Delete görüntüyü bütünüyle siler. Başkalarının Word／LibreOffice ile hazırladığı belgeler açıldığında,
+  içindeki görüntüler de normal görüntülenir.
+- **Sayfa numaraları**: «Ekle» menüsündeki «Sayfa Numaraları» işaretlenirse her sayfanın alt bilgisinin ortasına sayfa numarası basılır; bir kez daha tıklamak kapatır.
+- **Arama ve değiştirme**: **Ctrl+F** (arama) veya **Ctrl+H** (değiştirme); açılan iletişim kutusunda büyük-küçük harf duyarlılığı ayarlanabilir;
+  «Sonrakini Bul» ve «Öncekini Bul» tüm belgede (tablo hücreleri dahil) döngüyle arar, bulunanı vurgulayarak seçer;
+  «Değiştir» seçili olanı değiştirip sonrakini arar, «Tümünü Değiştir» tüm belgedeki eşleşmeleri bir kerede değiştirir.
+- **Sayfa yapısı**: «Dosyalar» menüsündeki «Sayfa Yapısı…» ile kâğıt boyutu (A4, US Letter, US Legal veya özel genişlik ve yükseklik),
+  dikey／yatay yön ve üst, alt, sol, sağ kenar boşlukları (santimetre olarak) seçilebilir.
+- **Yazdırma**: «Dosyalar» menüsündeki «Yazdır…» (veya **Ctrl+P**) önce sayfa önizlemesini gösterir, sonra yazıcı seçilir, kopya sayısı ayarlanıp tüm belge yazdırılır.
+
+  ![Yazdırma: önce sayfa önizlemesi, sonra yazıcı ve kopya sayısı seçimi](圖/29-文書處理器列印預覽.png)
+
+- **Dosyalar**:
+  - **Aç**: menüdeki «Aç…» (veya **Ctrl+O**) dosya gezinme penceresini açar; klasörlere tıklayarak girilir, «Yukarı» ile bir üst düzeye çıkılır,
+    yalnızca klasörler ile .docx／.odt dosyaları listelenir, bir dosyaya tıklamak onu açar; üstteki konum alanına yol yapıştırıp Enter'a da basılabilir;
+    başlatıcıda／dosya yöneticisinde .docx／.odt dosyasına çift tıklamak veya terminalde `pomelo-writer dosya_adı` da doğrudan açar.
+
+    ![Dosya açma: klasöre tıklayıp girin, dosyaya tıklayıp açın](圖/28-文書處理器開啟檔案.png)
+  - **Kaydet**／**Farklı kaydet**: kayıt biçimi dosya adındaki uzantıya göre belirlenir (.docx ile biten Word biçiminde, .odt ile biten OpenDocument biçiminde kaydedilir);
+    uzantı yazılmamışsa farklı kaydet penceresinde seçilen biçim kullanılır ve ilgili uzantı otomatik eklenir.
+- **Pano**: diğer Pomelo programlarıyla ortaktır, metin oraya veya oradan yapıştırılabilir.
+- Çince, Japonca, Korece girişi: metin düzenleyici gibi XIM kullanır (7. bölüme bakın), pomelo-input veya fcitx5 ile birlikte kullanılabilir.
+
+## 13. Hesap Tablosu
+
+Excel (.xlsx) ve OpenDocument (.ods) tablolarını açar, düzenler ve kaydeder; bu iki dosya türüne çift tıklamak varsayılan olarak «Hesap Tablosu» (pomelo-sheet) ile açar.
+Tablo modeli, formül motoru ve dosya biçimi okuma-yazma kodu kendisi tarafından yazılmıştır; LibreOffice veya Microsoft Office'in ayrıca kurulması gerekmez, birbirlerinin dosyalarını açabilirsiniz.
+
+![Hesap Tablosu: başlık satırı, formüller ve biçim ayarları](圖/30-試算表.png)
+
+- **Seçim ve düzenleme**: tıklamak bir hücreyi seçer, sürüklemek veya **Shift**＋tıklamak bir aralık seçer; çift tıklama, **F2** veya doğrudan yazmak o hücrenin düzenlenmesini başlatır,
+  **Enter** onaylar ve aşağı geçer, **Tab** onaylar ve sağa geçer, **Esc** bu düzenlemeyi bırakır; üstteki formül çubuğu da geçerli hücrenin içeriğini eşzamanlı gösterir,
+  formül çubuğuna tıklayarak da düzenlenebilir. **Delete**／**Backspace** seçili aralığın içeriğini temizler (biçim kalır). **Ctrl+Z**／**Ctrl+Y** geri al／yinele.
+- **Formüller**: `=` ile başlayan hücre formüldür; hücre adresleri (`A1`, `$A$1` satırı veya sütunu sabitler), aralıklar (`A1:A10`), sayfalar arası başvurular (`Sayfa2!A1`),
+  ayrıca dört işlem, karşılaştırma, metin birleştirme (`&`) yazılabilir. Bir sayının arkasına `%` yazılırsa otomatik olarak yüzde biçiminde saklanır. Yaklaşık 130 fonksiyon:
+  - **Matematik ve istatistik**: `SUM` `AVERAGE` `COUNT` `COUNTA` `COUNTBLANK` `MIN` `MAX` `MEDIAN` `MODE` `STDEV` `STDEV.P` `VAR` `VAR.P` `LARGE` `SMALL`
+    `RANK` `PERCENTILE` `QUARTILE` `PRODUCT` `SUMSQ` `SUMPRODUCT` `ROUND` `ROUNDUP` `ROUNDDOWN` `TRUNC` `CEILING` `FLOOR` `INT` `ABS`
+    `SIGN` `SQRT` `POWER` `EXP` `LN` `LOG` `LOG10` `MOD` `QUOTIENT` `EVEN` `ODD` `FACT` `GCD` `LCM` `PI` `SIN` `COS` `TAN` `ASIN` `ACOS` `ATAN`
+    `DEGREES` `RADIANS` `RAND` `RANDBETWEEN`.
+  - **Koşullu istatistik**: `SUMIF` `COUNTIF` `AVERAGEIF` `SUMIFS` `COUNTIFS` `AVERAGEIFS` (koşul `">3"`, `"<>a"`, `"Ali"` biçiminde yazılabilir).
+  - **Metin** (bir Çince karakter bir sayılır): `LEN` `LEFT` `RIGHT` `MID` `FIND` `SEARCH` `SUBSTITUTE` `REPLACE` `REPT` `UPPER` `LOWER` `PROPER` `TRIM`
+    `EXACT` `VALUE` `TEXT` `CONCATENATE` `CONCAT` `TEXTJOIN` `CHAR` `CODE`. `TEXT(değer, "biçim")` `0.00`, `#,##0`, `0%`, `yyyy-mm-dd`, `hh:mm:ss` biçimlerini destekler.
+  - **Mantık ve bilgi**: `IF` `IFS` `SWITCH` `CHOOSE` `AND` `OR` `NOT` `XOR` `IFERROR` `IFNA` `NA` `ISNUMBER` `ISTEXT` `ISBLANK` `ISERROR` `ISNA` `ISEVEN` `ISODD` `TRUE` `FALSE`.
+  - **Arama**: `VLOOKUP` `HLOOKUP` `XLOOKUP` `INDEX` `MATCH` `ROW` `COLUMN` `ROWS` `COLUMNS`.
+  - **Tarih** (seri numaraları Excel'le aynıdır; tarih olarak görmek için `TEXT` kullanın): `TODAY` `NOW` `DATE` `YEAR` `MONTH` `DAY` `WEEKDAY` `HOUR` `MINUTE` `SECOND`
+    `DAYS` `EDATE` `EOMONTH` `DATEDIF` `NETWORKDAYS`.
+
+  Bilinen kısıtlar: satır／sütun eklenip silindiğinde diğer hücrelerin formüllerinde başvurulan adresler otomatik ayarlanmaz; dizi formülleri yoktur.
+- **Sağ tıkla satır ve sütun ekleme, silme**: hücrede sağ tık Kes, Kopyala, Yapıştır, İçeriği temizle ile «Yukarıya／Aşağıya satır ekle», «Sola／Sağa sütun ekle», «Bu satırı／sütunu sil» seçeneklerini sunar;
+  satır numarasına veya sütun başlığına sağ tık önce tüm satırı veya sütunu seçer, sonra menüyü açar. Kaç satır (sütun) seçiliyse o kadarı bir kerede eklenir veya silinir, formül başvuruları ayarlanır, **Ctrl+Z** ile geri alınabilir.
+- **Doldurma**: seçili aralığın sağ alt köşesinde küçük mavi bir kare vardır; aşağı, sağa, yukarı, sola sürüklenirse değerler kurallara göre doldurulur, sürüklerken kesik çizgili bir çerçeveyle önizleme gösterilir;
+  kareye çift tıklamak komşu sütundaki verinin bittiği yere kadar aşağı doldurur. Kurallar:
+  - Tek bir sayı → her hücreye 1 eklenir (`1` sürüklenince `1 2 3 4 5…` olur); iki veya daha çok hücre seçilirse eğilim sürer (`2、4` sürüklenince `6、8、10…` olur). **Ctrl**'ye basılı tutarak fareyi bırakırsanız yalnızca kopyalanır.
+  - Sonu sayıyla biten metin artar: `Sıra 1` → `Sıra 2`, `Item007` → `Item008` (basamak sayısı korunur).
+  - Haftanın günleri, aylar, mevsimler, Çin gök kökleri ve yer dalları, bir-iki-üç…on, Mon／Jan gibi listeler devam eder ve döner (`Cuma` → `Cumartesi`, `Pazar`, `Pazartesi`…).
+  - Formüller göreli başvuruları konuma göre ayarlar (`=A1+B1` aşağı doldurulunca `=A2+B2` olur; `$A$1` ile sabitlenen değişmez). Diğer metinler olduğu gibi tekrarlanır.
+  - **Ctrl+D**／**Ctrl+R** («Düzen» menüsü) seçili aralığın ilk satırını／sütununu diğer hücrelere kopyalar; «Veri → Seriyi Doldur…» başlangıç değeri, adım ve bitiş değeri girmenizi sağlar
+    (örneğin 10'dan başlayıp 100'e kadar 5'er artırma), aşağı veya sağa doğru.
+- **Sıralama**: «Veri» menüsündeki «Artan Sırala», «Azalan Sırala» tüm veri alanını geçerli sütuna göre sıralar (tek hücre seçilirse bitişik veri otomatik bulunur, ilk satır metin başlığıysa sıralamaya katılmaz);
+  «Sırala…» hangi sütuna, sonra hangi sütuna göre, her biri azalan mı, ilk satırın başlık olup olmadığını belirlemenizi sağlar. Sayılar metinden önce gelir, boşlar her zaman sonda, eşit değerler eski sırasını korur,
+  formüller göreli başvuruları ayarlanarak birlikte taşınır. Hem sıralama hem doldurma **Ctrl+Z** ile geri alınabilir.
+- **Biçim**: araç çubuğundan kalın, italik, altı çizili, yazı rengi, arka plan rengi, yazı tipi, boyut ve sola／ortaya／sağa hizalama ayarlanabilir;
+  biçim geçerli seçili aralığa uygulanır.
+- **Sayfalar**: pencerenin altında sayfa sekmeleri vardır, tıklayınca geçilir, «＋» ile yenisi eklenir; «Sayfa» menüsü sayfayı yeniden adlandırmayı, silmeyi
+  (en az bir tane kalmalı) ve geçerli hücrenin konumuna satır, sütun eklemeyi veya silmeyi sağlar.
+- **Arama**: **Ctrl+F** geçerli sayfada metin arar, bulunana atlayıp seçer; yalnızca geçerli sayfada arar, sayfalar arası aramaz.
+- **Pano**: bir aralığı kopyala／kes／yapıştır; yapıştırırken özgün satır-sütun konumlarına göre açılır; formüller olduğu gibi yapıştırılır
+  (formül metninin kendisi `=...` ile başladığı için başka bir programa yapıştırınca veya başka programdan yapıştırınca formül olduğu anlaşılır), ancak biçim korunmaz.
+- **Dosyalar**:
+  - **Aç**: Kelime İşlemci gibi grafik dosya gezinme penceresi, yalnızca klasörler ile .xlsx／.ods dosyaları listelenir;
+    başlatıcıda／dosya yöneticisinde .xlsx／.ods dosyasına çift tıklamak veya terminalde `pomelo-sheet dosya_adı` da doğrudan açar.
+  - **Kaydet**／**Farklı kaydet**: kayıt biçimi dosya adındaki uzantıya göre belirlenir (.xlsx Excel biçiminde, .ods OpenDocument biçiminde kaydedilir);
+    uzantı yazılmamışsa farklı kaydet penceresinde seçilen biçim kullanılır ve ilgili uzantı otomatik eklenir.
+- Çince, Japonca, Korece girişi: metin düzenleyici gibi XIM kullanır (7. bölüme bakın), pomelo-input veya fcitx5 ile birlikte kullanılabilir.
+
+## 14. Sunum
+
+PowerPoint (.pptx) ve OpenDocument (.odp) sunumlarını açar, düzenler ve kaydeder; bu iki dosya türüne çift tıklamak varsayılan olarak «Sunum» (pomelo-slides) ile açar.
+Sunum modeli ve dosya biçimi okuma-yazma kodu kendisi tarafından yazılmıştır; LibreOffice veya Microsoft Office'in ayrıca kurulması gerekmez, birbirlerinin dosyalarını açabilirsiniz.
+
+![Sunum: tasarım galerisi, tıklayınca tüm sunuma uygulanır](圖/32-簡報設計主題與備忘稿.png)
+
+- **Slaytlar**: solda slayt küçük resimleri kenar çubuğu vardır, tıklayınca geçilir; küçük resmi sürüklemek sırayı değiştirir, tekerlek kaydırır. Araç çubuğundaki «+ Slayt Ekle»
+  veya **Ctrl+M** slayt ekler, düzen seçilebilir: başlık slaydı, başlık ve içerik, iki sütunlu içerik, yalnızca başlık, boş; yeni slayt geçerli tasarım temasına göre
+  düzenlenir. Küçük resme **sağ tık** eklemeyi, çoğaltmayı, silmeyi, yukarı／aşağı taşımayı, ayrıca tasarım temasını, arka plan rengini, geçişi değiştirmeyi sağlar;
+  slayt düzenleyicide sağ tık da aynıdır. Silerken en az bir slayt kalmalıdır.
+- **Nesneler**: «Ekle» menüsü metin kutusu, dikdörtgen, elips, çizgi, görüntü eklemeyi sağlar (yalnızca PNG／JPEG tanınır). Tıklamak nesneyi seçer,
+  dört köşedeki tutamaçlar sürüklenerek boyut ayarlanır, nesnenin kendisi sürüklenerek taşınır; yön tuşları konumu ince ayarlar (**Shift** adımı büyütür);
+  **Delete**／**Backspace** seçili nesneyi siler. Nesneye **sağ tık** kes, kopyala, yapıştır, çoğalt, sil,
+  en öne／en arkaya getir, renk, giriş animasyonu seçeneklerini sunar; slaytın boş yerinde sağ tık yapıştırmayı, slayt eklemeyi, metin kutusu veya görüntü eklemeyi sağlar.
+  Klavye: **Ctrl+X**／**Ctrl+C**／**Ctrl+V** kes／kopyala／yapıştır, **Ctrl+D** çoğalt (kopyalanan nesne yalnızca sunum içinde yapıştırılabilir).
+- **Metin düzenleme**: metin kutusuna çift tıklamak düzenlemeyi başlatır, doğrudan yazın; **Enter** yeni satır, çok uzun satır otomatik sarılır (İngilizcede boşluklarda, Çincede her karakterden sonra bölünebilir,
+  noktalama işaretleri satır başına gitmez); **Esc** veya başka yere tıklamak düzenlemeyi bitirir. Araç çubuğundan kalın, italik, altı çizili, yazı rengi, yazı tipi, boyut ve sola／ortaya／sağa hizalama ayarlanabilir.
+- **Şekil biçimi**: dikdörtgen, elips ve çizgi için dış çizgi rengi ile dolgu rengi ayrı ayrı ayarlanabilir (çizgide yalnızca dış çizgi rengi vardır); geçerli
+  slaydın arka plan rengi de ayarlanabilir.
+- **Tasarım temaları**: araç çubuğundaki «Tasarım» veya «Tasarım» menüsündeki «Tasarım Galerisi…» tema galerisini açar, 12 tema (Sade Beyaz, Klasik Mavi, Karanlık Gece,
+  Canlı Turuncu, Orman Yeşili, Yumuşak Pembe, Koyu Mor, İş Grisi, Okyanus, Geometrik, Teknoloji, Şafak) kendi arka planı ve süs şekilleriyle gelir, başlık slaydı ile içerik slaydının
+  düzeni farklıdır, yazı tipleri ve renkler de uyumlu seçilmiştir; her temanın önizlemesi vardır (sağ alt köşede içerik slaydının görünümü). Tıklamak tüm sunuma uygular:
+  başlık, alt başlık ve gövde metni temanın yerine taşınır ve temanın yazı tipini, boyutunu, rengini alır (görüntü veya şekil içeren, elle düzenlenmiş slaytlarda yalnızca yazı tipi
+  ve renk değişir, konumlar taşınmaz); sağ tık yalnızca geçerli slayda uygulamayı sağlar. Sonradan eklenen slaytlar ve eklenen şekiller de temayı izler. «Yok (beyaz)» seçmek
+  temayı kaldırır. Slayt arka plan rengi ayarlanmış slaytta arka plan rengi önceliklidir. .pptx／.odp olarak kaydederken temanın arka planı tek bir görüntü olarak çizilip slaydın en altına konur,
+  PowerPoint ve LibreOffice Impress'te aynı görünür; Pomelo ile yeniden açılınca tema tanınır, değiştirmeye devam edilebilir.
+- **Efektler**: «Biçimlendir» menüsündeki «Slayt Geçişi…» bu slayda geçerken animasyonu ayarlar (yok／solarak／yatay itme／silme);
+  nesne seçildikten sonra «Nesne Giriş Animasyonu…» bu nesnenin görünme animasyonunu ayarlar (yok／belirme／soldan uçarak／aşağıdan uçarak); slayt göründüğünde
+  bu slayttaki animasyonlu nesneler sırayla değil birlikte oynatılır. Geçişler ve giriş animasyonları hem sunumda hem önizlemede görülür.
+- **Notlar**: ekranın altında not paneli vardır, tıklayıp yazın, her slaydın notu ayrıdır; «Slayt» menüsündeki «Not Panelini Göster»
+  bu paneli kapatıp açabilir. Kaydederken notlar .pptx／.odp dosyasına birlikte yazılır, PowerPoint ve LibreOffice Impress ile uyumludur.
+- **Slayt düzenleyici**: «Slayt» menüsündeki «Slayt Düzenleyici» küçük resim genel bakış moduna geçer, genel sırayı ve şablon görünümünü görmek için uygundur;
+  tıklamak seçer, çift tıklamak düzenleme moduna döner; bu modun kendisinde sürükleyerek sıra değiştirilemez, sıra için düzenleme moduna dönüp soldaki kenar çubuğunda küçük resimleri sürükleyin.
+- **Sunum**: «Slayt» menüsündeki «Slayt Gösterisini Başlat» veya **F5** tam ekran gösteri moduna girer, yön tuşları／Boşluk／tıklama sonraki slayda geçer,
+  ←／**Backspace** öncekine geçer, **Esc** çıkar; «Önizleme…» tüm ekranı kaplamadan efektleri önce normal pencere boyutunda görmeyi sağlar.
+  Gösteri sırasında iki veya daha çok ekran algılanırsa otomatik olarak sunucu modu açılır: bir ekran izleyicilere slaytı tam ekran gösterir,
+  diğer ekran (sizin kullandığınız) geçerli slayt küçük resmini, sonraki slayt küçük resmini, notları, slayt sayısını ve geçen süreyi gösterir, sahnede metni okumak kolaylaşır.
+
+  ![Slayt düzenleyici modu: küçük resimlerin hepsi bir arada](圖/33-簡報投影片總覽.png)
+
+- **Dosyalar**:
+  - **Aç**: Kelime İşlemci gibi grafik dosya gezinme penceresi, yalnızca klasörler ile .pptx／.odp dosyaları listelenir;
+    başlatıcıda／dosya yöneticisinde .pptx／.odp dosyasına çift tıklamak veya terminalde `pomelo-slides dosya_adı` da doğrudan açar.
+  - **Kaydet**／**Farklı kaydet**: kayıt biçimi dosya adındaki uzantıya göre belirlenir (.pptx PowerPoint biçiminde, .odp OpenDocument biçiminde kaydedilir);
+    uzantı yazılmamışsa farklı kaydet penceresinde seçilen biçim kullanılır ve ilgili uzantı otomatik eklenir.
+- **Bilinen kısıtlar**: slayt ana sayfası／düzen özelleştirilemez, tablo ve grafik yoktur; metin kutusunda tüm kutuya tek bir biçim uygulanır,
+  aynı kutuda farklı metinlere farklı biçim verilemez; şekiller döndürülemez ve gruplanamaz; nesne giriş animasyonları her zaman slayt göründüğünde
+  hep birlikte oynar, tıklama sırasına göre tek tek oynatma desteklenmez; sunucu modunda çift ekran düzeni otomatik belirlenir, hangi
+  ekranın izleyici ekranı olacağı elle belirtilemez; tasarım temaları özelleştirilemez (ana sayfa düzenleme yoktur), başka programlarda temanın arka planı tek bir görüntüdür, rengi değiştirilemez.
+- Çince, Japonca, Korece girişi: metin düzenleyici gibi XIM kullanır (7. bölüme bakın), pomelo-input veya fcitx5 ile birlikte kullanılabilir.
+
+## 15. Pomi Tarayıcı
+
+<!--if rocky-->
+Rocky 9'da Pomi Tarayıcı'nın gerek duyduğu WebKitGTK 6.0 yoktur, bu sürümle Pomi Tarayıcı verilmez, internete girmek için Firefox kullanın.
+<!--endif-->
+<!--if fedora-->
+![Pomi Tarayıcı: üstte adres çubuğu, iki veya daha çok sekmede sekme çubuğu belirir](圖/34-小柚瀏覽器.png)
+<!--endif-->
+<!--if deb-->
+![Pomi Tarayıcı: üstte adres çubuğu, iki veya daha çok sekmede sekme çubuğu belirir](圖/34-小柚瀏覽器.png)
+<!--endif-->
+
+<!--if fedora-->
+Pomi Tarayıcı, Pomelo'nun yerleşik web tarayıcısıdır, hızlı açılır ve az bellek kullanır. Sayfa dizgisi, JavaScript ve güvenlik güncellemeleri sistemin
+WebKitGTK'sinden gelir ve sistemle birlikte güncellenir.
+
+- **Açma**: Dock'taki Pomi Tarayıcı ya da başlatıcıda veya aramada «tarayıcı» yazın; Pomi'ye «Pomi Tarayıcı'yı aç» da diyebilirsiniz (yalnızca «Tarayıcıyı aç» derseniz sistemin varsayılan tarayıcısı açılır).
+  Zaten açıksa bir pencere daha açılır, neredeyse anında görünür.
+- **Adres çubuğu**: adres yazınca doğrudan gidilir (https:// yazmak gerekmez); başka bir metin yazarsanız arama motoruyla aranır (varsayılan Google, sağ üstteki «⋯» menüsünden
+  DuckDuckGo veya Bing'e çevrilebilir). Pomelo giriş yöntemiyle Çince yazılabilir, sayfalardaki giriş kutularında da.
+  Adresin önündeki kilit bağlantının şifreli olduğunu gösterir; üçgen şifreli olmadığını gösterir, o sitede parola veya kredi kartı girmeyin.
+  Kilide tıklamak (sol veya sağ tuşla) sitenin sertifikasını gösterir: kime verildiği, hangi kuruluşça verildiği, geçerlilik süresi, sertifika zinciri ve parmak izleri; sertifika kopyalanabilir de.
+  https:// yazılmadan adres girilirse önce şifreli bağlantı kullanılır, site desteklemezse şifresiz bağlantıya geçilir.
+- **Sekmeler**: Ctrl+T yeni sekme, Ctrl+W kapat, Ctrl+Shift+T az önce kapatılan sekmeyi yeniden aç, Ctrl+Tab geçiş, Ctrl+1～9 o numaralı sekmeye atla.
+  Sekme çubuğu yalnızca iki veya daha çok sekmede görünür; sekmeye orta tuşla tıklamak da kapatır. Bağlantıya orta tuşla (veya Ctrl＋tıklama) arka planda yeni sekme açar.
+- **Başlangıç sayfası**: yeni sekme Pomi'yi, arama kutusunu ve sık girdiğiniz siteleri gösterir.
+- **Sağ tık menüsü**: sayfada sağ tık geri, yeniden yükle, adresi kopyala, sayfada bul, yazdır, yakınlaştır-uzaklaştır, tam ekran seçeneklerini sunar; metin seçip sağ tıklamak
+  kopyalamayı veya doğrudan geçerli arama motoruyla aramayı sağlar; bağlantıda yeni sekmede açma, bağlantıyı kopyalama, indirme; görüntüde görüntüyü kopyalama veya indirme seçenekleri vardır.
+- **Diğer**: Ctrl+F sayfada bul, Ctrl＋artı／eksi／0 yakınlaştırma (Ctrl'ye basılı tutup tekerleği çevirmek de olur), Ctrl+P yazdır, F11 tam ekran,
+  Alt+←／→ geri／ileri, Ctrl+L adres çubuğuna atla, F5 yeniden yükle.
+- **İndirmeler**: dosyalar «İndirilenler» klasörüne kaydedilir, indirme bitince bildirim gelir. İndirirken sağ üstte ilerleme halkalı bir indirme düğmesi belirir, tıklamak «İndirilenler» klasörünü açar.
+- **İzinler**: bir site kamera, mikrofon, konum kullanmak veya bildirim göstermek isterse sayfanın üstünde bir soru çubuğu çıkar, «İzin Ver» veya «İzin Verme»ye basın.
+- **Gezinti verilerini temizleme**: «⋯» menüsü → «Gezinti Verilerini Temizle…» gezinti geçmişini, çerezleri ve önbelleği siler (sitelerde yeniden oturum açmak gerekir).
+- **Kaynak tasarrufu**: aynı anda yalnızca bir Pomi Tarayıcı çalışır (yeniden açmak yalnızca bir pencere daha açar); ayrık ekran kartı olmayan bilgisayarlarda (sanal makineler dahil)
+  otomatik olarak işlemciyle çizim kullanılır, bellek daha az harcanır.
+<!--endif-->
+<!--if deb-->
+Pomi Tarayıcı, Pomelo'nun yerleşik web tarayıcısıdır, hızlı açılır ve az bellek kullanır. Sayfa dizgisi, JavaScript ve güvenlik güncellemeleri sistemin
+WebKitGTK'sinden gelir ve sistemle birlikte güncellenir.
+
+- **Açma**: Dock'taki Pomi Tarayıcı ya da başlatıcıda veya aramada «tarayıcı» yazın; Pomi'ye «Pomi Tarayıcı'yı aç» da diyebilirsiniz (yalnızca «Tarayıcıyı aç» derseniz sistemin varsayılan tarayıcısı açılır).
+  Zaten açıksa bir pencere daha açılır, neredeyse anında görünür.
+- **Adres çubuğu**: adres yazınca doğrudan gidilir (https:// yazmak gerekmez); başka bir metin yazarsanız arama motoruyla aranır (varsayılan Google, sağ üstteki «⋯» menüsünden
+  DuckDuckGo veya Bing'e çevrilebilir). Pomelo giriş yöntemiyle Çince yazılabilir, sayfalardaki giriş kutularında da.
+  Adresin önündeki kilit bağlantının şifreli olduğunu gösterir; üçgen şifreli olmadığını gösterir, o sitede parola veya kredi kartı girmeyin.
+  Kilide tıklamak (sol veya sağ tuşla) sitenin sertifikasını gösterir: kime verildiği, hangi kuruluşça verildiği, geçerlilik süresi, sertifika zinciri ve parmak izleri; sertifika kopyalanabilir de.
+  https:// yazılmadan adres girilirse önce şifreli bağlantı kullanılır, site desteklemezse şifresiz bağlantıya geçilir.
+- **Sekmeler**: Ctrl+T yeni sekme, Ctrl+W kapat, Ctrl+Shift+T az önce kapatılan sekmeyi yeniden aç, Ctrl+Tab geçiş, Ctrl+1～9 o numaralı sekmeye atla.
+  Sekme çubuğu yalnızca iki veya daha çok sekmede görünür; sekmeye orta tuşla tıklamak da kapatır. Bağlantıya orta tuşla (veya Ctrl＋tıklama) arka planda yeni sekme açar.
+- **Başlangıç sayfası**: yeni sekme Pomi'yi, arama kutusunu ve sık girdiğiniz siteleri gösterir.
+- **Sağ tık menüsü**: sayfada sağ tık geri, yeniden yükle, adresi kopyala, sayfada bul, yazdır, yakınlaştır-uzaklaştır, tam ekran seçeneklerini sunar; metin seçip sağ tıklamak
+  kopyalamayı veya doğrudan geçerli arama motoruyla aramayı sağlar; bağlantıda yeni sekmede açma, bağlantıyı kopyalama, indirme; görüntüde görüntüyü kopyalama veya indirme seçenekleri vardır.
+- **Diğer**: Ctrl+F sayfada bul, Ctrl＋artı／eksi／0 yakınlaştırma (Ctrl'ye basılı tutup tekerleği çevirmek de olur), Ctrl+P yazdır, F11 tam ekran,
+  Alt+←／→ geri／ileri, Ctrl+L adres çubuğuna atla, F5 yeniden yükle.
+- **İndirmeler**: dosyalar «İndirilenler» klasörüne kaydedilir, indirme bitince bildirim gelir. İndirirken sağ üstte ilerleme halkalı bir indirme düğmesi belirir, tıklamak «İndirilenler» klasörünü açar.
+- **İzinler**: bir site kamera, mikrofon, konum kullanmak veya bildirim göstermek isterse sayfanın üstünde bir soru çubuğu çıkar, «İzin Ver» veya «İzin Verme»ye basın.
+- **Gezinti verilerini temizleme**: «⋯» menüsü → «Gezinti Verilerini Temizle…» gezinti geçmişini, çerezleri ve önbelleği siler (sitelerde yeniden oturum açmak gerekir).
+- **Kaynak tasarrufu**: aynı anda yalnızca bir Pomi Tarayıcı çalışır (yeniden açmak yalnızca bir pencere daha açar); ayrık ekran kartı olmayan bilgisayarlarda (sanal makineler dahil)
+  otomatik olarak işlemciyle çizim kullanılır, bellek daha az harcanır.
+<!--endif-->
+
+## 16. Sanal Makineler
+
+![Sanal Makineler: listedeki her makinenin durumu ve kullanımı görünür](圖/35-虛擬機器.png)
+
+«Sanal Makineler», bu bilgisayarın içinde başka işletim sistemlerini (örneğin başka bir Linux denemek veya bir Windows çalıştırmak) yeniden başlatmadan ve bu bilgisayarın sistemine dokunmadan çalıştırmanızı sağlar.
+Altta Linux'a yerleşik KVM ve QEMU vardır, ayrı çekirdek modülleri gerekmez, libvirt de gerekmez.
+
+- **İlk kullanım**: açıldığında QEMU henüz yoksa «Kur» düğmesi çıkar; basarsanız kurulum için bir terminal penceresi açılır (parolanızı girmeniz gerekir),
+  yalnızca sanal makineleri çalıştırmak için gereken kısım kurulur.
+<!--if deb-->
+  (Ubuntu／Debian'daki qemu-system-x86 varsayılan olarak QEMU'nun kendi GTK arayüzünü ve bir yığın başka şeyi de birlikte kurar, burada bunları kurmamak için --no-install-recommends kullanılır.)
+<!--endif-->
+- **Donanım sanallaştırma**: x86_64 sanal makinelerin hızlı olması için işlemcinin donanım sanallaştırmasının (Intel VT-x／AMD-V, Linux'ta KVM denir) kullanılması gerekir.
+  Açık değilse üstte bir ipucu çıkar, BIOS ayarlarından açmak yeterlidir; «Hesabınız henüz kullanamıyor» yazıyorsa «Etkinleştir»e basarak sizi kvm grubuna ekleyin, oturumu kapatıp yeniden açın.
+- **Yeni sanal makine**: «Yeni Sanal Makine»ye basın ve işletim sisteminin kurulum diskini (.iso) seçin. Program dosya adından hangi sistem ve hangi mimari olduğunu tahmin eder,
+  önerilen bellek, işlemci çekirdeği ve disk boyutunu otomatik verir; ad da önceden doldurulur. Disk dosyası başta çok küçüktür, kullanıldıkça yer kaplar.
+  Zaten bir sanal diskiniz varsa (örneğin VirtualBox'ın .vdi, VMware'in .vmdk, .qcow2) «Var Olan Bir Sanal Diski Kullan»ı açıp doğrudan kullanabilirsiniz.
+  - **Windows 11** UEFI, güvenli önyükleme ve TPM 2.0 gerektirir, Windows seçildiğinde bunlar zaten açılır (TPM ilk kullanımda swtpm kurmanız istenir);
+    disk SATA, ağ kartı Intel e1000e ile çalışır, Windows kurulum diskinde bunların sürücüleri yerleşiktir.
+    Açılışta «Press any key to boot from CD or DVD» görürseniz birkaç saniye içinde herhangi bir tuşa basmak gerekir.
+<!--if rocky-->
+  - Rocky 9'da ARM64 öykünücüsü yoktur, bu sürümde yalnızca x86_64 sanal makineler oluşturulabilir.
+<!--endif-->
+<!--if ubuntu-->
+  - **ARM64**: «CPU Mimarisi»nde ARM64'ü seçerek ARM sürümü sistemler çalıştırılabilir (ilk kullanımda qemu-system-arm kurmanız istenir).
+    x86 bilgisayarlarda yazılımla öykünülür, daha yavaştır (yaklaşık 5～20 kat), sunucu kurmak veya test için uygundur.
+<!--endif-->
+<!--if debian-->
+  - **ARM64**: «CPU Mimarisi»nde ARM64'ü seçerek ARM sürümü sistemler çalıştırılabilir (ilk kullanımda qemu-system-arm kurmanız istenir).
+    x86 bilgisayarlarda yazılımla öykünülür, daha yavaştır (yaklaşık 5～20 kat), sunucu kurmak veya test için uygundur.
+<!--endif-->
+<!--if fedora-->
+  - **ARM64**: «CPU Mimarisi»nde ARM64'ü seçerek ARM sürümü sistemler çalıştırılabilir (ilk kullanımda ARM64 öykünücüsünü kurmanız istenir).
+    x86 bilgisayarlarda yazılımla öykünülür, daha yavaştır (yaklaşık 5～20 kat), sunucu kurmak veya test için uygundur.
+<!--endif-->
+- **Açılış ve ekran**: listede çift tıklayın (veya ayar sayfasında «Başlat»a basın), ekran penceresi açılır. Diske henüz sistem kurulmamışsa otomatik olarak diskten açılır,
+  kurulduktan sonra sabit diskten açılır, ayar değiştirmek gerekmez.
+
+![Ekran penceresi: üstte bir sıra düğme — güç, duraklat, disk, USB, anlık görüntü, tuşlar, görünüm](圖/36-虛擬機器畫面.png)
+
+- **Ekran penceresi**: klavye ve fareyle doğrudan sanal makineyi kullanırsınız, fare «yakalanmaz» — pencerenin dışına çıkarırsanız bu bilgisayara döner. Üstteki düğme sırası:
+  - **Güç**: kapat (güç düğmesine bir kez basmak gibi, sanal makine kendi kendine kapanır), yeniden başlat, durumu kaydedip kapat, zorla kapat (fişi çekmek gibi).
+  - **Duraklat**: sanal makineyi dondurur (bellek kalır), bir kez daha basınca devam eder.
+  - **Disk**: kapatmadan bir disk kalıbını değiştirir veya diski çıkarır.
+  - **USB**: bu bilgisayara takılı USB aygıtını (flash bellek, harici disk, telefon, kart okuyucu…) sanal makineye verir, bir kez daha tıklayınca geri alınır.
+    Harici disk önce bu bilgisayarda çıkarılır; sanal makineye ilk verişte parolanızı girmeniz gerekir (o aygıtı kullanma yetkisi için).
+    Klavye ve fare de verilebilir, ancak verildikten sonra bu bilgisayar onları kullanamaz, bu yüzden program önce size sorar.
+  - **Anlık görüntü**: şu anki durumu (belleğiyle birlikte) saklar, sonradan istediğiniz zaman bu ana dönebilirsiniz; örneğin yazılım kurmadan veya ayar değiştirmeden önce bir tane alın.
+  - **Tuşlar**: bu bilgisayarın yakaladığı tuş birleşimlerini gönderir, örneğin Ctrl+Alt+Del, Ctrl+Alt+F1～F7, Windows tuşu.
+  - **Görünüm**: tam ekran (veya **Ctrl+Alt+Enter**; tam ekranda fareyi en üste götürünce araç çubuğu çıkar), pencereyi ekran boyutuna sığdır.
+    Ekran kartı VirtIO iken sanal makinenin çözünürlüğü pencere boyutuyla birlikte değişir (çoğu Linux sanal makinesi bunu destekler).
+  - Kısayol: **Ctrl+Alt+End** Ctrl+Alt+Del gönderir.
+- **Ekran penceresini kapatma**: kapatmak, vazgeçmek veya sanal makinenin arka planda çalışmaya devam etmesini isteyip istemediğinizi sorar. Arka planda çalışan sanal makinenin ekranı sonra listede çift tıklayarak yeniden açılabilir.
+- **Durumu kaydetme**: «Güç → Durumu kaydedip kapat» tüm sanal makineyi (açık programlar dahil) saklar, bir dahaki açılışta kaldığı yerden devam eder,
+  tıpkı dizüstü bilgisayarın kapağını kapatıp açmak gibi.
+- **Anlık görüntü yönetimi**: sanal makinenin ayar sayfasının altında anlık görüntüler yeniden adlandırılabilir, bir görüntüye dönülebilir veya silinebilir. Kapalıyken alınan anlık görüntü yalnızca diski saklar.
+  Anlık görüntüler disk dosyasının içinde saklanır, qcow2 biçimi gerekir (yeni oluşturulan sanal makinelerin hepsi böyledir).
+
+![Kullanım: CPU, bellek, disk okuma-yazma, ağ alma-gönderme, son bir dakikanın grafiği](圖/37-虛擬機器使用量.png)
+
+- **Kullanım**: listede çalışan her sanal makine için CPU, bellek, disk, ağ kullanımı gösterilir; içine girince son bir dakikanın grafiği de vardır.
+  Bellek QEMU'nun gerçekten kapladığıdır; NAT ağı yalnızca TCP bağlantılarını sayar, yaklaşık bir sayıdır.
+- **Ayarlar**: yalnızca kapalıyken değiştirilebilir (bellek, işlemci çekirdekleri, disk, açılış sırası, ekran kartı, ses, ağ, sabit diski büyütme, TPM vb.), değiştirince otomatik kaydedilir.
+  - **Oluşturduktan sonra hepsi değiştirilebilir**: kapalıyken oluşturma sihirbazında ayarlanabilen her şey değiştirilebilir, bir dahaki açılışta geçerli olur: ad, bellek, çekirdek sayısı, disk (değiştir, çıkar), açılış sırası,
+    sabit disk (başka bir disk dosyasına geçme — yalnızca ayar değişir, özgün dosya taşınmaz ve silinmez, dosyanın var olup olmadığı, okunup yazılabildiği, biçimi ve başka bir makine tarafından kullanılıp kullanılmadığı denetlenir; «Taşı» önce kopyalar, doğrular, sonra özgün dosyayı siler;
+    yalnızca büyütülebilir, küçültülemez), ekran kartı, ses, ağ, işlemci mimarisi ile UEFI／BIOS (iki kez onay gerekir, kurulu sistem değişince çoğunlukla açılmaz), güvenli önyükleme, TPM.
+    Her ayar değişikliğinden önce vm.conf yedeklenir (son 5), bozulursa ayar sayfasının en altındaki «Geri Al»a basın. Çalışırken yalnızca disk değiştirilebilir ve çıkarılabilir, diğerleri salt okunurdur ve «Kapatıldıktan sonra değiştirilebilir» yazar.
+  - **Kapatma**: «Kapat» yalnızca güç düğmesi sinyalini (ACPI) gönderir, içerideki sistem kendi kendine kapanmalıdır; sayfada bekleme saniyesi gösterilir (varsayılan 60 saniye, vm.conf'a `shutdown_wait = saniye` eklenebilir),
+    süre dolunca «Yeniden dene» veya «Gücü Zorla Kes» önerilir. Duraklatılmış sanal makine önce çalışmaya bırakılıp sonra sinyal gönderilir. Komut satırı: `pomelo-vm --stop ad --wait [saniye]` (zaman aşımında 2 döner).
+  - **Ağ**: en basiti «NAT»tır, sanal makine bu bilgisayarla ağı paylaşarak internete çıkar; bu bilgisayardan sanal makineye bağlanmak için «Port Yönlendirme»ye
+    örneğin 2222:22 yazın, sonra `ssh -p 2222 localhost` ile bağlanın (yalnızca bu bilgisayardan erişilir).
+    «Köprü» sanal makineyi yerel ağda ayrı bir bilgisayar gibi gösterir, yönlendiriciden IP alır, başka bilgisayarlar da ona bağlanabilir; bir köprü gerekir (örneğin br0),
+    yoksa ayar sayfasında «Köprü Oluştur» düğmesi vardır (kablolu ağ kartı gerekir, Wi-Fi köprülenemez; oluşturulurken ağ birkaç saniye kesilir),
+    ilk kullanımda «İzin Ver»e basmak gerekir.
+  - **Ses**: sanal makinenin sesi bu bilgisayardan çalınır.
+<!--if deb-->
+    Ubuntu／Debian'ın varsayılan QEMU'sunda PulseAudio modülü yoktur, ses ekran penceresinden çalınır (ekran penceresi açıkken duyulur), mikrofon da yoktur;
+    ayar sayfasında «Kur»a basıp qemu-system-gui eklenirse ses doğrudan QEMU tarafından çalınır, mikrofon da kullanılabilir (GTK3 de birlikte kurulur, yaklaşık 30 MB).
+<!--endif-->
+- **Dosyalar nerede**: her sanal makinenin `~/.local/share/pomelo/vm/` altında bir klasörü vardır (disk dosyası, UEFI ayarları, anlık görüntüler içindedir).
+  Ayar sayfasının en altından dosya yöneticisinde açılabilir veya tüm sanal makine silinebilir.
+- **Henüz olmayanlar**: sanal makineyle ortak pano, ortak klasör, dosya sürükle-bırak, 3B hızlandırma, çoklu ekran. Dosya alışverişi için ağ (örneğin ssh,
+  ağ komşuları) veya USB flash bellek kullanılabilir.
+- **Komut satırı**: `pomelo-vm --list` (sanal makineleri ve durumlarını listeler), `pomelo-vm --start ad`, `pomelo-vm --stop ad`
+  (kapanmasını ister), `pomelo-vm --kill ad` (zorla kapatır).
+
+## 17. Konteynerler (Docker)
+
+![Konteynerler: çalışan konteynerlerde kullanım ve bağlantı noktaları gösterilir, compose projesinin adı parantez içindedir](圖/38-容器.png)
+
+«Konteynerler» Docker'ı yönetmek içindir: konteynerler, kalıplar, birimler ve yedekler, komut ezberlemeye gerek yok.
+
+- **Docker kurma**: Docker henüz yoksa açtıktan sonra «Kur»a basın, bir terminal penceresi açılır (parolanızı girmeniz gerekir).
+<!--if deb-->
+  Sistemin kendi docker.io'su kurulur (önerilen paketler olmadan), açılışta otomatik çalışacak şekilde ayarlanır, sonra siz docker grubuna eklenirsiniz.
+<!--endif-->
+<!--if fedora-->
+  Sistemin kendi moby-engine'i kurulur, açılışta otomatik çalışacak şekilde ayarlanır, sonra siz docker grubuna eklenirsiniz.
+<!--endif-->
+<!--if rocky-->
+  Rocky 9'un kendisinde Docker yoktur, Docker'ın resmî yazılım deposu eklenip kurulur, açılışta otomatik çalışacak şekilde ayarlanır ve siz docker grubuna eklenirsiniz.
+<!--endif-->
+  Kurulduktan sonra gruba eklenmenin geçerli olması için **oturumu kapatıp yeniden açmak** gerekir. Docker çalışmıyorsa veya hesabın yetkisi yoksa ekranda ilgili düğmeler de çıkar.
+  Dikkat: docker grubunun üyeleri konteynerler aracılığıyla tüm bilgisayarın yönetici yetkisini elde edebilir, yalnızca güvendiğiniz hesapları ekleyin.
+- **Konteynerler**: çalışanlar ve durdurulmuşlar olarak ayrılır; çalışanlarda CPU, bellek, ağ, disk kullanımı ve bağlantı noktaları (yerel→konteyner) gösterilir,
+  docker compose ile oluşturulanların adının arkasında proje belirtilir. Tıklayınca konteynerin sayfasına girilir. CPU'nun %100'ü bir işlemci çekirdeğine eşittir (`docker stats` gibi).
+- **Konteyner sayfası**:
+
+  ![Konteyner sayfası: üstte sık kullanılan işlemler, altta son bir dakikanın kullanımı](圖/39-容器詳細.png)
+
+  - **Gir**: konteynerin içine bir terminal penceresi açar (bash varsa bash, yoksa sh), `docker exec -it` gibi.
+  - **Günlük**: konteynerin çıktısını terminalde gösterir (son 300 satır, sonrası sürekli güncellenir).
+  - **Durdur, yeniden başlat, duraklat／sürdür, başlat**; silmek için önce durdurmak gerekir (birimler kalır).
+  - **Bilgi**: kalıp, oluşturma ve başlatma zamanı, IP adresi, bağlantı noktaları, bağlanan klasörler ve birimler; ortam değişkenlerinde parola olabilir, yalnızca sayısı gösterilir.
+  - **Ayarlar**: adı değiştirme, açılışta otomatik başlatılıp başlatılmayacağı.
+- **Yeni konteyner**: «Konteynerler» sekmesinin en altındaki «Yeni Konteyner»e basın, kalıbı (örneğin `nginx`, `mariadb:11`), adı, bağlantı noktalarını
+  (`yerel:konteyner`, örneğin `8080:80`), klasörleri (`yerel yol veya birim adı:konteynerdeki yol`, örneğin `~/site:/usr/share/nginx/html`),
+  ortam değişkenlerini (noktalı virgülle ayrılmış), otomatik başlatmayı girin, «Oluştur ve Başlat»a basın. Bu bilgisayarda henüz olmayan kalıplar önce indirilir.
+- **Kalıplar**: adı yazıp Enter'a basarak indirin; bir kalıba tıklayınca ondan konteyner oluşturulabilir veya silinebilir; «Temizle» adsız, kullanılmayan eski kalıpları
+  (genellikle güncellemelerden kalanlar) ve derleme önbelleğini siler.
+- **Birimler**: her birimin hangi konteynerce kullanıldığını gösterir; kullanılmayanlar silinebilir. Birimdeki dosyalar yalnızca yönetici yetkisiyle görülebilir, çıkarmak için yedek kullanın.
+- **Yedek**: konteyner sayfasında «Yedekle»ye basınca konteynerin ayarları, birimleri ve bağlanan klasörlerdeki dosyalar bir klasöre kaydedilir; «Kalıpla birlikte yedekle»yi açarsanız
+  (varsayılan) konteynerin şu anki hâli (konteynerin içinde değiştirilenler dahil) de saklanır, başka bir bilgisayara kopyalanıp geri yüklenebilir. Çalışan konteyner yedeklenirken kısa süre duraklatılır.
+  Yedekler «Yedekle» sekmesinde ayarlanan yere konur (varsayılan ev klasöründeki `docker-backups`), harici diske veya ağ diskine değiştirilebilir.
+- **Geri yükleme**: «Yedekle» sekmesinde bir yedeğe tıklayın → «Geri Al». Konteyner ve birimler özgün ayarlarla yeniden kurulur, sonra veriler yerine konur;
+  ad başka bir konteyner tarafından kullanılıyorsa `-restored` eklenir. Özgün bağlantı noktası başka bir konteyner tarafından tutuluyorsa konteyner yine geri yüklenir, ancak başlatılmaz, düzelttikten sonra başlatın.
+- **Zamanlanmış yedek**: `pomelo-docker --backup konteyner_adı [klasör] [--no-image]` komutu cron veya systemd timer'a konabilir;
+  geri yükleme `pomelo-docker --restore yedek_klasörü`.
+
+## 18. Konteyner kümesi (Kubernetes)
+
+«Konteyner kümesi» isteğe bağlı bir programdır (Yazılım'dan kurulup kaldırılabilir), Kubernetes ile oynamak isteyip nasıl kurulacağını araştırmak istemeyenler içindir: motor k3s'tir (hafif Kubernetes,
+Apache 2.0 lisanslı, yalnızca ilk oluşturmada indirilir, yaklaşık 70 MB), bizim yaptığımız ise üstteki katmandır — tıklayarak kümeyi kurmak ve yönetmek. Altında standart Kubernetes vardır:
+kubectl, Helm chart, başkalarının yazdığı YAML'ler doğrudan kullanılabilir.
+
+**Küme oluşturma (dört adım)**
+
+1. **Kaç makine**: «Yalnızca bu bilgisayar» bir dakikadan kısa sürede hazır olur, öğrenme ve geliştirme için uygundur; «Birden çok bilgisayar» için her birinin IP'sini ve SSH hesap-parolasını girin (hesabın sudo yapabilmesi gerekir;
+   ilk seferde parola, sonra anahtar kullanılır), bu bilgisayar da eklenebilir.
+2. **Denetim ve öneriler**: her makineye SSH ile girilip yalnızca donanım ve sistem durumu okunur (çekirdek sayısı, bellek, diskin SSD mi sabit disk mi olduğu, ağ kartı hızı, sistem sürümü, saatin eşitlenip eşitlenmediği,
+   bağlantı noktalarının dolu olup olmadığı, Docker veya veritabanı çalışıp çalışmadığı), sonra her makine için önerilen bir rol ve gerekçesi verilir:
+   - **Server**: denetim düzlemi (API, zamanlayıcı, küme veritabanı). Üç veya daha çok makine uygunsa yüksek erişilebilirlik için üçü önerilir.
+   - **Client**: konteynerleri gerçekten çalıştıran işçi düğümü. Makine sayısı azsa Server de konteyner çalıştırır.
+   - **NFS depolama**: en çok boş diski olan makine, ortak disk olarak NFS sunucusu kurulur (veritabanları ve yüklenen dosyalar burada durur), kümenin varsayılan depolaması ona yönlendirilir; ortak disk yalnızca kümedeki düğümlere açılır, tüm ağa değil.
+   - Gelişmiş: **Redis**, **veritabanı** (PostgreSQL／MariaDB／MongoDB), **kalıp deposu**.
+   Öneriler yalnızca varsayılandır, tüm anahtarlar kendiniz değiştirilebilir; mantıksız birleşimler için uyarılır (örneğin 4 GB'tan az bellekle Server olması), yalnızca gerçekten olamayacak şeyler engellenir (Server yok, konteyner çalıştıran yok, saat eşitlenmemiş).
+3. **Onay**: hangi makineye ne kurulacağı ve hangi dosyaların değişeceği listelenir.
+4. **Oluşturma**: her makine için ilerleme ve günlük gösterilir: k3s'in indirilmesi (sha256 doğrulaması), her makineye gönderilmesi, Server ve Client kurulumu, kubeconfig'in alınması, tüm düğümlerin Ready olmasının beklenmesi, NFS kurulumu.
+   Başarısızlıkta o adımda durur, nedenini söyler, o adım yeniden denenebilir. Günlük ayrıca `~/.local/share/pomelo/cluster/<küme>/deploy.log` dosyasına kaydedilir.
+
+**Gösterge paneli**: en üstte kümenin mimari şeması vardır — denetim konsolu, Server (denetim düzlemi, üç veya daha çoğunda etcd halkası olarak çizilir), Client; her makinede NFS／veritabanı／Redis etiketleri,
+Ready ışığı ve CPU／bellek kullanım çubukları bulunur, kimin ne yaptığı bir bakışta anlaşılır (sihirbazda roller işaretlenirken planlanan mimari de anlık çizilir). Ardından küme ışığı (normal／dikkat), düğüm sayısı ve Ready, Pod sayısı; altı kutu: düğümler (CPU／bellek göstergeleri, NotReady kırmızı işaretlenir), Pod'lar (durum, hazır olma,
+yeniden başlatma sayısı; girince günlük görülür, canlı izlenir, konteynerin içindeki terminale girilir, silinir; altında uyarı olayları listelenir ve yaygın durumlar sade dille açıklanır — «sürekli çöküp yeniden başlıyor»
+genellikle yanlış yapılandırma veya veritabanına bağlanılamaması, «kalıp çekilemiyor» ad yanlışı veya ağa bağlanılamamasıdır), iş yükleri (Deployment／StatefulSet／DaemonSet／Job; tıklayınca yeniden başlatılabilir,
+kopya sayısı değiştirilebilir, silinebilir), hizmetler ve adresler (Ingress adresine tıklayınca doğrudan tarayıcı açılır), depolama (birimlerin bağlı olup olmadığı), olaylar (son iki günün uyarıları).
+Ad alanına göre süzülebilir. Her 6 saniyede otomatik güncellenir.
+
+**Gelişmiş roller gerçekten dağıtılır**: Redis, veritabanı (PostgreSQL／MariaDB／MongoDB'den biri), kalıp deposu işaretlenen makinede, oluşturulurken hizmet nodeSelector ile o makineye sabitlenir
+(Redis 2 GB, veritabanı 8 GB, kalıp deposu 20 GB disk, varsayılan StorageClass ile), parola rastgele üretilir ve yalnızca kümenin Secret'ında durur; küme kartvizitinde
+dış adres (düğüm IP'si, 30379／30432／30306／30017／30500 bağlantı noktaları), küme içi adres (redis.pomelo-redis.svc, db.pomelo-db.svc) ve bağlantı dizesi gösterilir.
+Kalıp deposu http'dir: düğümler ona güvenecek şekilde ayarlıdır, bilgisayarınızdaki Docker'ın push yapabilmesi için o adresin insecure-registries'e eklenmesi gerekir.
+
+**Uygulamalar**: gösterge panelindeki «Uygulamalar» kutusu. Katalogda Nginx, WordPress (MariaDB ile), Gitea, MinIO, Nextcloud (MariaDB ile), Uptime Kuma vardır,
+birini seçin, adı／disk boyutunu／parolayı／adres ana makine adını değiştirin, dağıtılır; «Kendi kalıbımı kullan» için kalıbı, bağlantı noktasını, ortam değişkenlerini (A=1;B=2), disk isteyip istemediğinizi girin,
+sizin için Deployment＋Service＋Ingress üretir. «Önizleme»ye basarak uygulanacak YAML görülebilir (hepsi standart yazım, sonra kubectl ile de anlaşılır).
+Adresler nip.io kullanır (<ad>.<Server'ın IP'si>.nip.io otomatik olarak o IP'ye çözülür), aynı ağdaki bilgisayarlar hemen açabilir; kendi alan adınızı kullanmak için ana makine adını değiştirin.
+Kurulu uygulamalar aynı sayfada listelenir, Pod hazır olunca «Aç»a basın. Kaldırmak için: «İş Yükleri»nde silin ya da terminalde `kubectl delete namespace app-<ad>`.
+
+**Düğüm ekleme／kaldırma**: düğümler sayfasının altındaki «Makine ekle»de IP ve hesap-parolayı girin, denetimde sorun yoksa Client olarak kurulup eklenir; her düğümün «Kaldır»ı önce Pod'ları taşır
+(drain), kümeden siler, sonra o makinede k3s'i söker (o makinenin sudo parolası gerekir). Eski sürümle oluşturulan kümeler token saklamadı, ilk düğüm eklemede token'ı geri okumak için önce Server'ın sudo parolası sorulur.
+
+**İşlemler** (gösterge panelindeki «İşlemler» kutusu):
+- **Uyarılar ve bildirimler**: düğüm yanıt vermiyor, Pod sürekli çöküyor veya kalıp çekilemiyor, birim bağlı değil, bağlantı sertifikası dolmak üzere — hepsi bu sayfada listelenir; «yeni» bir sorun olursa masaüstü bildirimi çıkar, aynı sorun için sizi tekrar rahatsız etmez, aynı anda birkaç tane çıkarsa tek bildirimde birleştirilir. «Arka plan izleme» açılırsa pencere kapalıyken de 5 dakikada bir bakılır (systemd kullanıcı timer'ı ile, yönetici yetkisi gerekmez; dizüstü ağ değiştirip kümeye ulaşamadığında gereksiz bildirim vermez).
+- **Bağlantı sertifikası**: kubeconfig istemci sertifikasının dolmasına kaç gün kaldığını gösterir; 90 günden azsa «Sertifikayı yenile»ye basılabilir — Server'lar sırayla yeniden başlatılır (k3s açılırken dolmak üzere olan sertifikaları kendisi yeniler), gerçekten geri geldikten sonra kubeconfig yeniden alınır.
+- **k3s'i yükseltme**: yeni bir kararlı sürüm varsa «Yükselt»e basılabilir: önce indirilip doğrulanır, Server'lar tek tek, sonra Client'lar yükseltilir; her makinede hizmetin gerçekten yeniden başlaması, düğümün yeni sürümü bildirmesi ve Ready olması beklenir, sonra diğerine geçilir (üç makineli yüksek erişilebilirlikli kümede aynı anda iki makine düşmez). Çalışan Pod'lar kesilmez.
+- **Yedekleme ve geri yükleme**: «Şimdi yedekle» kümenin kaynaklarını (uygulamalar, ayarlar, Secret…; geri yüklenemeyen alanlar temizlenir, k3s'in kendi yönettikleri atlanır) JSON olarak saklar; NFS depolama varsa ortak klasör de birlikte paketlenir (cpio ile, çünkü veritabanının kullandığı dosyaları tar okuyamaz). «Geri yükle» önce ad alanlarını ve birimleri oluşturur, NFS birimleri bağlandıktan sonra eski verileri yeni klasörlere taşır (dinamik depolamanın klasör adlarında rastgele PV adı vardır, küme yeniden kurulunca farklı olur), iş yüklerini en son uygular, böylece veritabanı boş klasörde ilk kurulumu yapmaz. Yazılmakta olan bir veritabanının yedeği yalnızca «bir andaki görüntü»dür, önemli veriler için ayrıca pg_dump, mysqldump kullanın.
+- Yükseltme, sertifika yenileme, NFS yedekleme düğümlerin sudo parolasını gerektirir (tüm makinelerde aynı olmalı, yalnızca bellekte tutulur, işi bitince silinir, hiçbir işlemin komut satırında görünmez).
+- Komut satırı: `pomelo-cluster status` (düğümler, uyarılar, sertifika), `backup`, `backups`, `restore zaman`, `upgrade`, `renew-cert`, `cert`, `watch`.
+
+**Hesaplar ve izinler** (gösterge panelindeki «Hesaplar ve izinler» kutusu): bir iş arkadaşının veya aracın kümeyi görmesini ama tam yetki verilmemesini istiyorsanız burada bir hesap oluşturun — ad, izin (salt okunur, değiştirebilir, yönetici),
+kapsam (bir ad alanı yazın, boş bırakırsanız tüm küme). Oluşturduktan sonra hesabın yanındaki «Yönet» → «kubeconfig'i dışa aktar»a basın, kaydedilen dosyayı karşı tarafa verin, kubectl veya Lens ile bağlanabilir;
+hesap silinince dosyası hemen geçersiz olur. Hesaplar ve izinler standart Kubernetes nesneleridir (pomelo-users içindeki ServiceAccount ve RoleBinding), kubectl görür ve kendiniz de değiştirebilirsiniz.
+Dışa aktarılan kubeconfig o hesabın parolasına eşdeğerdir, karşı tarafa dikkatle verin. Komut satırı: `accounts`, `account-add ad view|edit|admin [ad_alanı]`, `account-kubeconfig ad`, `account-del ad`.
+
+**Genel bakış, anlık görüntüler ve kopyalama** (gösterge panelinin ilk kutusu «Genel Bakış»): tüm küme bir sayfada — toplam kaç uygulama, Pod, konteyner çalışıyor, her makinenin CPU ve bellek kullanımı,
+sonra «Uygulamaya göre» (en çok bellek kullanan önde) veya «Makineye göre» (her makinede hangi Pod'ların çalıştığı) her birinin kullanımı ve kalıbıyla listelenir. Bir uygulamaya tıklayınca ayrıntılarına girilir:
+içinde hangi konteynerlerin çalıştığı (kalıp, bağlantı noktası, kaynak istekleri ve sınırlar), her Pod'un anlık kullanımı, adres ve hizmetler, verilerin hangi birimlerde durduğu,
+ayrıca «Günlüğü görüntüle», «Konteynere gir (terminal)», yeniden başlatma, kopya sayısı 0／1／2／3 (0 duraklatmadır), silme.
+«Anlık görüntü oluştur» uygulamanın ayarlarını bu bilgisayarda saklar ve her birimini yeni bir birime bütünüyle kopyalar (bir o kadar daha yer kaplar); varsayılan olarak önce uygulamayı duraklatır, kopyalama bitince otomatik sürdürür,
+böylece veritabanı gibi yazılmakta olan veriler tutarlı olur. Anlık görüntü varsa «Geri yükle» (verileri özgün birime geri döker), «Yeni uygulama olarak kopyala» veya silme yapılabilir.
+«Kopyala» farklı adlı, birebir aynı bir yeni uygulama oluşturur (verilerle birlikte olabilir, yalnızca boş birimler de oluşturulabilir): etiketler, Service, birim adları yenileriyle değiştirilir, eski ve yeni trafiği birbirinden kapmaz;
+dış bağlantı noktası yeni uygulamada küme içi kullanıma çevrilir, ConfigMap ve Secret ortaktır. Genel bakışın en altında «Yeni uygulama dağıt» veya «YAML uygula» yapılabilir.
+
+**GitOps** (gösterge panelindeki «GitOps» kutusu): dağıtım dosyalarını bir Git deposuna koyun, depo adresini, dalı ve klasörü girin, «Kaydet ve şimdi eşitle»ye basın, çekilip kümeye uygulanır
+(kustomization.yaml bulunan klasörde kustomize kullanılır). «Otomatik eşitle» açıldıktan sonra arka plan izleme 5 dakikada bir bakar, yalnızca yeni commit varsa uygular (başarısız olursa bir kez bildirir).
+Yalnızca ekler ve günceller, depodan kaldırılanları kümeden silmez. Özel depo: adresi `https://hesap:token@ana_makine/…` olarak yazın ya da SSH adresi kullanın (önce bu bilgisayarın SSH anahtarını depoya ekleyin).
+Komut satırı: `gitops-set adres [dal] [klasör]`, `gitops-sync [--force]`, `gitops-auto on|off`, `gitops`.
+
+**Çevrimdışı kurulum paketi** («İşlemler» sayfasının en altı): ağsız ortamlar için önce ağı olan bir bilgisayarda «Oluştur»a basın, k3s ve sistem kalıpları (x86_64 ve arm64) bir klasöre indirilir;
+klasörü çevrimdışı bilgisayara taşıyıp «İçe Aktar»a basın, bundan sonra küme oluşturmak için ağ gerekmez (sistem kalıpları k3s ile birlikte düğümlere gönderilir). Komut satırı: `bundle klasör`, `bundle-import klasör`.
+
+**Birden çok küme**: ana sayfada tüm kümeler listelenir, her birinin yanında Ready düğüm sayısı gösterilir (ulaşılamıyorsa «Bağlanılamıyor» yazar), tıklayınca geçilir.
+
+**Pomi'ye sor**: «Kümede sorun ne» düğümleri ve uyarıları okur; «WordPress'i dağıtmama yardım et» (Gitea, MinIO, Nextcloud, Nginx, Uptime Kuma) o uygulamanın dağıtım ekranını açar, ad, adres ve parola ekranda onaylanır.
+
+**YAML uygula**: bir .yaml dosyası seçin veya adres yapıştırın, `kubectl apply` ile aynıdır; Helm chart kurmak için bir HelmChart kaynağı yapıştırın, kurulur (k3s'in yerleşik Helm denetleyicisi vardır,
+helm'i ayrıca kurmak gerekmez). **İçe aktar**: zaten bir küme varsa (kendi kurduğunuz veya başkasının verdiği kubeconfig ile) → ana sayfada «İçe aktar», dosyayı seçin, sonra kendi oluşturduğunuz gibi yönetilir.
+**Küme kartviziti**: API adresi, kubeconfig yolu, her makinenin rolü, NFS yolu. **Kümeyi kaldır**: her düğümden k3s'i ve verileri kaldırır (iki kez onay); içe aktarılan yalnızca listeden çıkarılır.
+
+**Terminalde kubectl**: gösterge panelindeki «Terminalde kubectl kullan» kümeye zaten bağlı bir terminal açar. Komut satırı: `pomelo-cluster nodes|pods|status`,
+`pomelo-cluster apply dosya`, `pomelo-cluster probe ana_makine hesap`.
+
+**Güvenlik ve gizlilik**: denetim ve kurulumdaki her komut programa sabit olarak yazılıdır; parola yalnızca bu kullanım süresince bellekte durur, bağlantı kurulunca denetim konsolunun SSH anahtarına geçilir
+(`~/.local/share/pomelo/cluster/id_ed25519`); known_hosts'un kendi dosyası vardır, sizin `~/.ssh` klasörünüze dokunulmaz. Düğümlerin konteyner kalıplarını çekebilmesi için ağa bağlanabilmesi gerekir.
+<!--if rocky-->
+Rocky／RHEL ailesi düğümler: SELinux Enforcing ise k3s-selinux otomatik kurulur (rpm.rancher.io'dan), güvenlik duvarında 6443, 10250, 8472 ve Pod ağı açılır.
+<!--endif-->
+
+## 19. Arşiv Yöneticisi
+
+Sıkıştırma, açma, şifreleme: tek bir program zip, 7z, tar ailesi, cpio, iso, squashfs, disk görüntüleri ve daha fazlasını yönetir (başlatıcıdaki «Arşiv Yöneticisi»).
+Dosya yöneticisinin sağ tık menüsünden doğrudan sıkıştırıp açabilirsiniz; bir arşive çift tıklamak onu bu programda açar.
+
+![Arşiv Yöneticisi: arşivin içindeki klasörlere ve dosyalara bakın, sağ tık seçilenleri çıkarır](圖/42-壓縮管理員.png)
+
+**Dosya yöneticisinde kullanım**
+
+![Dosya yöneticisi: bir arşive sağ tık «Buraya çıkar», «Arşiv Yöneticisi'nde aç», «Sıkıştır…» seçeneklerini gösterir](圖/44-檔案管理員壓縮右鍵.png)
+
+- Arşive sağ tık: «**Buraya çıkar**» arşivin yanına açar (arşivin en üst düzeyinde birden fazla öğe varsa arşiv adıyla bir klasör otomatik oluşturulur, dosyalar klasörün her yerine dağılmaz),
+  «**Arşiv Yöneticisi'nde aç**» (içinde ne olduğuna bakın, yalnızca gerekeni çıkarın). Birden fazla arşivi birlikte seçebilirsiniz.
+- Herhangi bir dosya veya klasöre sağ tık (çoğunu seçebilirsiniz): «**Sıkıştır…**» oluşturma penceresini açar: adı, kaydedilecek yeri, biçimi, sıkıştırma düzeyini ve parola gerekip gerekmediğini belirleyin.
+- Bir arşive **çift tıklamak** onu Arşiv Yöneticisi'nde açar; diğer dosyalara çift tıklamak eskisi gibidir (fotoğraflar görüntü görüntüleyicide, metin metin düzenleyicide…).
+- Bir arşivi bakmak için Arşiv Yöneticisi penceresine sürükleyebilirsiniz; normal dosya ve klasörleri de oraya sürükleyerek yeni arşiv oluşturabilirsiniz.
+- Arşiv Yöneticisi kurulu değilse bu öğeler görünmez.
+
+![Arşiv oluşturma penceresi: biçim, sıkıştırma düzeyi, parola](圖/43-壓縮管理員建立.png)
+
+**Desteklenen biçimler**
+
+| Biçim | Okuma | Oluşturma | Şifreleme | Not |
+|---|---|---|---|---|
+| zip, jar, apk, epub | ✔ | ✔ | AES-256 | En evrensel olanı, Windows ve telefonlarda doğrudan açılır; eski ZipCrypto da okunur ve yazılır (daha az güvenli olarak işaretlenir); dosya adı kodlaması otomatik algılanır (Big5, GBK, Shift-JIS, EUC-KR) |
+| 7z | ✔ | ✔ | AES-256, dosya adlarıyla birlikte şifrelenebilir | Şifresiz olarak doğrudan okunur ve yazılır; **şifreli 7z için 7-Zip kurmanız gerekir** |
+| tar, tar.gz, tar.bz2, tar.xz, tar.zst, tar.lz, tar.lz4 | ✔ | ✔ | OpenPGP (AES-256), arşivin tamamı şifrelenir, .gpg olarak kaydedilir | Linux izinleri ve sembolik bağlantılar korunur; şifreleme için gnupg gerekir |
+| cpio, ar, deb, rpm | ✔ | cpio ✔ | cpio olabilir (gpg) | |
+| iso (Joliet, Rock Ridge dahil ISO 9660) | ✔ | ✔ | ✘ | |
+| squashfs | ✔ (7-Zip) | ✔ (squashfs-tools gerekir) | ✘ | |
+| Disk görüntüleri (.img FAT, ext, NTFS) | ✔ (7-Zip) | ✘ | ✘ | İçindeki dosyalara bakılır |
+| Tek dosya sıkıştırma: gz, bz2, xz, zst, lz, lzma, lz4, Z | ✔ | gz, bz2, xz, zst, lz ✔ | gpg | |
+| cab, lha, xar, dmg, vhd, wim | ✔ | ✘ | ✘ | |
+| .gpg, .pgp (tamamı şifrelenmiş arşivler) | ✔ | | | Parola girildikten sonra çözülür, sonra okunur |
+
+Tam olarak neler yapılabileceği bu bilgisayarda nelerin kurulu olduğuna bağlıdır: terminalde `pomelo-archive --formats` komutu her biçim için oluşturmanın ve şifrelemenin mümkün olup olmadığını,
+neyin eksik olduğunu ve nasıl kurulacağını gösterir; pencerede kullanılamayan seçenekler sessizce reddetmek yerine nedenini gösterir.
+
+**Şifreleme**
+
+- Arşiv oluştururken «Parolayla şifrele»yi açın. ZIP ve 7z AES-256 kullanır; 7z'de ayrıca «Dosya adlarını da şifrele» vardır, parola olmadan içinde hangi dosyaların olduğu bile görülmez.
+  ZIP'te dosya adları her zaman görünür (biçimin kendi sınırlaması). tar ailesi OpenPGP (AES-256) ile bütünüyle .gpg olarak şifrelenir, içindeki dosya adları görünmez; gpg ile veya bu programla açılabilir.
+- Şifreli bir arşivi açarken parola sorulur; yanlış parolada yeniden girebilirsiniz. Parola yalnızca programın içinde iletilir, komut satırına, günlüklere veya ayar dosyalarına girmez ve kullanıldıktan sonra silinir.
+- Parolayı unutursanız arşiv açılamaz ve geri getirilemez.
+
+**Güvenlik**
+
+Açma, kötü amaçlı dosyalara karşı en savunmasız yerdir; bu yüzden Arşiv Yöneticisi her zaman önce denetler, sonra açar:
+- Yollardaki `..`, mutlak yollar, çıkarma klasörünün dışını gösteren sembolik ve sabit bağlantılar geri yüklenmez (kaç tanesinin atlandığı size bildirilir); setuid／setgid izinleri ve aygıt dosyaları her zaman kaldırılır.
+- Arşiv bombası şüphesinde (açıldıktan sonra 1 GB'tan büyük ve sıkıştırma oranı 100 katın üzerinde veya 2 milyondan fazla öğe) önce uyarı verilir, onaylamadan devam edilmez; disk alanı yetersizse önceden bildirilir.
+- Önce yanındaki geçici bir klasöre açılır, tamamen başarılı olduktan sonra yerine taşınır; başarısızlıkta veya iptalde yarım kalan bir şey bırakılmaz; hedefte aynı adlı dosya varsa sorulur: değiştir, ikisini de tut, atla veya iptal et.
+
+**İsteğe bağlı programlar (olmadan her şey çalışır, yalnızca birkaç özellik eksik kalır)**
+
+| Paket | Kurulu değilse | Nasıl kurulur |
+|---|---|---|
+| 7-Zip (`7zip`) | SquashFS ve disk görüntüleri okunamaz, şifreli 7z açılamaz | `sudo apt install 7zip` veya `sudo dnf install 7zip` |
+| gnupg | Şifreli tar ailesi dosyaları (.gpg) oluşturulamaz ve açılamaz | Çoğu sistemde zaten vardır; yoksa `sudo apt install gnupg` veya `sudo dnf install gnupg2` |
+| squashfs-tools | SquashFS oluşturulamaz | `sudo apt install squashfs-tools` veya `sudo dnf install squashfs-tools` |
+
+<!--if rocky-->
+Rocky Linux／RHEL 9'da `7zip` paketi EPEL'dedir: önce `sudo dnf install epel-release` çalıştırın ve CRB'yi etkinleştirin (`sudo dnf config-manager --set-enabled crb`), sonra `sudo dnf install 7zip`.
+<!--endif-->
+
+**RAR neden desteklenmiyor**
+
+RAR açma kodu unRAR lisans kısıtlamaları taşır (RAR ile rekabet eden bir sıkıştırma programı yapmak için kullanılamaz), bu özgür yazılım değildir; Pomelo özgür yazılımdır ve sizin farkında olmadan lisans sorunlarıyla karşılaşmanızı istemez.
+Bu yüzden RAR algılandığında (uzantısı .rar, .r00 veya dosya `Rar!` ile başlıyorsa) Arşiv Yöneticisi her zaman «Desteklenmeyen biçim» yanıtını verir, bunu sistemdeki libarchive'e veya 7-Zip'e okuması için **vermez** ve hiçbir `rar`, `unrar` çağırmaz.
+RAR açmak için gönderenden zip veya 7z göndermesini isteyin ya da güvendiğiniz başka bir aracı kendiniz kurup kullanın.
+
+**7-Zip lisansı hakkında**
+
+Arşiv Yöneticisi'nin kendisi GPL-3.0-or-later ile dağıtılır; 7-Zip ise ayrı çalıştırılan isteğe bağlı bir pakettir, Pomelo'nun parçası değildir ve onunla bağlanmaz.
+Ubuntu 24.04／26.04 ve Debian 13'teki `7zip` paketinde unRAR kısıtlamalı RAR açma kodu vardır (paketin copyright dosyasında belirtilmiştir),
+bu yüzden onu yalnızca «önerilen» olarak belirtiriz, otomatik **kurmayız** ve kurulum diskine önceden koymayız; Fedora ve Rocky (EPEL) 7zip'inde RAR kodu yoktur.
+Kurulu olsa bile Arşiv Yöneticisi onu RAR okumak için kullanmaz.
+
+**Komut satırı** (betikler için)
+
+```
+pomelo-archive [arşiv]                         görüntüleme penceresini aç
+pomelo-archive --extract-here arşiv…            arşivin yanına aç (ilerleme penceresiyle)
+pomelo-archive --compress dosya_veya_klasör…    arşiv oluşturma penceresini aç
+pomelo-archive --list arşiv                     içeriği yazdır
+pomelo-archive --test arşiv                     bozuk olup olmadığını denetle
+pomelo-archive --extract arşiv -C dizin         aç (--only yol — yalnızca bir kısmı; --password-stdin — parolayı standart girdiden oku)
+pomelo-archive --create çıktı_dosyası [--format=zip|7z|tar.gz|…] [--level=1-9] [--password-stdin] dosyalar…
+```
+
+Çıkış kodları: 0 — başarılı, 1 — başarısız, 2 — parola gerekli, 3 — yanlış parola, 4 — harici program yok, 5 — iptal edildi, 6 — güvensiz içerik, 7 — yetersiz alan, 8 — arşiv bombası şüphesi, 9 — hedefte aynı adlı öğe var.
+
+**Sınırlamalar**: RAR desteklenmez; bölünmüş birim yok (.001, .002…), bozuk arşiv onarılamaz, arşivden tek bir öğe silinemez;
+şifreli ZIP'teki sembolik bağlantılar geri yüklenmez; Arşiv Yöneticisi penceresinden dosyaları sürükleyerek dosya yöneticisine «çıkarmak» henüz mümkün değildir («Şuraya çıkar…» kullanın);
+şifreli tar ailesi dosyalarına doğrudan dosya «eklenemez»; dosya eklerken arşivin tamamı yeniden yazılır, büyük dosyalarda beklemeniz gerekir.
+
+## 20. Yazılımlar ve güncellemeler
+
+- **Yazılım** (başlatıcıdaki «Yazılım»):
+  - «Göz at» bölümünde kategorilere göre önerilen popüler programlar vardır.
+  - Tüm depoda da arama yapabilirsiniz, örneğin chrome, zoom, python yazın.
+<!--if ubuntu-->
+  - «Yüklenenler» bölümünde apt veya Snap ile kurulan programları kaldırabilirsiniz.
+<!--endif-->
+<!--if debian-->
+  - «Yüklenenler» bölümünde apt ile kurulan programları kaldırabilirsiniz.
+<!--endif-->
+<!--if fedora-->
+  - «Yüklenenler» bölümünde programları kaldırabilirsiniz.
+  - Önerilen bazı programlar (örneğin VLC'nin tam sürümü) Fedora'nın resmî deposunda yoktur, RPM Fusion deposunu ayrıca eklemeniz gerekir.
+<!--endif-->
+<!--if rocky-->
+  - «Yüklenenler» bölümünde programları kaldırabilirsiniz.
+  - Öneri listesindeki bazı programlar (örneğin VLC, Kdenlive, OBS) Rocky ve EPEL'de yoktur, kurulum başarısız olur, bu normal bir durumdur.
+<!--endif-->
+- **Sistem güncellemesi**: «Sistem Ayarları → Genel → Yazılım Güncelleme» tüm güncellemeleri denetlemenizi ve kurmanızı sağlar.
+<!--if ubuntu-->
+  - Aynı sayfada «Güncellemeleri her gün denetle» ve «Güvenlik güncellemelerini otomatik kur» seçeneklerini açabilirsiniz.
+  - Komutla da yapabilirsiniz: `sudo apt update && sudo apt upgrade`
+<!--endif-->
+<!--if debian-->
+  - Güvenlik güncellemelerini otomatik kurmak için: önce `sudo apt install unattended-upgrades`, aynı sayfada «Güvenlik güncellemelerini otomatik kur» anahtarı görünür.
+  - Komutla da yapabilirsiniz: `sudo apt update && sudo apt upgrade`
+<!--endif-->
+<!--if rpm-->
+  - Komutla da yapabilirsiniz: `sudo dnf upgrade`
+  - Otomatik güncellemek için: `sudo dnf install dnf-automatic`, sonra `dnf-automatic.timer` etkinleştirin (Fedora'da `dnf5-automatic.timer`).
+<!--endif-->
+
+## 21. Dosyalar, harici aygıtlar ve parolalar
+
+- **Dosya yöneticisi** (Dock'taki klasör simgesi):
+  - Sık kullanılan işlemler: Ctrl+C／X／V — kopyala, kes, yapıştır, F2 — yeniden adlandır, Delete — çöp kutusuna, Ctrl+F — ara.
+  - Sürükle bırak: dosyaları bir klasöre, kenar çubuğundaki bir konuma veya başka bir dosya yöneticisi penceresine sürükleyin. Aynı disk içinde taşıma, başka bir diske (örneğin USB bellek) kopyalama olur,
+    Ctrl basılıyken her zaman kopyalama olur; «Çöp Kutusu»na sürüklemek silmektir. Dosya taşıyarak bir klasörün üstünde bir saniye beklerseniz klasör açılır, listenin üst ve alt kenarında liste kendiliğinden kayar, Esc iptal eder.
+  - Görüntü görüntüleyici, çizim, metin düzenleyici, PDF Okuyucu, medya oynatıcı pencerelerine sürüklerseniz dosya o programda açılır; terminale sürüklerseniz dosya yolu yapıştırılır;
+    karşıya yüklemek için tarayıcıya da sürükleyebilirsiniz. Başka programlardan sürüklenen dosyalar da kabul edilir (bir klasörün üstüne bırakırsanız o klasöre girer).
+  - Sıkıştırma ve açma: dosyaya sağ tık → «Sıkıştır…», arşive sağ tık → «Buraya çıkar», arşive çift tıklamak onu Arşiv Yöneticisi'nde açar (bkz. bölüm 19).
+- **Harici aygıtlar**: takılan USB bellek otomatik bağlanır, bildirim gelir. Menü çubuğunda ⏏ simgesi belirir, çıkarmadan önce önce ona tıklayın.
+- **Depolama** («Sistem Ayarları → Genel → Depolama»):
+  - Disk kullanımını ve sabit disklerin sağlık durumunu gösterir.
+  - Tek tıkla temizlik: çöp kutusu, küçük resim önbelleği, paket önbelleği, gereksiz paketler, sistem günlüğü.
+- **Anahtarlık**: Chrome, VS Code ve diğer programların parolalarını saklar, giriş parolanızla şifreler.
+<!--if ubuntu-->
+  - Herhangi bir giriş ekranından girişte otomatik açılır.
+<!--endif-->
+<!--if rpm-->
+  - Pomelo giriş ekranından girişte otomatik açılır.
+  - GDM ve diğer giriş ekranlarından girişte, bir program parolaya ilk eriştiğinde bir kilit açma penceresi çıkar, giriş parolanızı girmeniz yeterlidir.
+<!--endif-->
+
+### Güvenlik Duvarı Yöneticisi: iptables'ı yönetmek için kolay bir arayüz
+
+«Güvenlik Duvarı Yöneticisi» (`pomelo-firewall`, başlatıcıdaki «Yardımcı Programlar» içinde) **iptables için grafik bir yönetim arayüzüdür**: kurallar doğrudan sistemden okunur ve geri yazılır, ufw, firewalld ve Docker'ın yerini almaz ve onları ele geçirmez.
+
+1. İlk açılışta yönetici parolası penceresi (polkit) çıkar, yetkilendirmeden sonra pencere açık kaldığı sürece parola yeniden sorulmaz. Genel görünümün üstündeki şerit yeşil／turuncu／kırmızı ile güvenlik duvarının iyi olup olmadığını gösterir, altında en sık yapılan yedi işlem vardır: kural ekle, kural değiştir, kural sil, durum, temel kurallar, içe／dışa aktar, günlük.
+2. «Kurallar» sayfası her kuralı sade dile çevirir (örneğin «192.168.1.0/24'ten gelen TCP'ye izin ver, hedef bağlantı noktası 22 (SSH), bu bilgisayara gelen»), eşdeğer iptables komutunu açıp görebilirsiniz. Anlaşılmayan kurallar «Salt okunur» olarak işaretlenir ve olduğu gibi korunur; Docker, ufw, firewalld, k3s tarafından yönetilen zincirler varsayılan olarak salt okunurdur.
+3. Tüm değişiklikler önce «Uygulanmayı bekleyenler»e konur, yalnızca «Farkları incele ve uygula» ile sisteme yazılır: yazmadan önce otomatik yedek alınır, ön denetim yapılır (şu anki bağlantınızı kesip kesmeyeceği), uyguladıktan sonra 30 saniyelik geri sayım başlar ve «Kaydet»e basılmazsa her şey otomatik geri alınır; pencere donsa bile.
+4. Riskli ayarlar için altta önce bir öneri verilir: tek cümlelik başlık, neden önemli olduğu, önerilen eylem ve düğmeler; «Bir daha gösterme» seçilebilir.
+5. «Koruma» sayfası SYN taşkını hız sınırını, bağlantı sayısı üst sınırını, geçersiz paketleri düşürmeyi, otomatik engellemeyi (bir IP çok sık bağlanırsa engellenir, tekrarda daha sıkı) açmanızı sağlar; yalnızca kendi POMELO_* zincirleri kullanılır, tek tıkla kaldırılabilir. Yerel güvenlik duvarı bant genişliğini dolduran bir DDoS'u durduramaz, bununla ağın daha yukarısında başa çıkılmalıdır.
+6. Kendinizi dışarıda bıraktıysanız: `pomelo-firewall --reset` (Pomelo'nun koruma zincirlerini sil), `--revert` (yazmadan önceki duruma dön), `--restore ad`; tam açıklama `pomelo-firewall --help` içindedir.
+
+### Ağ Tarayıcı: ağda hangi aygıtlar var ve bir sorun var mı
+
+«Ağ Tarayıcı» (`pomelo-netscan`, başlatıcıdaki «Yardımcı Programlar» içinde) **yönetme hakkınız olan ağın** envanterini çıkarır: hangi aygıtlar, hangi bağlantı noktaları açık, hangi sistem ve model, ağda yaklaşık nerede olduğu; ayrıca çakışmaları, şüpheli aygıtları, açık olmaması gereken bağlantı noktalarını, anormal paketleri ve genel güvenliği denetler. Her şey salt okunur; yalnızca özel bölümler taranır (genel adresler her zaman reddedilir).
+
+1. İlk açılışta önce «Kullanım Koşulları»nı okuyun ve kabul edin. «Tarama» sayfasında aralığı denetleyin (varsayılan, bulunduğunuz bölümdür) ve «Taramayı başlat»a basın.
+2. Tarama bitince ilk ekran «Genel Görünüm»dür: üstteki şerit yeşil／turuncu／kırmızı ile ağın şu an normal olup olmadığını gösterir ve en önemli şeyi tek cümleyle söyler; sayı kartına tıklamak süzgeci açar; topoloji şemasında sorunlu aygıtlar büyütülür ve vurgulanır; sağda yapılacaklar listesi vardır, bir maddeye tıklamak aygıtın ağ geçidine giden yolunu işaretler.
+3. Renkler tektir: yeşil — normal, mavi — yeni, turuncu — dikkat, kırmızı — çakışma veya sorun, gri — çevrimdışı, mor — bilinmeyen aygıt; her türün kendi biçiminde bir simgesi vardır.
+4. Ayrıntıları görmek için bir aygıta tıklayın: tek cümlelik sonuç, her alanın kanıt kaynağı, tam bağlantı noktası tablosu (hizmet, amaç, risk, bağlantı noktası ilkesine uyup uymadığı). Sağ tık konumu işaretlemenizi, bilinen aygıtlara eklemenizi, bu aygıtı yeniden taramanızı sağlar.
+5. «Bağlantı Noktası İlkesi» sayfasında bir şablon uygulayabilir (ofis ağı, yazıcılar, kameralar, katı, esnek) veya kendi ilkenizi içe aktarabilirsiniz; ilkeyi ihlal eden bağlantı noktaları yapılacaklar listesine girer.
+6. Genişletilmiş yetki olmadan tarama sınırlı kipte yapılır (IP çakışmasında iki MAC, LLDP, DHCP sunucuları görünmez). «Tarama» sayfasında «Genişletilmiş yetki için pkexec kullan»ı işaretleyin veya yöneticiden `setcap cap_net_raw+ep /usr/libexec/pomelo/pomelo-netscan-helper` çalıştırmasını isteyin.
+7. Komut satırı: `pomelo-netscan --help`; örneğin `pomelo-netscan --assess` (genel güvenlik değerlendirmesi, çıkış kodu izleme sistemine verilebilir), `--conflicts`, `--free-ip`, `--topology --format png` (`--compare` bir önceki taramayla karşılaştırır). SNMP yalnızca kimlik bilgilerini siz verirseniz kullanılır: v1／v2c için `--snmp-file`, v3 için `--snmp-v3-file` (parolalar komut satırı parametrelerinde kabul edilmez).
+8. Konum, GPS değil «ağdaki göreli konum»dur: bir aygıtın hangi bağlantı noktasına bağlı olduğu yalnızca SNMP veya LLDP destekli bir anahtar varsa öğrenilebilir; yoksa şemadaki kesikli çizgiler yalnızca tahmindir. Ayrıntılar için docs/網路探索.md dosyasına bakın.
+
+**Dış denetim** (soldaki «Dış Denetim» sekmesi veya `pomelo-netscan --web hedef`): denetleme **yetkiniz olan** müşteri sitelerine ve sunucularına düşük riskli pasif denetimler yapar (bağlantı noktaları, TLS sertifikaları, güvenlik başlıkları ve Cookie, hassas dosyalar, DNS ve e-posta denetimi, sürüme göre bilinen CVE'ler, isteğe bağlı olarak SSH ile yalnızca okuma). Aracı yok, komut satırı ve grafik sürümün yetenekleri aynıdır, masaüstü olmayan ana bilgisayarlarda da çalışır. Her müşteri için önce yetkilendirme kaydı (kim izin verdi, tarih, **geçerlilik süresi**, süre dolunca çalıştırılamaz) ve kapsam oluşturulmalıdır; her çalıştırma sizin kişisel onayınızı gerektirir, yerel olmayan hedefler için ayrıca denetim sahipliği doğrulaması gerekir (sitede bir doğrulama dosyası, DNS'te TXT veya SSH). Parola denenmez, zafiyet istismar edilmez, yük testi yapılmaz. Karşı tarafın erişim günlüklerinde istekler görünür, müşteriye önceden bildirmeniz önerilir. Sonuçlar ve denetim günlüğü yalnızca yerelde saklanır. Ayrıntılar için docs/網路探索.md içindeki «Dış Denetim» bölümüne bakın.
+9. Topoloji şemasında düğümler sürüklenebilir (konum hatırlanır, sağ tık «Düzeni sıfırla» eskisine döndürür), «Seç» kipine geçip birden çok aygıtı çevreleyerek seçilenler üzerinde toplu olarak konum işaretleyebilir／bilinen olarak işaretleyebilir／gizleyebilir／dışa aktarabilirsiniz; konum görünümünde bir aygıtı konum bloğuna sürüklerseniz o konumla işaretlenir. Ok tuşları — kaydırma, ＋／－ — yakınlaştırma, F — ağın yukarısındaki rotaya odaklan, / — ara, Esc — sıfırla. İki veya daha fazla tarama kaydı varsa üstteki zaman kaydırıcısı geçmiş görüntülere bakmanızı sağlar, «Önceki taramayla karşılaştır» yeniyi yeşil parıltıyla, kaybolanı gri kesik çizgiyle, değişen bağlantıyı turuncu çizgiyle işaretler.
+10. «Paket Çözümleyici» kuruluysa aygıt ayrıntılarında ve sağ tık menüsünde «Aygıtın paketlerini yakala…» belirir, anormal paket ve IP çakışması maddelerinde «Paket Çözümleyici'de aç» görünür; yalnızca süzgeci doldurulmuş Paket Çözümleyici'yi açar, **yakalama ancak siz o pencerede kendiniz onayladığınızda başlar**.
+11. Hizmet sürümlerinin herkese açık CVE'lerle eşleştirilmesi yalnızca başlıktan yapılan bir çıkarımdır (etkileniyor olabilir, doğrulanmadı): dağıtımlar düzeltmeleri çoğunlukla eski sürüm numaralarına geri taşır, bu yüzden önce üreticinin bültenine bakın; sorun olmadığından emin olduktan sonra «Bir daha gösterme»ye basabilirsiniz.
+
+### Paket Çözümleyici
+
+`pomelo-packets` (sistem ayarlarındaki «Ağ» sayfası veya başlatıcıdaki «Paket Çözümleyici»): pcap／pcapng dosyalarını açar (dosyaya çift tıklayarak olur) veya yönetme hakkınız olan ağda paket yakalar. İlk kullanımda kullanım koşullarını okuyup kabul etmeniz gerekir; varsayılan olarak yalnızca istatistik vardır (titreşim, kayıp, RTP için MOS tahmini, SIP çağrı diyagramı), konuşma duyulabilir sese geri yüklenmez, bu oturumda geri yüklemek için ayrıca «İzin aldım»ı işaretlemeniz gerekir, oynatma ve dışa aktarma yerel denetim günlüğüne kaydedilir. Tam açıklama `docs/封包分析器.md` içindedir.
+
+### GPU İzleyici: ekran kartı ne kadar kullanılıyor, video belleğinin ne kadarını yapay zekâ modelleri tutuyor
+
+«GPU İzleyici» (`pomelo-gpu`, başlatıcıdaki «Yardımcı Programlar» içinde; sistem izleyicisindeki «GPU» sekmesinde de bir giriş vardır) salt okunur bir grafik araçtır: kaç ekran kartı olduğu, her birinin modeli ve özellikleri, yük, **video belleğinin ne kadarının dolu olduğu**, sıcaklık, güç tüketimi, frekanslar, hangi işlemlerin (ait oldukları konteyner dahil) onu kullandığı, ayrıca **video belleğine yüklenmiş yapay zekâ modelleri** ve kurulu modeller.
+
+1. Genel görünüm hemen bir sonuç verir (yeşil — normal, turuncu — notlar var, kırmızı — sorunlar var); her ekran kartı için ayrı bir kart vardır, tıklamak tam alanları ve gerçek zamanlı grafiği açar, CSV ve görüntü olarak dışa aktarılabilir. Öneriler kartın altında verilir.
+2. NVIDIA sürücüsünü kendiniz kurarsınız (sürücüyle birlikte `nvidia-smi` de kurulur); Pomelo tescilli sürücüleri sunmaz, indirmez ve kendiliğinden kurmaz. Kurulumdan sonra GPU İzleyici önce NVML ile veri okur, o yoksa `nvidia-smi` ile; veri kaynağı pencerenin sol alt köşesinde gösterilir. Sürücü olmadığında «Sürücü Yardımı» sayfası her dağıtım için resmî kurulum yollarını listeler (kopyalanabilecek komutlardır).
+3. AMD ve Intel sysfs ile okunur; sanal makine ekran kartlarında yalnızca ad ve sürücü gösterilir.
+4. Yapay zekâ modelleri: Ollama, llama-server, vLLM gibi hizmetler ve ekran kartını kullanan işlemler algılanır (yalnızca yerel bilgisayara bakılır, ağ taranmaz) ve kurulu modellerin kalan video belleğine sığıp sığmayacağı yaklaşık olarak tahmin edilir. Varsayılan olarak salt okunurdur, modelleri indirme ve silme yoktur.
+5. Komut satırı: `pomelo-gpu --summary` (bir ekranlık metin), `--json`, `--models`, `--processes`; çıkış kodu 0 — normal, 1 — uyarılar var, 2 — sorunlar var, 3 — ekran kartı yok. Ayrıntılar için docs/顯卡監視.md dosyasına bakın.
+
+### Yedekleme: yedek olup olmadığını denetleme, otomatik yedekleme, geri yükleme
+
+Sistem Doktoru'nun genel görünümünde bir «Yedek» kartı vardır, sağlık denetiminin «Açılış ve kararlılık» bölümüne de yedekle ilgili bir madde eklenir: yeşil — yakın zamanda yedek alınmış, turuncu — yedek çok eski veya verilerle aynı diskte, kırmızı — yedek bulunamadı, gri — yedekleme aracı algılandı ama değerlendirilemiyor. Yedek yoksa «Kur»a basın (veya `pomelo-backup --setup`): üç adım — neyin yedekleneceği, nereye yedekleneceği (tercihen harici bir diske), ne sıklıkta ve ne kadar süre saklanacağı; kurulumdan sonra sistem zamanlamaya göre otomatik yedekler, programı açık tutmanız gerekmez. Yanlışlıkla silinen bir dosyayı geri getirmek için dosya yöneticisinde dosyaya sağ tıklayıp «Bu dosyanın eski sürümünü yedekten geri yükle…» seçin veya «Yedek»teki «Geri Yükleme» sayfasını açıp bir tarih seçin. Varsayılan olarak geri yükleme mevcut dosyaların üzerine yazmaz. Tam açıklama `docs/備份.md` içindedir.
+
+### VPN Sunucusu: OpenVPN sunucusu kurma, Tailscale ayarlama
+
+«VPN Sunucusu» (`pomelo-vpn`, başlatıcıdaki «Yardımcı Programlar» içinde; ağ ayarlarının VPN bölümünde de «VPN sunucusu oluştur…» vardır) bir sihirbazla **OpenVPN sunucusu** kurar ve yönetir, ayrıca **Tailscale**'i de ayarlayabilir. Tam açıklama `docs/VPN伺服器.md` içindedir.
+
+1. Genel görünüm hemen bir sonuç verir (yeşil — çalışıyor, turuncu — notlar var, kırmızı — sorunlar var, gri — henüz ayarlanmadı), altında iki kart vardır — OpenVPN ve Tailscale, notlar en altta.
+2. Dışarıdaki kullanıcıların ağınıza bağlanmasını istiyorsanız OpenVPN'i seçin (sabit bir adres ve yönlendiricide bağlantı noktası yönlendirme gerekir, sertifikaları siz yönetirsiniz); kendi aygıtlarınızı birbirine bağlamak için Tailscale'i seçin (bağlantı noktası açmak gerekmez, ancak Tailscale şirketinin bulut koordinasyon hizmeti kullanılır, giriş için hesap gerekir; kendi Headscale'inizi de belirtebilirsiniz).
+3. «İndirme ve kurulum» sayfasında her program ayrı bir satırdadır, «İndir ve kur» önce kaynağı ve komutu gösterir, yalnızca onayladıktan sonra kurar; Rocky'de önce EPEL ve CRB'yi etkinleştirmeniz gerekir; Tailscale'in resmî deposu üçüncü taraftır, onayı işaretlemeniz ve anahtar parmak izini karşılaştırmanız gerekir.
+4. OpenVPN sihirbazı sekiz adımdır, varsayılan değerler güvenlidir (modern şifreleme, tls-crypt, EC sertifikaları, ayrıcalık düşürme, iptal listesi); güvenlik duvarı ve NAT tek tıkla ayarlanır, değişiklikten önce otomatik olarak bir kopya alınır, geri yüklenebilir.
+5. İstemci ayar dosyası özel anahtar içerir ve bir VPN hesabına eşdeğerdir: dosya izinleri 0600'dür, QR kodu önce bir uyarı verir ve 60 saniye sonra kendiliğinden gizlenir. Kişi ayrıldıysa veya aygıt kaybolduysa «OpenVPN → İstemciler» bölümünden iptal edin, etkin bağlantılar da hemen kesilir.
+6. CA özel anahtarı tüm VPN'in anahtarıdır: «PKI Yedeği» ile şifreli bir kopya alın ve başka bir yerde saklayın; çevrimdışı saklamak en güvenlisidir.
+7. Komut satırı: `pomelo-vpn --status` (çıkış kodu 0 — normal, 1 — dikkat, 2 — sorun, 3 — henüz ayarlanmadı), `--json`, `--clients`, `--add-client ad --out dosya`, `--revoke ad`, `--diagnose`.
+
+## 22. Sorun giderme
+
+**Girişten sonra siyah ekran veya giriş yapılamıyor**
+1. Ctrl+Alt+F3'e basıp metin ekranından giriş yapın.
+2. Pomelo giriş ekranını kullanıyorsanız `sudo pomelo-dm-switch off` çalıştırın, sonra `sudo reboot`.
+3. Ya da eski giriş ekranında başka bir oturum seçin.
+
+**Menü çubuğu veya Dock kayboldu ya da tuhaf görünüyor**
+Pomelo'yu yeniden başlatmak için Super+Shift+R'ye basın; açık programlar kapanmaz.
+
+**Çince metin kutu olarak görünüyor**
+Çince yazı tiplerini kurun:
+<!--if ubuntu-->
+`sudo apt install fonts-noto-cjk`
+<!--endif-->
+<!--if fedora-->
+`sudo dnf install google-noto-sans-cjk-fonts`
+<!--endif-->
+<!--if rocky-->
+`sudo dnf install google-noto-sans-cjk-ttc-fonts`
+<!--endif-->
+
+<!--if ubuntu-->
+**Sürekli «Program hata verdi» raporu penceresi çıkıyor**
+Rapor dosyaları `/var/crash/` içindedir; silerseniz bir daha çıkmaz, örneğin:
+`rm /var/crash/_usr_bin_pomelo-panel.*.crash`
+Lütfen karşılaştığınız durumu bize bildirin.
+<!--endif-->
+
+<!--if rpm-->
+**Pomelo giriş ekranından girdikten sonra bazı şeyler çalışmıyor (ses, harici aygıtlar…)**
+Bunu SELinux engelliyor olabilir. Önce eski giriş ekranına dönün:
+1. `sudo pomelo-dm-switch off` çalıştırın.
+2. `sudo ausearch -m avc -ts recent` çalıştırın ve sonucu bize bildirin.
+<!--endif-->
+
+**Sanal makine çok yavaş ya da donanım sanallaştırması (KVM) olmadığı uyarısı veriyor**
+- «Donanım sanallaştırması etkin değil»: BIOS ayarlarından Intel VT-x (Virtualization Technology) veya AMD-V (SVM)'yi açın.
+- «Hesabınız henüz kullanamaz»: «Etkinleştir»e basın, çıkış yapıp yeniden girin.
+- Pomelo'nun kendisi bir sanal makineye kurulmuşsa (örneğin VirtualBox, VMware), KVM'nin olması için orada «iç içe sanallaştırma»yı açmanız gerekir.
+
+**Sanal makine açılmıyor**
+Sanal makinenin ayar sayfasında «Başlat» düğmesinin altında nedeni yazar. Sık görülenler: bellek yetersizliği (sanal makinenin belleğini azaltın veya bazı programları kapatın),
+sabit disk dosyasının başka bir sanal makine tarafından kullanılıyor olması, disk görüntüsünün bulunamaması (taşınmış veya silinmiş, «Optik sürücü»den yeniden seçin).
+
+**Sanal makinede ses yok**
+<!--if deb-->
+QEMU ses modülü kurulu değilse ses ekran penceresinden çalınır, ekran penceresini kapatırsanız (sanal makine arka planda çalışır) ses duyulmaz;
+sanal makinenin ayar sayfasında «Ekran ve ses» bölümünde «Kur»a basarak qemu-system-gui ekleyin, bundan sonra sesi doğrudan QEMU çalar.
+<!--endif-->
+Ayrıca sanal makinenin ayarlarında «Ses»in açık olduğunu ve sanal makinenin içindeki sistemin sesi kapatmadığını denetleyin.
+
+**Pomelo giriş ekranı oturumunda bir program tuhaf davranıyor (görüntü, girdi yöntemi, pencere konumu)**
+0.40'tan itibaren GTK, Firefox gibi programlar doğrudan Wayland ile görüntülenir. Bir program bu kipte sorun çıkarırsa tümüyle eski yönteme dönebilirsiniz
+(tüm programlar XWayland üzerinden): bir metin düzenleyiciyle `~/.config/pomelo/settings.conf` dosyasını açın ve şu satırı ekleyin
+
+```
+session.wayland = 0
+```
+
+Kaydedin, çıkış yapıp yeniden girin. Eski haline döndürmek için bu satırı silin. Lütfen hangi programın ve ne olduğunu da bize bildirin.
+
+Yalnızca tek bir Pomelo programında (örneğin ses ayarları) sorun varsa yalnızca onu XWayland'e döndürebilirsiniz, terminalde şöyle açın:
+`POMELO_BACKEND=x11 pomelo-sound`
+
+**Konteyner «Hesabınız henüz Docker'ı yönetemez» diyor**
+«docker grubuna ekle»ye basın, sonra **çıkış yapıp yeniden girin** (Docker yeni kurulduğunda da bir kez yeniden girmek gerekir).
+
+**Sorunun nedenini bulma**
+- Pomelo giriş ekranından girdiyseniz Pomelo'nun iletileri `~/.xsession-errors` içine yazılır.
+- Başka giriş ekranlarından girdiyseniz `~/.xsession-errors` veya `journalctl --user -b` komutuna bakın.
+- `journalctl -b` bu açılışın sistem günlüğünü gösterir.
+
+## 23. Kaldırma
+
+<!--if ubuntu-->
+```
+sudo apt remove 'pomelo-*' libpomelo0 libpomelo-dev
+```
+<!--endif-->
+<!--if rpm-->
+```
+sudo dnf remove 'pomelo-*' libpomelo libpomelo-devel
+```
+<!--endif-->
+
+Şu anda Pomelo giriş ekranı kullanılıyorsa, kaldırırken eski giriş yöneticisine otomatik olarak dönülür.
+
+Kişisel ayarlarınız `~/.config/pomelo` içindedir, yardımcının modelleri ve sesleri ile sanal makineler (sanal diskler dahil) `~/.local/share/pomelo` içindedir,
+konteyner yedekleri varsayılan olarak `~/docker-backups` içindedir. Gerekmiyorsa kendiniz silebilirsiniz.
+
+Sanal makineler ve konteynerler ilk kullanıldığında kurulan QEMU ve Docker Pomelo ile birlikte kaldırılmaz, Docker'daki konteynerler ve görüntüler de yerinde kalır. Gerekmiyorsa:
+<!--if deb-->
+`sudo apt remove qemu-system-x86 qemu-utils ovmf docker.io`
+<!--endif-->
+<!--if fedora-->
+`sudo dnf remove qemu-system-x86-core qemu-img edk2-ovmf moby-engine`
+<!--endif-->
+<!--if rocky-->
+`sudo dnf remove qemu-kvm-core qemu-img edk2-ovmf docker-ce docker-ce-cli containerd.io`
+<!--endif-->
+
+## 24. Bilinen sınırlamalar
+
+- **Pomelo'nun programlarının hepsi henüz yerel Wayland'e geçirilmedi**: 0.40'tan itibaren ayarlar, denetim merkezi, bildirimler, başlatıcı, kilit ekranı, menü çubuğu, Dock, duvar kâğıdı, Pomi ve giriş ekranı yereldir,
+  dosya yöneticisi, terminal ve diğer programlar henüz XWayland ile görüntülenir, sonraki sürümlerde kademeli olarak geçirilecek; eski XEmbed sistem tepsisi simgeleri (programın kendi küçük penceresini menü çubuğuna gömmesi)
+  Wayland oturumunda görünmez, yeni SNI／AppIndicator simgeleri her zamanki gibi çalışır;
+  GTK, Firefox gibi programlar 0.40'tan itibaren zaten doğrudan Wayland kullanır. Farklı ekranlar henüz farklı ölçek oranları kullanamaz (örneğin dizüstünde %150, harici ekranda %100),
+  yalnızca genel metin boyutu ayarlanabilir. XWayland üzerinden çalışan programlar birbirinden yalıtılmamıştır (X11'in tasarımı: aynı X sunucusundaki programlar birbirlerinin pencerelerini ve tuş vuruşlarını görür),
+  yerel Wayland programları ise birbirinden yalıtılmıştır, kalan programların yerele geçirilmesinin nedenlerinden biri de budur.
+- **Chromium, VS Code gibi Electron programları** hâlâ XWayland üzerinden çalışır (yerel Wayland kiplerinde kullandıkları girdi yöntemi protokolü henüz desteklenmiyor).
+<!--if rocky-->
+- **Ekran paylaşımı** (tarayıcıdaki görüntülü toplantılar): Rocky 9'da xdg-desktop-portal-wlr yoktur, henüz ekran paylaşılamaz.
+<!--endif-->
+<!--if deb-->
+- **Ekran paylaşımı** (tarayıcıdaki görüntülü toplantılar) tüm ekranı birden paylaşır, henüz yalnızca bir pencere paylaşılamaz.
+<!--endif-->
+<!--if fedora-->
+- **Ekran paylaşımı** (tarayıcıdaki görüntülü toplantılar) tüm ekranı birden paylaşır, henüz yalnızca bir pencere paylaşılamaz.
+<!--endif-->
+- **Sanal makineler henüz şunları yapamaz**: sanal makineyle pano paylaşımı, paylaşılan klasörler, dosya sürükle bırak; 3D hızlandırma, çoklu ekran. x86 bilgisayarda ARM64 yazılım öykünmesidir,
+  daha yavaştır. Köprü ağı yalnızca kablolu ağ kartıyla kullanılabilir. USB geçişi ve köprü ağı gerçek bilgisayarda henüz tam olarak sınanmadı, sorun yaşarsanız bildirin.
+- **Konteynerler** yalnızca bu bilgisayardaki Docker'ı yönetir (başka bir bilgisayardaki Docker'a bağlanamaz); docker compose projeleri için yalnızca ad gösterilir, projenin tamamını başlatmak ve güncellemek
+  için hâlâ `docker compose` kullanılmalıdır; yedek geri yüklenirken, eskiden bağlı olunan özel ağ bu bilgisayarda yoksa varsayılan bridge ağına bağlanır.
+<!--if deb-->
+- **Pomi Tarayıcı**'da uzantılar ve yer imi eşitleme yoktur, DRM gerektiren akış videoları (örneğin Netflix) oynatılamaz; uyumsuz sitelerde Firefox kullanılabilir.
+<!--endif-->
+<!--if fedora-->
+- **Pomi Tarayıcı**'da uzantılar ve yer imi eşitleme yoktur, DRM gerektiren akış videoları (örneğin Netflix) oynatılamaz; uyumsuz sitelerde Firefox kullanılabilir.
+<!--endif-->
+- **Terminal** emoji'leri karakter karakter çizer: bayraklar, aileler gibi birkaç karakterden oluşan emoji'ler ayrı ayrı görüntülenir.
+- **Çizimde katman yoktur**: metin ve şekiller yerleştirildikten sonra resmin parçası olur, artık değiştirilemez veya taşınamaz (yanlış yerleştirdiyseniz Ctrl+Z ile geri alın). Yazdırma yoktur, GIF ve WebP olarak kaydetme de henüz yoktur.
+- **PDF Okuyucu henüz şunları yapamaz**: formlardaki JavaScript'i çalıştırma (otomatik hesaplama, biçim denetimi çalışmaz); XFA dinamik formları (az sayıda resmî formda kullanılır) desteklenmez.
+  Metin değişikliği satır satır yapılır, otomatik satır kaydırma yoktur, yazı arttıkça sağdaki öğelerin üzerine biner
+  (örneğin tablonun yan hücresi); dikey yazı ve form nesneleri içindeki yazı henüz değiştirilemez. Filigran gövde metniyle aynı görüntüdeyse (örneğin taranmış belgeler) kaldırılamaz.
+  İmza doğrulanırken sertifikanın iptal edilip edilmediği denetlenmez; zaman damgası sunucuları yalnızca http:// adreslerini destekler (çoğu öyledir). Kart okuyucu imzası öykünmüş kartla sınanmıştır,
+  gerçek bir Tayvan vatandaşlık kartında henüz denenmedi, sorun yaşarsanız bildirin.
+  Tayvan devlet kurumlarının kök sertifikaları sistemin güven listesinde yoktur, bu yüzden devlet veya vatandaş sertifikasıyla imzalanan belgelerde «Sertifika yetkilisi güven listesinde değil» görünür.
+  Not «Metin» aracıyla veya sayfa numarasıyla eklenen yazı seçilemez ve aranamaz («İçeriği düzenle»deki «Metin ekle» ile eklenen olur). Dikey yazının noktalama işaretleri dikey biçime dönüştürülmez.
+- **Kelime İşlemci henüz şunları desteklemez**: eski ikili .doc biçimi (Word 97-2003, yalnızca .docx ve .odt desteklenir); yazım denetimi; üst bilgi, dipnot, değişiklik izleme;
+  gerçek iki yana yaslama (harf aralığını açma); bir resim yalnızca kendi satırının tamamını kaplayabilir, metinle aynı paragrafta karışık yerleştirilemez ve yalnızca PNG／JPEG tanınır (belgedeki diğer biçimlerin resimleri veya grafikleri
+  atlanır, metin kısmı her zamanki gibi düzenlenebilir, ancak farklı kaydederken bu resimler kaybolur, özgün dosyayı korumak için «Farklı kaydet» ile başka bir ad kullanın); sayfa numarası yalnızca tüm belge için
+  açılıp kapanabilir, biçim ve konum özelleştirilemez; dosya açma penceresi yalnızca klasörleri ve .docx／.odt dosyalarını listeler, diğer dosyalar görünmez; yazdırma önizlemesi yalnızca küçük resimdir,
+  içinde düzenleme yapılamaz.
+- **Hesap Tablosu henüz şunları desteklemez**: sütun genişliği／satır yüksekliği yalnızca varsayılan değerlerle kullanılabilir, sürükleyerek ayarlanamaz; hücre düzenleme tek satırlık girdidir; satır／sütun eklerken veya silerken
+  diğer hücrelerin formüllerindeki başvurular otomatik düzeltilmez; uygulamalar arası panodan yapıştırmada biçim korunmaz (formüller korunur, çünkü metnin kendisi
+  «=...»'dir); arama yalnızca geçerli sayfada yapılır; bölmeleri dondurma, hücre birleştirme, özet tablolar, grafikler, koşullu biçimlendirme, yazdırma.
+<!--if rpm-->
+- **Pomelo giriş ekranı hâlâ deneme aşamasındadır**: {{名稱}} üzerinde SELinux ile gerçek bilgisayarda tam olarak sınanmadı, lütfen önce `pomelo-dm-switch try` kullanın.
+<!--endif-->
+<!--if rocky-->
+- **Rocky 9 farkları**:
+  - Yaru simge teması yoktur, Adwaita kullanılır.
+  - Xorg 1.20 sürümüdür.
+  - Fcitx 5 yoktur (bkz. bölüm 7); Rime motoru da yoktur, bu yüzden girdi yönteminde pinyin, Cangjie, Sucheng, Jyutping çalışmaz.
+  - Zhuyin girdi yönteminin gerektirdiği xcb-imdkit kitaplığı pomelo-input içine zaten dahil edilmiştir (`/usr/lib64/pomelo-input/` içinde).
+  - picom yoktur (EPEL'de de yok), yalnızca eski X11 yolundaki (pomelo-wm) «pencere gölgeleri ve animasyonlar»ı etkiler; varsayılan pomelo-compositor
+    gölge ve animasyonları yerleşik olarak sunar.
+<!--endif-->
+
+## 25. Lisans ve üçüncü taraf bileşenler
+
+Pomelo özgür yazılımdır, GNU Genel Kamu Lisansı'nın 3. sürümü veya daha yenisi (GPL-3.0-or-later) ile lisanslanmıştır, tam metin kurulum paketindeki LICENSE dosyasındadır
+(kurulumdan sonra `/usr/share/common-licenses/GPL-3` veya `/usr/share/licenses/` içinde). Özgürce kullanılabilir, değiştirilebilir, dağıtılabilir;
+değiştirilmiş sürümleri dağıtırken aynı lisansı kullanmak ve kaynak kodu sağlamak da gerekir. Bu yazılım hiçbir garanti vermez.
+
+Geliştirici: pake@fedora.tw, kuruluş: <https://fedora.tw> (sorun bildirimi ve iletişim). Kaynak kodu, kurulum paketiyle birlikte `pomelo-<sürüm>-source.tar.gz` olarak durur,
+e-postayla da talep edilebilir.
+<!--if rocky-->
+Rocky Linux／RHEL 9'da xcb-imdkit yoktur (Zhuyin girdi yöntemi kullanır), pomelo-input paketi değiştirilmemiş bir xcb-imdkit 1.0.9 (LGPL-2.1-only) kopyası içerir,
+lisansı `/usr/share/licenses/pomelo-input/xcb-imdkit/` içindedir, kaynak kodu Pomelo'nun kaynak kodu paketindedir.
+<!--endif-->
+
+Aşağıdakiler ilgili özelliği ilk kez kullandığınızda indirilir, kurulum paketine dahil değildir:
+- **Yardımcının yapay zekâ modeli**: Qwen3-VL, Apache 2.0 lisansı.
+- **Konuşarak yazma (konuşma tanıma)**: çalıştırılabilir program sherpa-onnx, Apache 2.0 lisansı; model SenseVoice-Small (Alibaba FunASR),
+  FunASR model lisansına göre özgürce kullanılabilir, değiştirilebilir, paylaşılabilir, kaynak belirtilmelidir.
+- **Çalışma ortamı**: llama.cpp, MIT lisansı.
+- **Çevrimdışı ses**:
+  - Konuşma sentezi programı Piper MIT lisanslıdır.
+  - Çince ses huayan'ın veri kümesi lisansı «bilinmiyor» olarak işaretlenmiştir. Ticari amaçla kullanacaksanız önce kendiniz doğrulayın.
+- **Sanal makineler**: QEMU (GPL-2.0), UEFI üretici yazılımı OVMF／EDK II (BSD-2-Clause-Patent), TPM öykünücüsü swtpm (BSD-3-Clause),
+  sistemin paket deposundan kurulur.
+- **Konteynerler**: Docker Engine (Apache 2.0), sistemin paket deposundan kurulur (Rocky 9'da Docker'ın resmî paket deposundan).
+- **Girdi yöntemi Rime sözlükleri** (pinyin, Cangjie, Sucheng, Jyutping): Rime projesinin şemaları ve sözlükleri (LGPL-3.0); Jyutping sözlüğü CanCLID tarafından sürdürülür,
+  ana gövde CC BY 4.0, `jyut6ping3.maps` ODbL 1.0'dır. `~/.local/share/pomelo/rime-data/` içine indirilir.
+
+Arayüzde kullanılan diğer bileşenler:
+- **Arşiv Yöneticisi**: arşivleri okuma ve yazma için sistemin libarchive'i kullanılır (ağırlıklı olarak BSD-2-Clause); isteğe bağlı harici programlar gnupg (GPL-3.0-or-later), squashfs-tools (GPL-2.0-or-later),
+  7-Zip (LGPL-2.1-or-later ve BSD-3-Clause; Ubuntu 24.04／26.04 ve Debian 13 paketleri ayrıca unRAR kısıtlamalı RAR kodu içerir, bu yüzden yalnızca önerilen olarak listelenir, otomatik kurulmaz) ayrı çalıştırılır, programa bağlanmaz. RAR desteklenmez (bkz. bölüm 19).
+- **Simgeler**: Yaru (CC-BY-SA 4.0)／Adwaita.
+- **Yazı tipleri**: Noto CJK (SIL Open Font License).
+- **Girdi yöntemi**: Zhuyin için Yeni Kuyin motoru libchewing (LGPL-2.1); diğer diller için sistemin librime'i (BSD-3-Clause), Anthy (LGPL-2.1 ve GPL-2),
+  libhangul (LGPL-2.1), ayarlarda etkinleştirildiğinde kurulur. pomelo-input, librime'in API başlık dosyalarını (BSD-3-Clause, lisansın tam metni pakette) içerir.
+- **Yardımcının Basitleştirilmişten Geleneksele dönüştürmesi ve okunuş tablosu** (programa gömülü): OpenCC (Apache 2.0) ve Unicode'un Unihan veri tabanından (Unicode License v3) alınmıştır,
+  lisansların tam metni pakettedir.
+- **SVG (simgeler, görüntü görüntüleme, çizim)**: nanosvg (Mikko Mononen, zlib lisansı, kaynak kod libpomelo'ya gömülü, lisansın tam metni pakette).
+- **PDF Okuyucu**: PDF çekirdeğini Pomelo'nun kendisi yazmıştır; glif adı eşleme tablosu Adobe Glyph List'ten alınmıştır (BSD-3-Clause, lisansın tam metni pakette),
+  Çince, Japonca, Korece için önceden tanımlı CMap'ler sistemdeki poppler-data'dan okunur (yalnızca veri kullanılır).

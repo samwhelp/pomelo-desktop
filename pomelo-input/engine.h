@@ -44,7 +44,10 @@ typedef struct Engine {
 	void (*choose)(void *, int i);   /* 點選這一頁第 i 個候選字 */
 } Engine;
 
-extern const Engine eng_chewing, eng_hangul, eng_rime_pinyin, eng_rime_cangjie, eng_rime_quick, eng_rime_jyutping, eng_anthy, eng_viet;
+extern const Engine eng_chewing, eng_hangul, eng_rime_pinyin, eng_rime_cangjie, eng_rime_quick, eng_rime_jyutping, eng_anthy, eng_viet, eng_thai;
+/* 音譯引擎：tables 資料夾的 tsv 在編譯時產生（eng-translit.c） */
+extern const Engine *const translit_engines[];
+extern const int translit_count;
 
 /* 共用的設定（pomelo-input.c 讀 settings.conf） */
 extern char conf_kb[32], conf_hangul_kb[16], conf_viet[8];

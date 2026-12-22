@@ -8,6 +8,9 @@
  *   pomelo-doctor --evidence 資料夾 [--passphrase-file 檔案] / --verify-evidence 檔案
  * 結束碼（--intrusion）：沒有跡象 0、有中低度跡象 1、有高度跡象 2；其他錯誤 3。
  * 回傳 -1＝不是這一組的參數（呼叫者繼續處理）。 */
+#ifndef DR_CORE_TEST
+#include "../respond/respond.h"
+#endif
 #include "intr.h"
 #include <glob.h>
 #include <signal.h>
@@ -33,8 +36,9 @@ static const char *arg(int argc, char **argv, const char *f)
 #ifndef DR_CORE_TEST
 static void notify_high(const IResult *r)
 {
-	DrAlert al[4];
+	DrAlert al[8];
 	int n = intr_alerts(r, al, 4);
+	n = rsp_alerts_append(al, n, 8);   /* 自動防護的提示（只通知；沒開啟就沒有） */
 	const char *d = dr_dir();
 	if (!d) return;
 	for (int i = 0; i < n; i++)

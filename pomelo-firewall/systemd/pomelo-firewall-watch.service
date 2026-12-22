@@ -14,6 +14,42 @@ ProtectHome=yes
 PrivateTmp=yes
 MemoryMax=64M
 CPUQuota=20%
+# ---- 沙箱強化（系統單元，root 執行；只留防火牆需要的能力）----
+# 未加：PrivateNetwork（要改的就是主機的網路規則）、User=（iptables 需要 root／CAP_NET_ADMIN）。
+# 能力只留 CAP_NET_ADMIN（改 netfilter 規則）與 CAP_NET_RAW（iptables 的 raw socket）；watch 另加 CAP_DAC_READ_SEARCH（讀 journal 與 /var/log/auth.log，它們屬於 systemd-journal／adm 群組）；其餘（SYS_ADMIN、SETUID、SYS_MODULE、SYS_PTRACE…）全部丟掉。
+# 會壞：幫助程式之後要做別的特權動作（例如掛載、改擁有者）時要補能力
+CapabilityBoundingSet=CAP_NET_ADMIN CAP_NET_RAW CAP_DAC_READ_SEARCH
+AmbientCapabilities=
+# 整個檔案系統唯讀，只有狀態資料夾可寫（歷史紀錄、封鎖清單）。會壞：helper 要寫別的路徑（例如 /etc/iptables 的持久化檔，boot-restore／watch 都不寫）
+ProtectSystem=strict
+# 讓 systemd 建好 /var/lib/pomelo-firewall（等於 ReadWritePaths，而且資料夾不存在也不會 226）
+StateDirectory=pomelo-firewall
+# /run 在 strict 下也是唯讀（已實測），而 iptables 要在 /run/xtables.lock 建立互斥鎖檔，所以整個 /run 重新開放可寫
+# （不能只開 /run/xtables.lock：檔案開機時還不存在，掛載設定會失敗成 226/NAMESPACE）。會壞：拿掉這行 iptables 會說 can't open lock file
+ReadWritePaths=/run
+# 看不到裝置節點（iptables 不碰 /dev）、核心可調參數唯讀、不能載入模組（要的 netfilter 模組由核心自己自動載入，不經過這個行程）、不能讀核心日誌、不能改系統時間與主機名稱、cgroup 唯讀
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectControlGroups=yes
+# 位址族：AF_NETLINK（nftables／ipset／iproute 後端）、AF_INET／AF_INET6（iptables 舊式後端用 raw socket 的 getsockopt／setsockopt）、AF_UNIX（journalctl）
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+# 系統呼叫白名單；~@privileged ~@resources 再收緊（root 本來可呼叫，但防火牆工具用不到）。被擋時回 EPERM 不殺行程，方便排錯
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+SystemCallErrorNumber=EPERM
+# 禁止「又可寫又可執行」的記憶體；iptables／ipset／journalctl 都是純 C，沒有 JIT。libxtables 用 dlopen 載入擴充模組（唯讀映射，不受影響）
+MemoryDenyWriteExecute=yes
+# 新建檔案預設 0077（狀態檔本來就是 0600／0644 明確指定，不受影響）
+UMask=0077
 
 [Install]
 WantedBy=multi-user.target

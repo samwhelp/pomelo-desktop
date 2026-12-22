@@ -31,6 +31,7 @@ struct pomelo_workspace_manager_v1;
  * 桌面編號從 0 開始。視窗用 wlr-foreign-toplevel 的 handle 在這位客戶端那邊的物件 id 指定
  * （wl_proxy_get_id），因此要先綁 zwlr_foreign_toplevel_manager_v1 才有視窗可以指。
  * 這是特權協定：沙箱裡的程式看不到。
+ * 版本 2 加上鍵盤配置：set_keyboard、next_keyboard_group 與 keyboard 事件（pomelo-language／pomelo-session／面板用）。
  * @section page_iface_pomelo_workspace_manager_v1_api API
  * See @ref iface_pomelo_workspace_manager_v1.
  */
@@ -40,6 +41,7 @@ struct pomelo_workspace_manager_v1;
  * 桌面編號從 0 開始。視窗用 wlr-foreign-toplevel 的 handle 在這位客戶端那邊的物件 id 指定
  * （wl_proxy_get_id），因此要先綁 zwlr_foreign_toplevel_manager_v1 才有視窗可以指。
  * 這是特權協定：沙箱裡的程式看不到。
+ * 版本 2 加上鍵盤配置：set_keyboard、next_keyboard_group 與 keyboard 事件（pomelo-language／pomelo-session／面板用）。
  */
 extern const struct wl_interface pomelo_workspace_manager_v1_interface;
 #endif
@@ -67,6 +69,19 @@ struct pomelo_workspace_manager_v1_listener {
 		       struct pomelo_workspace_manager_v1 *pomelo_workspace_manager_v1,
 		       uint32_t toplevel_id,
 		       uint32_t workspace);
+	/**
+	 * 目前的鍵盤配置群組；綁定時、換配置時、切換群組（Alt+Shift 等）時送出
+	 *
+	 * count 是群組數（單一配置為 1）；group
+	 * 是目前的群組（從 0 起算）；code
+	 * 是目前群組的短代碼（EN、RU、AR、HE、TH、HI、BN…）。
+	 * @since 2
+	 */
+	void (*keyboard)(void *data,
+			 struct pomelo_workspace_manager_v1 *pomelo_workspace_manager_v1,
+			 uint32_t group,
+			 uint32_t count,
+			 const char *code);
 };
 
 /**
@@ -89,6 +104,8 @@ pomelo_workspace_manager_v1_add_listener(struct pomelo_workspace_manager_v1 *pom
 #define POMELO_WORKSPACE_MANAGER_V1_REMOVE 6
 #define POMELO_WORKSPACE_MANAGER_V1_OVERVIEW 7
 #define POMELO_WORKSPACE_MANAGER_V1_SYNC 8
+#define POMELO_WORKSPACE_MANAGER_V1_SET_KEYBOARD 9
+#define POMELO_WORKSPACE_MANAGER_V1_NEXT_KEYBOARD_GROUP 10
 
 /**
  * @ingroup iface_pomelo_workspace_manager_v1
@@ -98,6 +115,10 @@ pomelo_workspace_manager_v1_add_listener(struct pomelo_workspace_manager_v1 *pom
  * @ingroup iface_pomelo_workspace_manager_v1
  */
 #define POMELO_WORKSPACE_MANAGER_V1_WINDOW_SINCE_VERSION 1
+/**
+ * @ingroup iface_pomelo_workspace_manager_v1
+ */
+#define POMELO_WORKSPACE_MANAGER_V1_KEYBOARD_SINCE_VERSION 2
 
 /**
  * @ingroup iface_pomelo_workspace_manager_v1
@@ -135,6 +156,14 @@ pomelo_workspace_manager_v1_add_listener(struct pomelo_workspace_manager_v1 *pom
  * @ingroup iface_pomelo_workspace_manager_v1
  */
 #define POMELO_WORKSPACE_MANAGER_V1_SYNC_SINCE_VERSION 1
+/**
+ * @ingroup iface_pomelo_workspace_manager_v1
+ */
+#define POMELO_WORKSPACE_MANAGER_V1_SET_KEYBOARD_SINCE_VERSION 2
+/**
+ * @ingroup iface_pomelo_workspace_manager_v1
+ */
+#define POMELO_WORKSPACE_MANAGER_V1_NEXT_KEYBOARD_GROUP_SINCE_VERSION 2
 
 /** @ingroup iface_pomelo_workspace_manager_v1 */
 static inline void
@@ -244,6 +273,29 @@ pomelo_workspace_manager_v1_sync(struct pomelo_workspace_manager_v1 *pomelo_work
 {
 	wl_proxy_marshal_flags((struct wl_proxy *) pomelo_workspace_manager_v1,
 			 POMELO_WORKSPACE_MANAGER_V1_SYNC, NULL, wl_proxy_get_version((struct wl_proxy *) pomelo_workspace_manager_v1), 0);
+}
+
+/**
+ * @ingroup iface_pomelo_workspace_manager_v1
+ *
+ * layout 可以用逗號放多個（us,ru），options 例如 grp:alt_shift_toggle。只收 xkb 名稱用得到的字元，其他字元的請求會被忽略。
+ * 原生 Wayland 的程式立刻拿到新的 keymap。
+ */
+static inline void
+pomelo_workspace_manager_v1_set_keyboard(struct pomelo_workspace_manager_v1 *pomelo_workspace_manager_v1, const char *layout, const char *variant, const char *options)
+{
+	wl_proxy_marshal_flags((struct wl_proxy *) pomelo_workspace_manager_v1,
+			 POMELO_WORKSPACE_MANAGER_V1_SET_KEYBOARD, NULL, wl_proxy_get_version((struct wl_proxy *) pomelo_workspace_manager_v1), 0, layout, variant, options);
+}
+
+/**
+ * @ingroup iface_pomelo_workspace_manager_v1
+ */
+static inline void
+pomelo_workspace_manager_v1_next_keyboard_group(struct pomelo_workspace_manager_v1 *pomelo_workspace_manager_v1)
+{
+	wl_proxy_marshal_flags((struct wl_proxy *) pomelo_workspace_manager_v1,
+			 POMELO_WORKSPACE_MANAGER_V1_NEXT_KEYBOARD_GROUP, NULL, wl_proxy_get_version((struct wl_proxy *) pomelo_workspace_manager_v1), 0);
 }
 
 #ifdef  __cplusplus

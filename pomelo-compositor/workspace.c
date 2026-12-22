@@ -15,6 +15,8 @@
  *  - 設定從使用者的 settings.conf 讀（inotify 監看），登入時（pomelo-dm 的 SETUID）改讀該使用者的檔案。 */
 #define _GNU_SOURCE
 #include <ctype.h>
+#include <fcntl.h>
+#include <sys/stat.h>
 #include <limits.h>
 #include <math.h>
 #include <pwd.h>
@@ -130,9 +132,23 @@ const char *pomelo_tr(const char *s)
 	return r ? r->v : s;
 }
 
+/* 安全：合成器在登入畫面階段以 root 執行，而這個檔案在使用者的家目錄（使用者想放什麼都行）。
+ * 以前直接 fopen：使用者把它做成 FIFO（沒有寫入端就永遠卡在 open，整個桌面凍結）、或指向 /dev/zero、/proc 之類的檔案都會出事。
+ * 現在不阻塞，而且只收一般檔案、最多 64 KB（符號連結照舊可用，例如用 stow 管理的設定檔；內容只解析固定幾個鍵，不會回傳）。 */
+static FILE *conf_open(const char *path)
+{
+	int fd = open(path, O_RDONLY | O_NONBLOCK | O_NOCTTY | O_CLOEXEC);
+	if (fd < 0) return NULL;
+	struct stat st;
+	if (fstat(fd, &st) || !S_ISREG(st.st_mode) || st.st_size > 65536) { close(fd); return NULL; }
+	FILE *f = fdopen(fd, "r");
+	if (!f) close(fd);
+	return f;
+}
+
 static void conf_parse(void)
 {
-	FILE *f = conf_file[0] ? fopen(conf_file, "r") : NULL;
+	FILE *f = conf_file[0] ? conf_open(conf_file) : NULL;
 	int count = 4, anim = 1, follow = 1, alt = 0, newwin = 0, gesture = 1;
 	char lang[48] = "";
 	if (f) {
@@ -1450,8 +1466,32 @@ static void req_sticky(struct wl_client *c, struct wl_resource *r, uint32_t id, 
 static void req_add(struct wl_client *c, struct wl_resource *r) { (void)c; (void)r; pomelo_ws_add(); }
 static void req_remove(struct wl_client *c, struct wl_resource *r, uint32_t i) { (void)c; (void)r; pomelo_ws_remove((int)i); }
 static void req_overview(struct wl_client *c, struct wl_resource *r) { (void)c; (void)r; pomelo_overview(NULL); }
+static void send_keyboard(struct wl_resource *r)
+{
+	if (wl_resource_get_version(r) < 2) return;
+	unsigned g, n;
+	char code[8];
+	pomelo_kbd_info(&g, &n, code, sizeof code);
+	pomelo_workspace_manager_v1_send_keyboard(r, g, n, code);
+}
+
+void pomelo_ws_notify_keyboard(void)
+{
+	struct wsres *r;
+	if (!wsres_list.next) return;   /* 協定還沒初始化（seat 比 workspace 先起來） */
+	wl_list_for_each(r, &wsres_list, link) send_keyboard(r->res);
+}
+
+static void req_set_keyboard(struct wl_client *c, struct wl_resource *r, const char *layout, const char *variant, const char *options)
+{
+	(void)c; (void)r;
+	pomelo_keymap_request(S, layout, variant, options);
+}
+static void req_next_group(struct wl_client *c, struct wl_resource *r) { (void)c; (void)r; pomelo_keymap_next_group(S); }
+
 static void req_sync(struct wl_client *c, struct wl_resource *r)
 {
+	send_keyboard(r);
 	(void)c;
 	pomelo_workspace_manager_v1_send_state(r, (uint32_t)S->ws_count, (uint32_t)S->ws_cur);
 	struct wsres *w;
@@ -1465,6 +1505,7 @@ static void req_sync(struct wl_client *c, struct wl_resource *r)
 static const struct pomelo_workspace_manager_v1_interface ws_impl = {
 	.destroy = req_destroy, .switch_to = req_goto, .step = req_step, .move_window = req_move, .set_sticky = req_sticky,
 	.add = req_add, .remove = req_remove, .overview = req_overview, .sync = req_sync,
+	.set_keyboard = req_set_keyboard, .next_keyboard_group = req_next_group,
 };
 
 static void res_destroy(struct wl_resource *r)
@@ -1477,13 +1518,14 @@ static void res_destroy(struct wl_resource *r)
 static void ws_bind(struct wl_client *c, void *data, uint32_t version, uint32_t id)
 {
 	(void)data;
-	struct wl_resource *res = wl_resource_create(c, &pomelo_workspace_manager_v1_interface, 1, id);
+	struct wl_resource *res = wl_resource_create(c, &pomelo_workspace_manager_v1_interface, version < 2 ? version : 2, id);
 	if (!res) { wl_client_post_no_memory(c); return; }
 	struct wsres *w = calloc(1, sizeof *w);
 	w->res = res;
 	wl_list_insert(&wsres_list, &w->link);
 	wl_resource_set_implementation(res, &ws_impl, w, res_destroy);
 	pomelo_workspace_manager_v1_send_state(res, (uint32_t)S->ws_count, (uint32_t)S->ws_cur);
+	send_keyboard(res);
 }
 
 /* ------------------------------------------------------------------ */
@@ -1494,7 +1536,7 @@ void pomelo_ws_init(struct pomelo_server *server)
 	server->ws_count = 4;
 	server->ws_cur = 0;
 	wl_list_init(&wsres_list);
-	ws_global = wl_global_create(server->wl_display, &pomelo_workspace_manager_v1_interface, 1, NULL, ws_bind);
+	ws_global = wl_global_create(server->wl_display, &pomelo_workspace_manager_v1_interface, 2, NULL, ws_bind);
 	pomelo_privileged(ws_global);
 	const char *xdg = getenv("XDG_CONFIG_HOME"), *home = getenv("HOME");
 	char dir[PATH_MAX], file[PATH_MAX + 16];

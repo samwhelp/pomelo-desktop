@@ -5,3 +5,28 @@ Description=Pomelo cluster watch (notify when something is wrong)
 Type=oneshot
 ExecStart=@BINDIR@/pomelo-cluster watch
 Nice=10
+# ---- 沙箱強化（使用者單元）----
+# 這是使用者管理員（systemd --user）跑的單元，沒有特權，所以只用「seccomp／prctl」類的指令。
+# 未加（需要掛載命名空間，使用者單元要靠 unprivileged userns；Ubuntu 24.04 以上 AppArmor 預設限制，會 status=226/NAMESPACE 起不來）：
+#   ProtectSystem／ProtectHome／PrivateTmp／PrivateDevices／ProtectKernelTunables／ProtectKernelModules／ProtectKernelLogs／ProtectControlGroups／ProtectClock／ProtectHostname。
+# 未加 CapabilityBoundingSet：使用者行程本來就沒有任何能力，加了沒有效果。
+# 擋提權：之後 exec 的程式（含 setuid 與 file capabilities）都拿不到更多權限。會壞：單元呼叫 pkexec／sudo／setuid 程式（排程路徑不會，pkexec 只在使用者互動按 --admin 時用）
+NoNewPrivileges=yes
+# 不能建立 setuid／setgid 檔案（提權後門常見手法）。會壞：程式要 chmod u+s（不會）
+RestrictSUIDSGID=yes
+# 禁止即時排程（SCHED_FIFO／RR 可霸佔 CPU）。會壞：程式要即時優先權（不會）
+RestrictRealtime=yes
+# 鎖住 personality()，不能切到舊執行域（關 ASLR 等手法）。會壞：要跑 32 位元相容層（不會）
+LockPersonality=yes
+# 只允許本機架構的系統呼叫，擋 32 位元 int 0x80 繞過過濾。會壞：要執行 32 位元執行檔（不會）
+SystemCallArchitectures=native
+# 禁止建立新命名空間（容器逃逸與提權常用跳板）。會壞：子程式用 bwrap／unshare（不會）
+RestrictNamespaces=yes
+# 只開需要的位址族：AF_INET／AF_INET6（連 API server 與 ssh）、AF_UNIX（通知、ssh-agent）、AF_NETLINK（Go 的 kubectl 讀網卡）；AF_PACKET（原始封包）、AF_BLUETOOTH 等一律不行
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+# 系統呼叫白名單（@system-service）；其餘（mount、reboot、載入模組、ptrace、bpf…）回 EPERM 而不是殺行程，方便排錯。會壞：子程式用到清單外的呼叫
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+# 未加 MemoryDenyWriteExecute：會呼叫 ssh、kubectl 等外部程式，保守不加
+# 新建檔案預設只有本人可讀寫（資料都在使用者自己的家目錄）。會壞：要讓別的帳號讀輸出（不會）
+UMask=0077

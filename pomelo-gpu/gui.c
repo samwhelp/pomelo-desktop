@@ -1147,7 +1147,7 @@ static void proc_menu_fn(const Arg *a)
 		if (mine) { if (gp_kill(menu_pid, sig, err, sizeof err) == 0) toast("%s", _("已送出")); else toast("%s", err); }
 		else {
 			if (!confirm(_("這是別人（或系統）的處理程序，需要管理員權限，驗證後才會結束它。要繼續嗎？"), _("使用管理員權限"))) break;
-			if (fork() == 0) { if (dpy) close(ConnectionNumber(dpy)); char sg[8], pd[16]; snprintf(sg, sizeof sg, "-%d", sig); snprintf(pd, sizeof pd, "%d", menu_pid); execlp("pkexec", "pkexec", "kill", sg, pd, (char *)NULL); _exit(127); }
+			if (fork() == 0) { if (dpy) close(ConnectionNumber(dpy)); char sg[8], pd[16]; snprintf(sg, sizeof sg, "-%d", sig); snprintf(pd, sizeof pd, "%d", menu_pid); execlp("pkexec", "pkexec", "/usr/bin/kill", sg, pd, (char *)NULL); _exit(127); }
 			toast("%s", _("已送出（等待管理員驗證）"));
 		}
 		break;

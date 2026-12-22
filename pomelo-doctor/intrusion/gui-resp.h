@@ -171,6 +171,8 @@ static void page_resp(cairo_t *cr, double cx, double cw)
 		ix_para(cr, x + 22, yy + 40, w - 44, 12.5, 0, sc, 19, strong || suspect ? _("先別關機、也別刪檔。下面的步驟只有「保存證據」與「暫時斷網」會做事，而且都會先問你；其他是提醒。") : _(rs_note), 1);
 		yy += bh + 14;
 	}
+	/* 處置紀錄與自動防護（0.43） */
+	yy += rq_page_block(cr, x, yy, w);
 	/* 六個步驟 */
 	for (int i = 0; i < 6; i++) {
 		const char *title = intr_steps_text(i), *body = intr_step_body(i);

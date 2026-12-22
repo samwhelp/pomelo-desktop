@@ -12,7 +12,7 @@ int main(int argc, char **argv)
 {
 	(void)argv;
 	if (argc != 1) return 2;
-	int fd = open(STATUS_FILE, O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
+	int fd = open(STATUS_FILE, O_RDONLY | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK);
 	if (fd < 0) return 1;
 	struct stat st;
 	if (fstat(fd, &st) || !S_ISREG(st.st_mode) || (st.st_mode & 022)) { close(fd); return 1; }   /* 一般檔案、別人不能寫 */

@@ -283,7 +283,7 @@ static void run_admin(char *const argv[], const char *title)
 		dup2(fds[1], 2);
 		close(fds[0]);
 		if (dpy) close(ConnectionNumber(dpy));   /* 原生 Wayland（pm_ui_native）時沒有 X 連線 */
-		char *full[32] = { "pkexec", "env", "DEBIAN_FRONTEND=noninteractive", "LC_ALL=C" };
+		char *full[32] = { "pkexec", "/usr/bin/env", "DEBIAN_FRONTEND=noninteractive", "LC_ALL=C" };
 		int k = 4;
 		for (int i = 0; argv[i] && k < 31; i++) full[k++] = argv[i];
 		full[k] = NULL;

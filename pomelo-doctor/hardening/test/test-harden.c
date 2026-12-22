@@ -131,7 +131,7 @@ static void t_detect(void)
 	mk_tree("hd-detect", "apt");
 	sh("chmod 777 '%s/etc/ssh'; chmod 755 '%s/home/u'; chmod 755 '%s/home/u/.ssh'; printf 'k' > '%s/home/u/.ssh/id_ed25519'; chmod 644 '%s/home/u/.ssh/id_ed25519'", R, R, R, R, R);
 	DrHard *d = item("net-sysctl");
-	CHECK(nd == 9);
+	CHECK(nd == 11);
 	CHECK(d->status == HD_OFF && d->can_apply && d->level == 1 && !d->preset);
 	CHECK(strstr(d->what, "90-pomelo-hardening.conf") != NULL);
 	CHECK(item("auto-updates")->status == HD_OFF && item("auto-updates")->can_apply);
@@ -311,6 +311,15 @@ static void t_perm(void)
 	o = run_restore("perm-home");
 	free(o);
 	CHECK(modeof("/home/u") == 0755);
+	/* 安全：還原時，被換成符號連結的路徑不能被拿來改別的檔案的權限（舊權限 664／755 套到 /etc/passwd 上會讓它變成任何人可寫） */
+	sh("chmod 600 '%s/etc/passwd'; rm -f '%s/home/u/.ssh/authorized_keys'; ln -s /etc/passwd '%s/home/u/.ssh/authorized_keys'", R, R, R);
+	o = run_apply(0, "perm-ssh", 0);
+	free(o);
+	sh("chmod 600 '%s/etc/passwd'", R);
+	o = run_restore("perm-ssh");
+	free(o);
+	CHECK(modeof("/etc/passwd") == 0600);
+	sh("rm -f '%s/home/u/.ssh/authorized_keys'; printf a > '%s/home/u/.ssh/authorized_keys'; chmod 664 '%s/home/u/.ssh/authorized_keys'", R, R, R);
 	o = run_apply(0, "perm-ssh", 0);
 	free(o);
 	o = run_apply(0, "perm-ssh", 0);   /* 冪等 */
@@ -536,7 +545,7 @@ static void t_safety(void)
 static void t_templates(void)
 {
 	SECTION("範本檔：標記、sysctl 語法、每項都有說明");
-	const char *files[] = { "90-pomelo-hardening.conf", "91-pomelo-hardening-extra.conf", "00-pomelo-hardening.conf", "apt-52pomelo-auto-security", "dnf5-automatic.conf", "dnf4-pomelo-automatic.conf", "dnf4-service-dropin.conf" };
+	const char *files[] = { "90-pomelo-hardening.conf", "91-pomelo-hardening-extra.conf", "00-pomelo-hardening.conf", "apt-52pomelo-auto-security", "dnf5-automatic.conf", "dnf4-pomelo-automatic.conf", "dnf4-service-dropin.conf", "92-pomelo-hardening-modprobe.conf", "93-pomelo-hardening-coredump.conf" };
 	for (size_t i = 0; i < LEN(files); i++) {
 		char p[900];
 		snprintf(p, sizeof p, "%s/../%s", HERE, files[i]);
@@ -562,6 +571,112 @@ static void t_templates(void)
 	free(t);
 }
 
+
+/* 0.43 安全強化二：新增的 sysctl 鍵、罕見模組、coredump、第三層提醒 */
+static int count_kv_lines(const char *text, const char *prefix_only_dash)
+{
+	int n = 0;
+	for (const char *l = text; l && *l; ) {
+		const char *nl = strchr(l, '\n');
+		if (*l != '#' && *l != '\n' && strchr(l, '=')) { n++; if (prefix_only_dash && *l != '-' && !strstr(l, prefix_only_dash)) n += 1000; }
+		l = nl ? nl + 1 : NULL;
+	}
+	return n;
+}
+static void t_hard2(void)
+{
+	SECTION("0.43 安全強化二：新 sysctl 鍵、罕見模組、coredump、第三層提醒");
+	char p[900];
+	snprintf(p, sizeof p, "%s/../90-pomelo-hardening.conf", HERE);
+	char *a = dr_slurp(p, NULL);
+	snprintf(p, sizeof p, "%s/../91-pomelo-hardening-extra.conf", HERE);
+	char *b = dr_slurp(p, NULL);
+	CHECK(a && b);
+	/* 第一層新增：ASLR、mmap_min_addr、userfaultfd、rfc1337；沒有放有副作用的鍵 */
+	CHECK(strstr(a, "kernel.randomize_va_space = 2") && strstr(a, "-vm.mmap_min_addr = 65536") && strstr(a, "-vm.unprivileged_userfaultfd = 0") && strstr(a, "net.ipv4.tcp_rfc1337 = 1"));
+	static const char *const l2only[] = { "ptrace_scope", "unprivileged_bpf", "ldisc_autoload", "io_uring", "kexec", "sysrq", "perf_event_paranoid", "user_namespaces", "userns_clone", "dmesg_restrict = 1" };
+	for (size_t i = 0; i < LEN(l2only); i++) {
+		int bad = 0;
+		for (char *l = a; l && *l; ) { char *nl = strchr(l, '\n'); if (l[0] != '#' && strstr(l, l2only[i]) && (!nl || strstr(l, l2only[i]) < nl)) bad = 1; l = nl ? nl + 1 : NULL; }
+		CHECK(!bad);   /* 有副作用的鍵不能放進預設就生效的第一層 */
+	}
+	/* 第二層新增 */
+	CHECK(strstr(b, "-dev.tty.ldisc_autoload = 0") && strstr(b, "-kernel.io_uring_disabled = 2") && strstr(b, "-kernel.unprivileged_bpf_disabled = 2"));
+	{ int bad = 0; for (char *l = b; l && *l; ) { char *nl = strchr(l, '\n'); if (l[0] != '#' && strstr(l, "kexec_load_disabled") ) bad = 1; l = nl ? nl + 1 : NULL; } CHECK(!bad); }
+	/* sysctl_kv 一個範本最多讀 40 行；兩個檔都要在範圍內，而且新增的鍵都用 "-"（核心沒有該參數就略過） */
+	CHECK(count_kv_lines(a, NULL) < 40 && count_kv_lines(b, NULL) < 40);
+	free(a);
+	free(b);
+	/* 第二層項目：罕見模組 */
+	mk_tree("hd-h2", "apt");
+	CHECK(nd == 11 && item("modules-rare") && item("coredump"));
+	CHECK(item("modules-rare")->level == 2 && item("modules-rare")->status == HD_OFF && item("modules-rare")->can_apply);
+	CHECK(item("coredump")->status == HD_NA && !item("coredump")->can_apply);   /* Ubuntu：沒有 systemd-coredump */
+	char *o = run_apply(0, "modules-rare", 0);
+	CHECK(outhas(o, "modules-rare", "ok"));
+	free(o);
+	CHECK(contains("/etc/modprobe.d/pomelo-hardening-modules.conf", "# pomelo-hardening: modules-rare sha=") && contains("/etc/modprobe.d/pomelo-hardening-modules.conf", "install sctp /bin/false"));
+	CHECK(!contains("/etc/modprobe.d/pomelo-hardening-modules.conf", "install udf") && !contains("/etc/modprobe.d/pomelo-hardening-modules.conf", "install hfs") && !contains("/etc/modprobe.d/pomelo-hardening-modules.conf", "install squashfs"));
+	CHECK(modeof("/etc/modprobe.d/pomelo-hardening-modules.conf") == 0644 && item("modules-rare")->status == HD_ON && item("modules-rare")->restorable);
+	o = run_apply(0, "modules-rare", 0);
+	CHECK(outhas(o, "modules-rare", "skip"));   /* 冪等 */
+	free(o);
+	o = run_restore("modules-rare");
+	CHECK(outhas(o, "modules-rare", "ok"));
+	free(o);
+	CHECK(!has("/etc/modprobe.d/pomelo-hardening-modules.conf") && item("modules-rare")->status == HD_OFF);
+	/* 模組正在使用：要有明確確認才套用 */
+	sh("printf 'sctp 438272 0 - Live 0x0000000000000000\\next4 1000 1 - Live 0x0\\n' > '%s/proc/modules'", R);
+	CHECK(item("modules-rare")->status == HD_WARN && strstr(item("modules-rare")->note, "sctp") != NULL);
+	o = run_apply(0, "modules-rare", 0);
+	CHECK(outhas(o, "modules-rare", "skip") && !has("/etc/modprobe.d/pomelo-hardening-modules.conf"));
+	free(o);
+	o = run_apply(0, "modules-rare", 1);
+	CHECK(outhas(o, "modules-rare", "ok") && has("/etc/modprobe.d/pomelo-hardening-modules.conf"));
+	free(o);
+	o = run_restore(NULL);
+	free(o);
+	/* 使用者自己的同名檔不覆蓋 */
+	sh("printf '# mine\\ninstall sctp /bin/true\\n' > '%s/etc/modprobe.d/pomelo-hardening-modules.conf'", R);
+	CHECK(item("modules-rare")->status == HD_KEEP && !item("modules-rare")->can_apply);
+	sh("rm '%s/etc/modprobe.d/pomelo-hardening-modules.conf'", R);
+	/* coredump：有 systemd-coredump 時可套用，裝進 coredump.conf.d，還原會移除 */
+	sh("printf '|/usr/lib/systemd/systemd-coredump %%%%P\\n' > '%s/proc/sys/kernel/core_pattern'", R);
+	CHECK(item("coredump")->status == HD_OFF && item("coredump")->can_apply);
+	o = run_apply(0, "coredump", 0);
+	CHECK(outhas(o, "coredump", "ok"));
+	free(o);
+	CHECK(contains("/etc/systemd/coredump.conf.d/pomelo-hardening.conf", "Storage=none") && contains("/etc/systemd/coredump.conf.d/pomelo-hardening.conf", "ProcessSizeMax=0") && item("coredump")->status == HD_ON);
+	o = run_restore("coredump");
+	free(o);
+	CHECK(!has("/etc/systemd/coredump.conf.d/pomelo-hardening.conf") && item("coredump")->status == HD_OFF);
+	/* 建議等級包含新項目；基本等級不含 */
+	o = run_apply(1, NULL, 0);
+	CHECK(strstr(o, "modules-rare") == NULL && strstr(o, "coredump") == NULL);
+	free(o);
+	o = run_apply(2, NULL, 0);
+	CHECK(outhas(o, "coredump", "ok") && outhas(o, "modules-rare", "skip"));   /* 模組仍標示已載入 → 有警告，沒確認就略過 */
+	free(o);
+	o = run_restore(NULL);
+	free(o);
+	/* 第三層提醒：sudoers NOPASSWD、過寬的 polkit 規則、用戶命名空間 */
+	DrHardAdv adv[DR_HARD_ADV_MAX];
+	CHECK(dr_hard_advice(adv, DR_HARD_ADV_MAX) == 0);   /* 乾淨系統：什麼都不提醒（max_user_namespaces 不存在） */
+	sh("mkdir -p '%s/etc/sudoers.d' '%s/etc/polkit-1/rules.d' '%s/proc/sys/user'; printf '# %%%%admin ALL=(ALL) NOPASSWD: ALL\\nroot ALL=(ALL:ALL) ALL\\n' > '%s/etc/sudoers'; "
+	   "printf 'deploy ALL=(ALL) NOPASSWD: ALL\\n' > '%s/etc/sudoers.d/90-deploy'; "
+	   "printf 'polkit.addRule(function(a, s) { return polkit.Result.YES; });\\n' > '%s/etc/polkit-1/rules.d/49-all.rules'; "
+	   "printf 'polkit.addRule(function(action, s) { if (action.id == \"org.x\") return polkit.Result.YES; });\\n' > '%s/etc/polkit-1/rules.d/50-ok.rules'; "
+	   "echo 63000 > '%s/proc/sys/user/max_user_namespaces'", R, R, R, R, R, R, R, R);
+	int na = dr_hard_advice(adv, DR_HARD_ADV_MAX);
+	CHECK(na == 3);
+	CHECK(!strcmp(adv[0].id, "sudo-nopasswd") && strstr(adv[0].body, "90-deploy") && !strstr(adv[0].body, "/etc/sudoers、") );   /* 被註解掉的那行不算 */
+	CHECK(!strcmp(adv[1].id, "polkit-wide") && strstr(adv[1].body, "49-all.rules") && !strstr(adv[1].body, "50-ok.rules"));
+	CHECK(!strcmp(adv[2].id, "userns") && strstr(adv[2].body, "Flatpak"));
+	sh("mkdir -p '%s/proc/sys/kernel'; echo 1 > '%s/proc/sys/kernel/apparmor_restrict_unprivileged_userns'", R, R);
+	CHECK(dr_hard_advice(adv, DR_HARD_ADV_MAX) == 2);   /* AppArmor 已限制的不再提醒 */
+	{ char *t = slurp("/etc/sudoers.d/90-deploy"); CHECK(t && strstr(t, "NOPASSWD")); free(t); }   /* 只讀，沒有改 sudoers */
+}
+
 int main(int argc, char **argv)
 {
 	setlocale(LC_ALL, "C");
@@ -576,6 +691,7 @@ int main(int argc, char **argv)
 	t_level();
 	t_safety();
 	t_templates();
+	t_hard2();
 	printf("\n通過 %d 項，失敗 %d 項\n", npass, nfail);
 	return nfail ? 1 : 0;
 }

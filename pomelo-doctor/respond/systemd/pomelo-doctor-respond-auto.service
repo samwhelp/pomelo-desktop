@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# 選用的自動防護（預設不啟用）：暴力登入來源暫時封鎖＋高風險偵測只通知。以 root 執行一次就結束，沒有常駐行程。
+# 沙箱：只能寫自己的狀態資料夾與防火牆輔助程式需要的位置；看不到家目錄以外的東西、不能提權、不能載入核心模組。
+[Unit]
+Description=Pomelo Host Doctor optional automatic protection
+Documentation=man:pomelo-doctor(1)
+ConditionPathExists=/etc/pomelo/respond.conf
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/pomelo-doctor --respond-auto-run
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=120
+UMask=0022
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=read-only
+StateDirectory=pomelo
+StateDirectoryMode=0755
+ReadWritePaths=-/var/lib/pomelo-firewall /run
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+SystemCallErrorNumber=EPERM
+CapabilityBoundingSet=CAP_NET_ADMIN CAP_NET_RAW CAP_DAC_READ_SEARCH CAP_SYS_PTRACE
+AmbientCapabilities=

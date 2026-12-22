@@ -11470,3 +11470,480 @@ known_hosts 位置（空白＝每客戶一份）	known_hosts の場所(空欄＝
 希伯來文（可切換美式英文）	ヘブライ語（米国英語と切り替え可）
 泰文（可切換美式英文）	タイ語（米国英語と切り替え可）
 使用東阿拉伯數字	東アラビア数字を使う
+印地文（拼音式）	ヒンディー語（ローマ字式）
+孟加拉文（拼音式）	ベンガル語（ローマ字式）
+阿拉伯文（羅馬字音譯）	アラビア語（ローマ字音訳）
+希伯來文（羅馬字音譯）	ヘブライ語（ローマ字音訳）
+俄文（拼音式）	ロシア語（ローマ字式）
+烏克蘭文（拼音式）	ウクライナ語（ローマ字式）
+泰文（組字檢查）	タイ語（構成チェック）
+打羅馬字（namaste）變天城文（नमस्ते），內建	ローマ字（namaste）でデーヴァナーガリー（नमस्ते）を入力。内蔵
+Avro 風格：打羅馬字變孟加拉文，內建	Avro 方式：ローマ字でベンガル文字を入力。内蔵
+Arabizi：3 ＝ ع、7 ＝ ح，內建；原生的阿拉伯文鍵盤另外在鍵盤配置選	Arabizi：3 ＝ ع、7 ＝ ح。内蔵。標準のアラビア語キーボードはキーボード配列で選びます
+打羅馬字變希伯來文，詞尾字母自動換，內建	ローマ字でヘブライ文字を入力。語末形は自動で切り替わります。内蔵
+打羅馬字（privet）變西里爾字母（привет），內建	ローマ字（privet）でキリル文字（привет）を入力。内蔵
+打羅馬字變烏克蘭文，內建	ローマ字でウクライナ語を入力。内蔵
+配合泰文鍵盤：擋掉重複的聲調與沒有子音可以疊的符號，內建	タイ語キーボード用：声調記号の重複や、載せる子音のない記号を防ぎます。内蔵
+其他語言的輸入法	他の言語の入力方式
+拼音式／音譯輸入法：打拉丁字母，組字區即時顯示轉好的字，空白或標點送出；Backspace 刪一個字母，Esc 放棄這個字；底線 _ 可以切開字母（k_h）。要打英文，輕點 Shift 切到英文。	ローマ字式／音訳入力：ラテン文字を打つと変換後の文字が入力中の領域にすぐ表示され、空白や句読点で確定します。Backspace で1文字消し、Esc でこの語を破棄、アンダースコア _ で文字を区切れます（k_h）。英語を打つときは Shift を軽く押して英語に切り替えます。
+# 0.43 風險等級（風險等級的「高／中／低」；單獨的「高」是高度，別混用）
+{風險}高	高
+{風險}中	中
+{風險}低	低
+# 2026-12-21 鍵盤變體與切換鍵（機器翻譯，待母語者校對）
+美式英文（國際，含死鍵）	英語（米国、インターナショナル、デッドキー）
+土耳其文（F 鍵盤）	トルコ語（F キーボード）
+俄文（拼音配置，可切換美式英文）	ロシア語（ローマ字音声配列、米国英語と切り替え可）
+泰文（Pattachote，可切換美式英文）	タイ語（パターチョート、米国英語と切り替え可）
+Super + 空白鍵	Super + スペース
+切換輸入語言的按鍵	入力言語を切り替えるキー
+切換輸入語言的按鍵只對「可切換美式英文」的鍵盤有用。	切り替えキーは「米国英語と切り替え可」のキーボードでのみ使えます。
+# 0.43 安全強化二（機器翻譯，待母語者校對）
+偵測到的提醒（只提醒，主機醫生不會自動改）：	検出された注意事項（通知のみで、ホストドクターは自動では変更しません）：
+這些模組目前已經載入，可能正在使用：%s。套用後不會卸載它們，但下次開機起就不會再載入；確定不需要再套用。	これらのモジュールは現在読み込まれており、使用中の可能性があります：%s。適用してもアンロードはされませんが、次回の起動からは読み込まれなくなります。不要だと確信できる場合のみ適用してください。
+還沒套用。目前沒有載入這些罕見的模組。	まだ適用されていません。現在、これらの珍しいモジュールは読み込まれていません。
+這台電腦沒有使用 systemd-coredump（Ubuntu 預設用 apport 回報當機，不會留傾印檔），不需要處理。	このコンピューターは systemd-coredump を使っていません（Ubuntu は既定で apport によりクラッシュを報告し、ダンプファイルを残しません）。対応は不要です。
+還沒套用。程式當掉時，系統會把整個行程的記憶體存成檔案。	まだ適用されていません。プログラムがクラッシュすると、システムはプロセス全体のメモリをファイルとして保存します。
+不載入罕見的協定與檔案系統核心模組	珍しいプロトコルとファイルシステムのカーネルモジュールを読み込まない
+DCCP、SCTP、RDS、TIPC、業餘無線電協定與 cramfs、freevxfs、jffs2 這些模組一般人用不到，卻多次出現本機提權漏洞，而且只要有一般帳號就能觸發自動載入；不讓它們載入就少一大片攻擊面。	DCCP、SCTP、RDS、TIPC、アマチュア無線プロトコル、および cramfs、freevxfs、jffs2 のモジュールは一般の人にはほとんど不要ですが、ローカル権限昇格の脆弱性が何度も見つかっており、一般アカウントがあれば自動読み込みを引き起こせます。読み込まれないようにすれば、攻撃対象領域を大きく減らせます。
+用到這些的人會失敗：SCTP（電信閘道、Kubernetes 的 SCTP 服務、Asterisk）、業餘無線電（ax25）、嵌入式韌體映像檔（cramfs／jffs2）。光碟（udf）、Mac 磁碟（hfs／hfsplus）、squashfs、隨身碟格式都沒有放進清單，不受影響；已載入的模組要重新開機才消失。	これらを使っている人は動作しなくなります：SCTP（通信事業者向けゲートウェイ、Kubernetes の SCTP サービス、Asterisk）、アマチュア無線（ax25）、組み込みファームウェアイメージ（cramfs／jffs2）。光ディスク（udf）、Mac のディスク（hfs／hfsplus）、squashfs、USB メモリの形式は一覧に含まれておらず、影響を受けません。すでに読み込まれているモジュールは再起動後になくなります。
+程式當掉時不留記憶體傾印（systemd-coredump）	プログラムのクラッシュ時にメモリダンプを残さない（systemd-coredump）
+記憶體傾印檔含有當時整個行程的記憶體（密碼、金鑰、解密後的內容）；被讀走就洩漏了。setuid 程式本來就不留傾印，這一項把一般程式的傾印也關掉。	メモリダンプには、その時点のプロセス全体のメモリ（パスワード、鍵、復号後の内容）が含まれます。読み取られると漏えいします。setuid プログラムはもともとダンプを残しません。この項目は一般のプログラムのダンプも無効にします。
+之後程式當掉時 coredumpctl 沒有傾印可以分析（日誌仍有當掉的紀錄）；要除錯程式的人請先還原這一項。	適用後は、プログラムがクラッシュしても coredumpctl で分析できるダンプがありません（ジャーナルにはクラッシュの記録が残ります）。プログラムをデバッグする方は、先にこの項目を元に戻してください。
+sudo 不用密碼（NOPASSWD）	sudo をパスワードなしで使える（NOPASSWD）
+在 %s 偵測到 NOPASSWD：這些帳號不用輸入密碼就能變成 root，任何一個程式或網頁漏洞只要拿到那個帳號就等於拿到整台電腦。雲端主機與自動化帳號常見，確定需要的話請限制成「只能執行特定幾個指令」，而不是 ALL。主機醫生不代你修改 sudoers（改錯會讓你無法再用 sudo）。	%s で NOPASSWD を検出しました：これらのアカウントはパスワードを入力せずに root になれるため、プログラムや Web の脆弱性でそのアカウントを奪われると、コンピューター全体を奪われるのと同じです。クラウドホストや自動化用アカウントでよく見られます。本当に必要な場合は、ALL ではなく「特定のいくつかのコマンドのみ実行可能」に制限してください。ホストドクターは sudoers を代わりに編集しません（誤ると sudo が使えなくなります）。
+polkit 規則可能放行所有動作	polkit のルールがすべての操作を許可している可能性
+%s 有「直接放行」的規則，而且沒有用 action.id 限定是哪個動作：符合條件的使用者可以不輸入密碼做任何需要管理員的事。請確認這是你要的；通常應該只放行一兩個特定動作。主機醫生不代你修改 polkit 規則。	%s に「無条件で許可」するルールがあり、action.id でどの操作かが限定されていません：条件に合うユーザーは、管理者権限が必要なあらゆる操作をパスワードなしで実行できます。意図したものか確認してください。通常は、特定の操作を一つか二つ許可するだけにするべきです。ホストドクターは polkit のルールを代わりに編集しません。
+一般使用者可以建立用戶命名空間	一般ユーザーがユーザー名前空間を作成できる
+近年有不少本機提權漏洞要先靠一般帳號建立用戶命名空間才能觸發。但 Flatpak、瀏覽器與小柚瀏覽器的沙箱、rootless Docker／Podman 都需要它，關掉會讓它們壞掉，所以主機醫生不代你決定。如果這台電腦不跑這些：把 /proc/sys/user/max_user_namespaces 設成 0（寫在 /etc/sysctl.d/ 的檔案裡）。	近年、一般アカウントがユーザー名前空間を作成して初めて悪用できるローカル権限昇格の脆弱性が数多く見つかっています。ただし Flatpak、ブラウザーやポミブラウザのサンドボックス、rootless Docker／Podman はこれを必要とし、無効にすると動作しなくなるため、ホストドクターは代わりに判断しません。このコンピューターでこれらを使っていない場合は、/proc/sys/user/max_user_namespaces を 0 に設定してください（/etc/sysctl.d/ 内のファイルに記述します）。
+# 0.43 被攻擊證據偵測
+網路服務底下跑出 wget／curl／nc／socat（%d 個）：像是遠端指令執行	ネットワークサービスの配下で wget/curl/nc/socat が動いています（%d 件）：リモートコマンド実行の疑い
+網頁伺服器、資料庫、PHP 等服務正常不會叫出命令列下載工具。攻擊者利用網頁漏洞（遠端指令執行）後，第一件事常是用 wget／curl 抓後門，或用 nc／socat 開反向 shell；這時行程樹就會是「服務 → shell → 下載工具」。	Web サーバー、データベース、PHP などのサービスは、通常コマンドラインのダウンロードツールを呼び出しません。攻撃者は Web の脆弱性（リモートコマンド実行）を突いたあと、まず wget/curl でバックドアを取得したり、nc/socat でリバース shell を開いたりすることがよくあります。その場合、プロセスツリーは「サービス → shell → ダウンロードツール」になります。
+先別重啟服務（會丟掉證據）；記下 PID 與指令列，建立證據包，檢查網站目錄有沒有新檔案（網頁木馬）、服務的存取日誌，再隔離這台機器的網路。	まだサービスを再起動しないでください（証拠が失われます）。PID とコマンドラインを控え、証拠パッケージを作成し、Web サイトのフォルダーに新しいファイル（Web シェル）がないか、サービスのアクセスログを確認してから、このマシンをネットワークから切り離してください。
+某些網站程式（WordPress 外掛、CI 工具、備份腳本）確實會呼叫 curl；若是你知道的排程或更新機制，可在 ioc-allow.tsv 以「exec<TAB>curl」略過。	一部の Web アプリ（WordPress プラグイン、CI ツール、バックアップスクリプト）は実際に curl を呼び出します。把握しているスケジュール実行や更新の仕組みであれば、ioc-allow.tsv に「exec<TAB>curl」と書いて除外できます。
+沒有終端機的 root shell 正在執行 wget／curl／nc／socat（%d 個）	端末のない root の shell が wget/curl/nc/socat を実行しています（%d 件）
+root 的 shell 在沒有人坐在終端機前的情況下（不是排程、不是系統服務）執行下載或連線工具，可能是入侵者拿到 root 後下載工具、外傳資料或開反向連線；也可能是你正在用 ssh 遠端下指令或自動化腳本。	誰も端末の前にいない状態（スケジュール実行でもシステムサービスでもない）で、root の shell がダウンロードや接続のツールを実行しています。侵入者が root を取得してツールをダウンロードしたり、データを持ち出したり、リバース接続を開いたりしている可能性があります。ssh 経由のリモート操作や自動化スクリプトを使っているあなた自身の操作かもしれません。
+確認是不是你自己（或你的自動化工具）正在做；不是的話，看指令列的網址與輸出位置，並用日誌檢視器看是誰登入。	あなた自身（または自動化ツール）の操作か確認してください。違う場合は、コマンドラインの URL と出力先を確認し、ログビューアで誰がログインしたかを調べてください。
+Ansible、遠端部署腳本、sudo 的非互動使用都會這樣；這種情形每次的指令列都一樣，可用 ioc-allow.tsv 的 exec 項略過。	Ansible、リモートデプロイのスクリプト、sudo の非対話的な使用では、このようになります。この場合はコマンドラインが毎回同じなので、ioc-allow.tsv の exec 項目で除外できます。
+特權（root）行程的對外連線：需要管理員才看得到別人的行程	特権（root）プロセスの外向き接続：他のユーザーのプロセスを見るには管理者権限が必要です
+有 %d 個 root 行程連到常見的後門／殭屍網路埠（4444、1337、6667、9001…）	%d 個の root プロセスが、バックドアやボットネットでよく使われるポート（4444、1337、6667、9001…）に接続しています
+這些埠是反向 shell（Metasploit 預設 4444）、IRC 殭屍網路、Tor 與常見後門的慣用埠。root 行程連到這類埠的外部位址，可能是被控制的機器在回連。	これらのポートは、リバース shell（Metasploit の既定は 4444）、IRC ボットネット、Tor、よくあるバックドアで使われます。root プロセスがこの種のポートで外部アドレスに接続している場合、乗っ取られたマシンが接続元に戻っている可能性があります。
+記下 PID 與對方位址，建立證據包，再到「連線」頁看該行程的來源與父行程；確認不是你自己的服務後隔離網路。	PID と接続先アドレスを控え、証拠パッケージを作成し、「接続」ページでそのプロセスの接続元と親プロセスを確認してください。自分のサービスでないと確認できたら、ネットワークから切り離してください。
+你自己的服務（遊戲伺服器、開發中的程式）剛好用到這些埠；對方是你認得的位址時可標為正常。	あなた自身のサービス（ゲームサーバー、開発中のプログラム）がたまたまこれらのポートを使っている場合があります。接続先が見覚えのあるアドレスなら、正常としてマークできます。
+有 %d 個 root 行程連到外部的不尋常埠	%d 個の root プロセスが、外部の通常と異なるポートに接続しています
+系統服務（更新、時間同步、DNS）通常只連 53、80、123、443 這些常見埠。root 行程連到其他的外部埠，值得確認它是什麼、為什麼要連——被入侵後的後門與資料外傳常用自訂埠。	システムサービス（更新、時刻同期、DNS）は、通常 53、80、123、443 などの一般的なポートにしか接続しません。root プロセスがそれ以外の外部ポートに接続している場合は、それが何で、なぜ接続しているのかを確認する価値があります。侵入後のバックドアやデータの持ち出しは、独自のポートを使うことが多いためです。
+確認該程式是你裝的（VPN、遠端桌面、同步軟體、資料庫複寫）；不認得就查它的檔案來源與父行程。	そのプログラムがあなたがインストールしたもの（VPN、リモートデスクトップ、同期ソフト、データベースのレプリケーション）か確認してください。見覚えがなければ、ファイルの入手元と親プロセスを調べてください。
+VPN、遠端桌面（RustDesk、AnyDesk）、郵件與資料庫複寫、自訂埠的 SSH 都會用到不尋常埠；可在 ioc-allow.tsv 以「net<TAB>程式名」略過。	VPN、リモートデスクトップ（RustDesk、AnyDesk）、メールやデータベースのレプリケーション、独自ポートの SSH は、いずれも通常と異なるポートを使います。ioc-allow.tsv に「net<TAB>プログラム名」と書いて除外できます。
+有 %d 個檔案或資料夾的名稱像已知的提權工具或漏洞利用程式（PwnKit、Dirty Pipe、linpeas…）	既知の権限昇格ツールやエクスプロイトに似た名前のファイルまたはフォルダーが %d 個あります（PwnKit、Dirty Pipe、linpeas…）
+入侵者拿到一般帳號後，會把本機提權工具（列舉弱點的 linpeas、pspy，或 PwnKit、Dirty Pipe、Dirty COW 的利用程式）放在 /tmp、/dev/shm 或網站目錄執行。這裡只比對檔名與路徑，沒有讀內容、也沒有執行；名稱像不代表真的是。	侵入者は通常アカウントを取得したあと、ローカル権限昇格ツール（弱点を列挙する linpeas、pspy、または PwnKit、Dirty Pipe、Dirty COW のエクスプロイト）を /tmp、/dev/shm、Web フォルダーに置いて実行します。ここではファイル名とパスだけを照合しており、内容の読み取りも実行もしていません。名前が似ているだけで、本物とは限りません。
+不要執行。用 ls -l、file、sha256sum 記錄後保存證據；檢查是誰、什麼時候放的（檔案時間與日誌）。若是你自己下載來研究的，確認後標為正常。	実行しないでください。ls -l、file、sha256sum で記録して証拠として保管し、誰がいつ置いたか（ファイルの時刻とログ）を調べてください。調査のためにあなた自身がダウンロードしたものなら、確認したうえで正常としてマークしてください。
+資安研究、CTF、滲透測試與修補驗證會刻意下載這些工具；放在家目錄的下載資料夾通常是這種情形。放在 /tmp、/dev/shm、網站目錄就很可疑。	セキュリティ調査、CTF、ペネトレーションテスト、修正の検証では、これらのツールを意図的にダウンロードします。ホームフォルダー内のダウンロードフォルダーにある場合は、通常これに当たります。/tmp、/dev/shm、Web フォルダーにあれば非常に疑わしいです。
+崩潰與記憶體攻擊痕跡、提權嘗試紀錄：沒有可讀的日誌（需要管理員，或系統沒有 journald／rsyslog）	クラッシュとメモリ攻撃の痕跡、権限昇格の試行の記録：読み取れるログがありません（管理者権限が必要、またはシステムに journald/rsyslog がありません）
+journald 需要管理員（或加入 adm／systemd-journal 群組）才讀得到；auth.log 也讀不到	journald は管理者（または adm/systemd-journal グループのメンバー）でないと読み取れません。auth.log も読み取れません
+核心訊息（segfault、general protection、CET）：讀不到 journald、kern.log、syslog、dmesg	カーネルメッセージ（segfault、general protection、CET）：journald、kern.log、syslog、dmesg を読み取れません
+日誌：讀取失敗或被取消	ログ：読み取りに失敗したか、キャンセルされました
+日誌只讀了最近 %ld 行（涵蓋到 %s），更早的崩潰與提權紀錄沒有看	ログは最新の %ld 行のみ読み取りました（%s まで）。それより古いクラッシュや権限昇格の記録は確認していません
+最近	最新
+…還有 %d 筆其他程式	…他のプログラムの記録がさらに %d 件あります
+日誌裡有 %d 筆 CET（控制流程保護）違規：有程式的返回位址或跳轉目標被改過	ログに CET（制御フロー保護）違反が %d 件あります：プログラムの戻りアドレスまたはジャンプ先が書き換えられています
+CET 的 shadow stack／IBT 會在程式的返回位址或間接跳轉目標被竄改時中斷程式——這正是 ROP／JOP 之類記憶體漏洞利用的特徵。正常軟體幾乎不會觸發；少數是舊版程式碼或 JIT 與 CET 不相容。	CET の shadow stack/IBT は、プログラムの戻りアドレスや間接ジャンプ先が改ざんされると、そのプログラムを停止させます。これはまさに ROP/JOP などのメモリ脆弱性攻撃の特徴です。通常のソフトウェアでは、ほとんど発生しません。ごく一部は、古いコードや CET と互換性のない JIT が原因です。
+看是哪個程式：若是對外服務或特權程式，立刻保存日誌與證據、更新該軟體、檢查它的網路來源；若只是你剛裝的桌面軟體，回報給開發者。	どのプログラムか確認してください。外部公開のサービスや特権プログラムなら、すぐにログと証拠を保存し、そのソフトウェアを更新して、ネットワーク上の接続元を確認してください。最近インストールしたデスクトップソフトだけなら、開発者に報告してください。
+Wine、舊版 JIT 與少數遊戲、模擬器不相容 CET，會產生同樣的訊息；那種情形程式名稱會一直是同一個，而且是你自己執行的。	Wine、古い JIT、一部のゲームやエミュレーターは CET と互換性がなく、同じメッセージを出します。その場合はプログラム名が常に同じで、あなた自身が実行したものです。
+日誌裡有 %d 筆記憶體損毀或非法指令的崩潰紀錄（stack smashing／double free／general protection…）	ログにメモリ破損または不正な命令によるクラッシュの記録が %d 件あります（stack smashing/double free/general protection…）
+這類訊息代表程式的記憶體被寫壞（緩衝區溢位、重複釋放、堆疊 canary 被蓋掉）或執行了不存在的指令。多半是程式 bug，但記憶體漏洞利用（含 ROP）在失敗時也會留下一模一樣的紀錄。若出現在 sshd、sudo、網頁伺服器這類對外或特權程式上，要當成可能的攻擊。	このようなメッセージは、プログラムのメモリが壊された（バッファオーバーフロー、二重解放、スタック canary の上書き）か、存在しない命令が実行されたことを意味します。多くはプログラムのバグですが、メモリ脆弱性攻撃（ROP を含む）が失敗した場合にもまったく同じ記録が残ります。sshd、sudo、Web サーバーなど、外部公開または特権のプログラムで発生している場合は、攻撃の可能性があるものとして扱ってください。
+先看是哪個程式、什麼時間；對外服務或特權程式請更新到最新版、保存日誌，並看同時間有沒有陌生的登入或連線（日誌檢視器、時間線）。桌面軟體偶發的崩潰可以忽略。	まず、どのプログラムで、いつ発生したかを確認してください。外部公開または特権のプログラムは、最新版に更新してログを保存し、同じ時間帯に見覚えのないログインや接続がないか確認してください（ログビューア、タイムライン）。デスクトップソフトの単発のクラッシュは無視してかまいません。
+程式 bug、硬體記憶體錯誤、超頻、瀏覽器與 Java 的 JIT、除錯與測試過程都會產生同樣的訊息。同一個桌面程式偶發一兩次不用在意；可在 ioc-allow.tsv 以「crash<TAB>程式名」標為正常。	プログラムのバグ、ハードウェアのメモリエラー、オーバークロック、ブラウザーや Java の JIT、デバッグやテストの過程でも、同じメッセージが出ます。同じデスクトッププログラムの 1～2 回の単発なら気にする必要はありません。ioc-allow.tsv に「crash<TAB>プログラム名」と書いて正常としてマークできます。
+程式「%s」在 %d 分鐘內連續崩潰 %d 次	プログラム「%s」が %d 分以内に %d 回連続でクラッシュしました
+暴力猜測位址隨機化（ASLR）或堆疊 canary 的典型樣子：一個會自己分出子行程的伺服器（sshd、網頁伺服器），攻擊者一次次試不同的位址，每猜錯一次子行程就崩潰一次。次數越多、程式越對外，越可疑。	アドレスのランダム化（ASLR）やスタック canary を総当たりで破ろうとする典型的な形です。自分で子プロセスを生成するサーバー（sshd、Web サーバー）に対して、攻撃者が異なるアドレスを何度も試し、外すたびに子プロセスが 1 つクラッシュします。回数が多く、外部に公開されているプログラムほど疑わしくなります。
+這段期間共崩潰	この期間のクラッシュ回数
+若是對外服務：立刻看那段時間的連線來源（防火牆與連線紀錄），先封鎖來源 IP 或暫時關閉服務，更新軟體，並保存日誌。若是你自己的程式，檢查是不是它 bug 造成迴圈重啟。	外部公開のサービスなら、その時間帯の接続元（ファイアウォールと接続の記録）をすぐに確認し、接続元 IP をブロックするかサービスを一時停止して、ソフトウェアを更新し、ログを保存してください。あなた自身のプログラムなら、バグによる再起動ループになっていないか確認してください。
+服務因設定或相依檔案錯誤而被 systemd 反覆重啟、瀏覽器分頁壞掉、模糊測試與壓力測試，都會短時間連續崩潰；那種情形每次崩潰的位址通常相同。	設定や依存ファイルの誤りで systemd がサービスを繰り返し再起動している場合、ブラウザーのタブの破損、ファジングやストレステストでも、短時間に連続してクラッシュします。その場合、クラッシュのたびにアドレスは通常同じです。
+最近有 %d 次程式崩潰（SIGSEGV）的紀錄，沒有重複崩潰的程式	最近のプログラムクラッシュ（SIGSEGV）の記録が %d 件あります。繰り返しクラッシュしているプログラムはありません
+偶發的崩潰多半是程式 bug，本身不是入侵跡象；這裡列出來讓你知道哪些程式不穩定。若同一個程式短時間大量崩潰，會另外出現「連續崩潰」那一項。	単発のクラッシュは多くがプログラムのバグであり、それ自体は侵入の兆候ではありません。不安定なプログラムを知ってもらうために表示しています。同じプログラムが短時間に何度もクラッシュした場合は、別に「連続クラッシュ」の項目が表示されます。
+桌面軟體、遊戲、測試程式偶發崩潰很常見。	デスクトップソフト、ゲーム、テスト用プログラムの単発のクラッシュはよくあります。
+日誌裡有 %d 筆 pkexec 被用不正常的環境呼叫的紀錄（CVE-2021-4034「PwnKit」利用程式的特徵）	ログに、pkexec が異常な環境で呼び出された記録が %d 件あります（CVE-2021-4034「PwnKit」エクスプロイトの特徴）
+PwnKit 利用程式會用空的參數與刻意構造的環境變數呼叫 pkexec，pkexec 因此寫下「The value for the SHELL variable was not found」或「contains suspicious content」。正常使用幾乎不會出現——有人在這台機器上試過本機提權。	PwnKit のエクスプロイトは、空の引数と意図的に細工した環境変数で pkexec を呼び出すため、pkexec が「The value for the SHELL variable was not found」または「contains suspicious content」と記録します。通常の使用ではほとんど現れません。このマシンで誰かがローカル権限昇格を試みたということです。
+先確認 polkit 已更新到修補版（見「已知漏洞暴露」），再看那個時間點是誰登入、跑了什麼（日誌檢視器、時間線）；已更新前就出現的話，要當成可能已被提權，用證據包保存並從乾淨環境檢查。	まず polkit が修正版に更新されていることを確認し（「既知の脆弱性の露出」を参照）、その時刻に誰がログインして何を実行したかを確認してください（ログビューア、タイムライン）。更新前に発生していた場合は、すでに権限を奪われた可能性があるものとして扱い、証拠パッケージで保存して、クリーンな環境から調べてください。
+你自己或資安人員為了驗證修補而執行過公開的測試程式時，也會留下同樣紀錄。	あなた自身やセキュリティ担当者が、修正の検証のために公開されているテストプログラムを実行した場合も、同じ記録が残ります。
+最近有 %d 次提權失敗的紀錄（pkexec %d、sudo %d、su %d）	最近、権限昇格の失敗の記録が %d 件あります（pkexec %d、sudo %d、su %d）
+有人（或某個程式）想用 sudo、su、pkexec 取得 root 但被拒絕："NOT in sudoers"、密碼錯誤、"Error executing command as another user"。偶爾打錯密碼很正常；短時間大量嘗試，是入侵後在試提權或猜密碼的樣子。	誰か（またはあるプログラム）が sudo、su、pkexec で root を取得しようとして拒否されました："NOT in sudoers"、パスワードの誤り、"Error executing command as another user" などです。たまにパスワードを打ち間違えるのは普通です。短時間に大量に試行している場合は、侵入後に権限昇格を試みているか、パスワードを推測している様子です。
+最密集：10 分鐘內 %d 次（%s ～ %s）	最も集中していた時間帯：10 分間に %d 回（%s ～ %s）
+看是誰、從哪裡：用日誌檢視器看那個時間前後有沒有陌生的 SSH 登入；你自己的帳號打錯密碼就不用處理。不認得的帳號大量失敗，請改密碼並檢查登入來源。	誰が、どこから行ったかを確認してください。ログビューアで、その時刻の前後に見覚えのない SSH ログインがないか調べます。あなた自身のアカウントでのパスワードの打ち間違いなら、対処は不要です。見覚えのないアカウントで大量に失敗している場合は、パスワードを変更し、ログイン元を確認してください。
+打錯密碼、腳本或自動化工具用錯帳號、一般使用者不小心執行 sudo，都會留下紀錄；次數少而且是你自己的帳號通常不是問題。	パスワードの打ち間違い、スクリプトや自動化ツールが間違ったアカウントを使った場合、一般ユーザーが誤って sudo を実行した場合も、記録が残ります。回数が少なく、あなた自身のアカウントなら、通常は問題ありません。
+5 分鐘內有 %d 次 sudo／su 提權成功的紀錄（短時間大量）	5 分以内に sudo/su による権限昇格の成功の記録が %d 件あります（短時間に大量）
+短時間大量以 root 執行指令，可能是自動化腳本、安裝程式，也可能是入侵者拿到殼層後在逐項探索與動手。	短時間に大量のコマンドが root で実行されている場合、自動化スクリプトやインストーラーの可能性もありますが、侵入者が shell を取得して順に調べながら操作している可能性もあります。
+確認那段時間你有沒有在跑自動化、安裝或維護腳本；沒有的話，用日誌檢視器看那些 sudo 指令的內容。	その時間帯に、自動化、インストール、メンテナンスのスクリプトを実行していたか確認してください。実行していなければ、ログビューアでそれらの sudo コマンドの内容を確認してください。
+套件安裝、Ansible 之類的自動化工具、桌面程式反覆呼叫 sudo，都會造成短時間大量成功紀錄。	パッケージのインストール、Ansible などの自動化ツール、デスクトッププログラムによる sudo の繰り返しの呼び出しでも、短時間に大量の成功記録が残ります。
+10 分鐘內有 %d 筆 AppArmor／SELinux／audit 拒絕紀錄（突增）	10 分以内に AppArmor/SELinux/audit の拒否記録が %d 件あります（急増）
+強制存取控制（AppArmor、SELinux）拒絕了大量操作：被限制的程式一直在做它不該做的事——可能是程式被利用後在試探系統，也可能只是設定檔過時。	強制アクセス制御（AppArmor、SELinux）が大量の操作を拒否しました。制限されたプログラムが、してはいけないことを繰り返しています。悪用されたプログラムがシステムを探っている可能性もありますが、単にプロファイルが古いだけかもしれません。
+看是哪個程式（上面的名稱）。如果是你剛裝或剛更新的軟體，多半是設定檔問題；如果是網路服務或不認得的程式，請保存日誌並檢查它的來源。	どのプログラムか確認してください（上に表示された名前）。インストールまたは更新したばかりのソフトウェアなら、多くはプロファイルの問題です。ネットワークサービスや見覚えのないプログラムなら、ログを保存して入手元を確認してください。
+snap／Flatpak 應用程式、剛升級的系統、第一次啟動新服務，常一口氣產生幾百筆拒絕紀錄。	snap/Flatpak アプリ、アップグレード直後のシステム、新しいサービスの初回起動では、数百件の拒否記録が一度に出ることがよくあります。
+日誌是空的，沒有可比對的紀錄（可能被清除，或剛開機、剛換新日誌）	ログが空で、照合できる記録がありません（消去された、または起動直後や新しいログに切り替わった直後の可能性があります）
+ASLR 狀態（/proc/sys/kernel/randomize_va_space 讀不到）	ASLR の状態（/proc/sys/kernel/randomize_va_space を読み取れません）
+位址空間隨機化（ASLR）被關閉	アドレス空間のランダム化（ASLR）が無効になっています
+位址空間隨機化（ASLR）只開了一部分（randomize_va_space = %d）	アドレス空間のランダム化（ASLR）が一部しか有効になっていません（randomize_va_space = %d）
+ASLR 讓每次執行的程式、函式庫、堆疊位址都不一樣，是擋 ROP 與緩衝區溢位利用的基本防線。關掉之後攻擊者能用固定位址，記憶體漏洞變得很好用；入侵後為了讓自己的利用程式穩定，有人會順手關掉它。	ASLR は、実行のたびにプログラム、ライブラリ、スタックのアドレスを変えるもので、ROP やバッファオーバーフローを使った攻撃を防ぐ基本的な防御です。無効にすると、攻撃者は固定アドレスを使え、メモリ脆弱性が悪用しやすくなります。侵入後に、自分のエクスプロイトを安定させるために無効にする人もいます。
+；開機參數有 norandmaps	。起動パラメーターに norandmaps があります
+把 kernel.randomize_va_space 設回 2（sysctl -w kernel.randomize_va_space=2，並檢查 /etc/sysctl.conf、/etc/sysctl.d、開機參數有沒有 norandmaps）；想一下是誰、什麼時候關掉的。	kernel.randomize_va_space を 2 に戻してください（sysctl -w kernel.randomize_va_space=2。/etc/sysctl.conf、/etc/sysctl.d、起動パラメーターに norandmaps がないかも確認してください）。誰がいつ無効にしたのかも調べてください。
+為了除錯或相容很舊的軟體（某些舊資料庫、嵌入式工具鏈），管理員可能刻意關閉；那種情形請改成只對單一程式用 setarch -R。	デバッグや非常に古いソフトウェア（一部の古いデータベース、組み込み向けツールチェーン）との互換性のために、管理者が意図的に無効にしている場合があります。その場合は、その 1 つのプログラムにだけ setarch -R を使う形に変更してください。
+coredump（/var/lib/systemd/coredump 需要管理員才讀得到）	coredump（/var/lib/systemd/coredump は管理者権限でないと読み取れません）
+有 %d 個特權程式或網路服務的 coredump（崩潰時留下的記憶體傾印）	特権プログラムまたはネットワークサービスの coredump（クラッシュ時に残るメモリダンプ）が %d 件あります
+sudo、su、pkexec、sshd、網頁伺服器這類特權或對外的程式崩潰並留下 coredump，是記憶體漏洞利用失敗時最典型的殘骸（Baron Samedit、PwnKit 的利用程式在不符合的版本上就會這樣）。coredump 裡可能含密碼與金鑰，請妥善保存、不要外傳。	sudo、su、pkexec、sshd、Web サーバーなどの特権プログラムや外部公開のプログラムがクラッシュして coredump を残すのは、メモリ脆弱性攻撃が失敗したときの最も典型的な痕跡です（Baron Samedit や PwnKit のエクスプロイトは、合わないバージョンではこのようになります）。coredump にはパスワードや鍵が含まれている可能性があるため、安全に保管し、外部に渡さないでください。
+用 coredumpctl info 看崩潰的指令列與時間，對照日誌檢視器同時間的登入；先別刪除，建立證據包保存。更新該程式到最新版。	coredumpctl info でクラッシュ時のコマンドラインと時刻を確認し、ログビューアで同じ時間帯のログインと照らし合わせてください。まだ削除せず、証拠パッケージを作成して保存してください。そのプログラムを最新版に更新してください。
+服務自身的 bug、記憶體不足或硬體問題也會讓特權服務崩潰；同一個服務只有一兩次、而且升級或重啟前後發生，多半是 bug。	サービス自体のバグ、メモリ不足、ハードウェアの問題でも、特権サービスはクラッシュします。同じサービスで 1～2 回だけ、しかもアップグレードや再起動の前後に起きたのなら、多くはバグです。
+rwx 記憶體區段（/proc 讀不到）	rwx メモリ領域（/proc を読み取れません）
+其他使用者的行程記憶體映射（rwx 區段）：需要管理員才讀得到	他のユーザーのプロセスのメモリマップ（rwx 領域）：読み取りには管理者権限が必要です
+堆疊可執行	スタックが実行可能
+堆積可執行	ヒープが実行可能
+memfd 可執行	memfd が実行可能
+匿名記憶體可執行	匿名メモリが実行可能
+檔案映射可寫可執行	ファイルマッピングが書き込み可能かつ実行可能
+有 %d 個行程的堆疊是「可寫又可執行」	%d 個のプロセスのスタックが「書き込み可能かつ実行可能」です
+現代程式的堆疊只能讀寫、不能執行（NX）。堆疊可執行代表攻擊者放進堆疊的程式碼（shellcode）可以直接跑；也可能是很舊或編譯時要求「可執行堆疊」的程式，或被人用 execstack 改過。	最近のプログラムでは、スタックは読み書きのみで実行はできません（NX）。スタックが実行可能ということは、攻撃者がスタックに置いたコード（shellcode）をそのまま実行できるということです。非常に古いプログラム、ビルド時に「実行可能スタック」が必要とされたプログラム、または execstack で変更されたものの可能性もあります。
+確認這個程式是你知道的（舊的商用軟體、嵌套函式的程式）。不認得、尤其是 root 或網路服務，請保存證據並檢查它的來源；用 readelf -lW 看它的 GNU_STACK 是不是 RWE。	このプログラムが把握しているもの（古い商用ソフト、ネストした関数を使うプログラム）か確認してください。見覚えがない場合、特に root やネットワークサービスなら、証拠を保存して入手元を確認してください。readelf -lW で、その GNU_STACK が RWE か調べられます。
+某些舊版專有程式、Wine、使用 GCC 嵌套函式的程式、部分 Java／Mono 的原生函式庫需要可執行堆疊。瀏覽器與 Java 的 JIT 屬於匿名記憶體，不是這一項。可在 ioc-allow.tsv 以「rwx<TAB>程式名」標為正常。	一部の古い独自プログラム、Wine、GCC のネストした関数を使うプログラム、一部の Java/Mono のネイティブライブラリは、実行可能スタックを必要とします。ブラウザーや Java の JIT は匿名メモリに当たり、この項目ではありません。ioc-allow.tsv に「rwx<TAB>プログラム名」と書いて正常としてマークできます。
+有 %d 個不在 JIT 白名單的行程，有可寫又可執行的記憶體區段	JIT 許可リストにない %d 個のプロセスに、書き込み可能かつ実行可能なメモリ領域があります
+正常程式把「寫入」與「執行」分開（W^X）。同一塊記憶體又能寫又能執行，是 JIT 編譯器（瀏覽器、Java、Node）的特徵，也是 shellcode 注入與無檔案惡意程式常見的做法。	通常のプログラムは「書き込み」と「実行」を分けています（W^X）。同じメモリが書き込み可能かつ実行可能なのは、JIT コンパイラー（ブラウザー、Java、Node）の特徴であり、shellcode の注入やファイルレスのマルウェアでもよく使われる手法です。
+看程式名稱與路徑：是你裝的軟體（遊戲、模擬器、腳本語言的 JIT）就可以用「標為正常」；不認得、在 /tmp 或家目錄隱藏資料夾的，保存證據並檢查。	プログラム名とパスを確認してください。あなたがインストールしたソフトウェア（ゲーム、エミュレーター、スクリプト言語の JIT）なら「正常としてマーク」できます。見覚えがない場合や、/tmp やホームフォルダーの隠しフォルダーにある場合は、証拠を保存して調べてください。
+瀏覽器、Java、Node、.NET、Wine、模擬器、部分腳本語言與繪圖驅動（LLVM 軟體算圖）都會有，這些在系統目錄的已列入白名單；沒列到的 JIT 軟體會出現在這裡，請標為正常。	ブラウザー、Java、Node、.NET、Wine、エミュレーター、一部のスクリプト言語、グラフィックスドライバー（LLVM のソフトウェアレンダリング）にはいずれもあります。システムフォルダーにあるものは許可リストに入っています。載っていない JIT ソフトウェアはここに表示されるので、正常としてマークしてください。
+有 %d 個行程有 rwx 記憶體，但是已知會用 JIT 的軟體（正常）	%d 個のプロセスに rwx メモリがありますが、JIT を使うことが知られているソフトウェアです（正常）
+瀏覽器、Java、Node 等程式在執行時產生機器碼，需要又能寫又能執行的記憶體，這是它們的正常行為；執行檔在系統目錄才算已知（放在 /tmp 或家目錄的同名程式不會被放過）。	ブラウザー、Java、Node などのプログラムは、実行時に機械語を生成するため、書き込み可能かつ実行可能なメモリが必要です。これは正常な動作です。実行ファイルがシステムフォルダーにある場合にのみ既知として扱われます（/tmp やホームフォルダーにある同名のプログラムは見逃されません）。
+這些是白名單內的正常情況。	これらは許可リストに載っている正常なケースです。
+，擁有者是一般使用者	、所有者は一般ユーザーです
+無法與套件比對	パッケージと照合できません
+有 %d 個 setuid／setgid 檔案，一般人也能改寫	一般ユーザーでも書き換えられる setuid/setgid ファイルが %d 個あります
+setuid 檔案執行時帶著擁有者（通常是 root）的權限。如果其他人也能寫入，任何人都能把它換成自己的程式，直接變 root。	setuid ファイルは、実行時に所有者（通常は root）の権限で動作します。他のユーザーも書き込めると、誰でも自分のプログラムに差し替えて、そのまま root になれます。
+立刻 chmod go-w 取消寫入權限，並用套件管理員重裝它（apt install --reinstall／dnf reinstall）；之後檢查是誰、何時改過（見證據與日誌）。	すぐに chmod go-w で書き込み権限を外し、パッケージマネージャーで再インストールしてください（apt install --reinstall/dnf reinstall）。そのあと、誰がいつ変更したかを調べてください（証拠とログを参照）。
+幾乎沒有正當情形；除非是你自己測試用的檔案。	正当な理由はほとんどありません。ただし、あなた自身がテスト用に作ったファイルなら別です。
+有 %d 個 setuid 檔案放在網頁、共用目錄或屬於一般使用者	Web フォルダーや共有フォルダーにある、または一般ユーザーが所有する setuid ファイルが %d 個あります
+正常的 setuid 程式只在系統目錄，而且屬於 root。放在網頁目錄、/srv、/mnt，或擁有者是一般使用者的，多半是入侵者留下的提權後門（例如把 shell 複製一份加上 setuid）。	通常の setuid プログラムはシステムフォルダーにのみあり、root が所有しています。Web フォルダー、/srv、/mnt にあるもの、または所有者が一般ユーザーのものは、多くの場合、侵入者が残した権限昇格のバックドアです（たとえば、shell をコピーして setuid を付けたもの）。
+不要執行它；用 ls -l 與 sha256sum 記錄後保存證據，再移除 setuid 位元（chmod u-s）。	実行しないでください。ls -l と sha256sum で記録して証拠として保管し、そのあと setuid ビットを外してください（chmod u-s）。
+極少數：你自己放在共用目錄的 setuid 工具；容器映像或掛載進來的外部磁碟（FAT 以外的 Linux 檔案系統）也可能帶 setuid 檔案。	ごくまれに、あなた自身が共有フォルダーに置いた setuid ツールの場合があります。コンテナーイメージやマウントされた外部ディスク（FAT 以外の Linux ファイルシステム）にも setuid ファイルが含まれることがあります。
+有 %d 個 setuid 檔案的內容跟套件記錄不一樣，而且最近被改過	内容がパッケージの記録と異なり、最近変更された setuid ファイルが %d 個あります
+sudo、su、passwd、mount 之類的 setuid 程式被換成別的內容，是最直接的提權後門：下次有人執行它就變 root。套件管理員記錄的雜湊與現在的檔案不符。	sudo、su、passwd、mount などの setuid プログラムが別の内容に差し替えられているのは、最も直接的な権限昇格のバックドアです。次にそれを実行した人が root になります。パッケージマネージャーが記録したハッシュが、現在のファイルと一致しません。
+別再執行這個檔案；保存證據（證據包），再用套件管理員重裝，並從乾淨環境檢查整台機器。	このファイルをこれ以上実行しないでください。証拠（証拠パッケージ）を保存し、パッケージマネージャーで再インストールして、クリーンな環境からマシン全体を調べてください。
+你自己用 dpkg-divert 或手動編譯、替換過這個程式時會如此；套件更新中途被打斷也可能暫時不符。	dpkg-divert を使った場合や、このプログラムを手動でコンパイルまたは差し替えた場合は、このようになります。パッケージの更新が途中で中断された場合も、一時的に一致しなくなることがあります。
+最近 %d 天內新增或被改過的 setuid／setgid 檔案有 %d 個，而且沒辦法確認是套件裝的	最近 %d 日以内に追加または変更された setuid/setgid ファイルが %d 個あり、パッケージによるインストールと確認できません
+setuid 程式不屬於任何套件、又是最近才出現或修改，是提權後門的典型樣子。新增的 setuid 檔案是入侵後留下「隨時可以變 root」的常見手法。	どのパッケージにも属さず、最近現れた、または変更された setuid プログラムは、権限昇格のバックドアの典型的な形です。setuid ファイルの追加は、侵入後に「いつでも root になれる」状態を残す一般的な手口です。
+確認你有沒有自己裝過軟體（手動編譯、.run 安裝檔）；不是的話不要執行它，保存證據，並看同時間的登入與 sudo 紀錄。	自分でソフトウェアをインストールしたか（手動コンパイル、.run インストーラー）を確認してください。違う場合は実行せず、証拠を保存して、同じ時間帯のログインと sudo の記録を確認してください。
+手動安裝的軟體（Steam、Chrome 沙箱、VirtualBox 的 .run 安裝檔）會自帶 setuid 檔案；那種情形標為正常即可。	手動でインストールしたソフトウェア（Steam、Chrome サンドボックス、VirtualBox の .run インストーラー）は、独自の setuid ファイルを持ちます。その場合は正常としてマークするだけで問題ありません。
+（套件提供，但這類程式不該帶 capability）	（パッケージが提供していますが、この種のプログラムに capability は付けないはずです）
+（不屬於任何套件）	（どのパッケージにも属していません）
+使用者可寫的位置有 %d 個檔案帶著危險的 capability（cap_setuid、cap_sys_admin…）	ユーザーが書き込める場所に、危険な capability（cap_setuid、cap_sys_admin…）を持つファイルが %d 個あります
+檔案 capability 跟 setuid 一樣，會讓程式執行時帶著特權（例如 cap_setuid 可以直接變成 root）。放在 /tmp、家目錄、網頁目錄的檔案帶這種能力，幾乎一定是提權後門。	ファイル capability は setuid と同様に、プログラムを特権付きで動かします（たとえば cap_setuid は、そのまま root になれます）。/tmp、ホームフォルダー、Web フォルダーにあるファイルにこの権限が付いている場合は、ほぼ確実に権限昇格のバックドアです。
+不要執行它。用 getcap 確認，保存證據，再用 setcap -r 移除（建議先建立證據包）。	実行しないでください。getcap で確認し、証拠を保存してから setcap -r で削除してください（先に証拠パッケージを作成することをお勧めします）。
+你自己為了開發（例如讓自己編譯的程式綁定 80 埠，那是 cap_net_bind_service，不在這一項）而設的特權工具；請確認它是你自己放的。	開発のためにあなた自身が設定した特権ツールです（たとえば、自分でコンパイルしたプログラムを 80 番ポートにバインドさせる場合は cap_net_bind_service で、この項目には含まれません）。あなた自身が置いたものか確認してください。
+有 %d 個系統檔案帶著危險的 capability，不是套件正常提供的	パッケージが通常提供しない危険な capability を持つシステムファイルが %d 個あります
+capability 是 root 權限的零件：cap_setuid 可以變成任何使用者、cap_dac_override 可以讀寫任何檔案、cap_sys_admin 幾乎等於 root。直譯器（python、perl、vim…）被設上這些，任何人都能用它直接提權；這是常見的持久化與提權手法。	capability は root 権限の部品です。cap_setuid はどのユーザーにもなれ、cap_dac_override はあらゆるファイルを読み書きでき、cap_sys_admin はほぼ root と同等です。インタープリター（python、perl、vim…）にこれらが付いていると、誰でもそれを使って直接権限を昇格できます。これは、永続化と権限昇格によく使われる手口です。
+確認是你或廠商刻意設的；不認得就用 getcap -r 看來源，保存證據後以 setcap -r 移除。	あなたまたはベンダーが意図的に設定したものか確認してください。見覚えがなければ getcap -r で出どころを調べ、証拠を保存してから setcap -r で削除してください。
+手動安裝的專有軟體（防毒、備份代理、網路工具）常需要自己的 capability；請確認後標為正常。	手動でインストールした独自のソフトウェア（ウイルス対策、バックアップエージェント、ネットワークツール）は、独自の capability を必要とすることがよくあります。確認したうえで正常としてマークしてください。
+有 %d 個套件提供的檔案帶著 capability（正常）	パッケージが提供するファイルのうち、capability を持つものが %d 個あります（正常）
+newuidmap、newgidmap 這類由套件提供、需要特權的工具，會帶 cap_setuid／cap_setgid；這是設計如此。	newuidmap、newgidmap のように、パッケージが提供し、特権を必要とするツールには、cap_setuid/cap_setgid が付いています。これは設計どおりです。
+套件提供的 capability 屬於正常設定。	パッケージが提供する capability は、正常な設定です。
+/proc/<pid> 被蓋住的偵測（讀不到 mountinfo）	/proc/<pid> が覆われていないかの検出（mountinfo を読み取れません）
+有 %d 個行程目錄（/proc/<pid>）被別的掛載蓋住：行程被刻意藏起來	%d 個のプロセスのディレクトリ（/proc/<pid>）が別のマウントで覆われています：プロセスが意図的に隠されています
+把一個空目錄用 mount --bind 蓋在 /proc/<pid> 上，ps、top 與 /proc 就看不到那個行程了。這是 rootkit 與挖礦木馬最常用的「簡單隱藏行程」手法；正常系統不會有人這樣做（容器引擎的遮罩在容器自己的命名空間內，不會出現在主機）。	空のディレクトリを mount --bind で /proc/<pid> に重ねると、ps、top、/proc からそのプロセスが見えなくなります。これは rootkit やマイニング型マルウェアが最もよく使う「簡単なプロセス隠し」の手口です。正常なシステムではこのようなことは行われません（コンテナーエンジンのマスクはコンテナー自身の名前空間内にあり、ホストには現れません）。
+先保存證據（不要 umount，會讓對方察覺）；從乾淨的外部環境檢查這台機器，並檢查 /etc/rc.local、systemd 單元有沒有負責掛載它的項目。	まず証拠を保存してください（umount はしないでください。相手に気づかれます）。クリーンな外部環境からこのマシンを調べ、/etc/rc.local や systemd ユニットに、そのマウントを担当するものがないか確認してください。
+沙箱工具（某些 Flatpak、Bubblewrap、lxcfs 的設定）會在自己的命名空間覆蓋 /proc/<pid>，但那不會出現在主機的 mountinfo；在容器裡面執行本檢查時才可能看到。	サンドボックスツール（一部の Flatpak、Bubblewrap、lxcfs の設定）は、自身の名前空間内で /proc/<pid> を覆いますが、それはホストの mountinfo には現れません。コンテナーの中でこのチェックを実行した場合にのみ見えることがあります。
+使用者家目錄裡有 %d 個登入啟動檔屬於 root	ユーザーのホームフォルダー内に、root が所有するログイン時の起動ファイルが %d 個あります
+使用者每次登入都會執行 .bashrc、.profile、autostart；這些檔案屬於 root，代表是用 root 身分放進去或改過的——入侵者拿到 root 後常這樣替使用者「植入」登入時執行的指令。使用者自己通常改得動，所以這項只是線索。	ユーザーはログインのたびに .bashrc、.profile、autostart を実行します。これらのファイルを root が所有しているのは、root として置かれたか変更されたということです。侵入者は root を取得したあと、このようにしてユーザーのログイン時に実行されるコマンドを「仕込む」ことがよくあります。ユーザー自身も通常は変更できるため、この項目はあくまで手がかりです。
+看一下內容（intr.shellrc 那一項會抓可疑指令）；確認是你用 sudo 編輯過的，再用 chown 還給使用者。	内容を確認してください（intr.shellrc の項目が不審なコマンドを検出します）。あなたが sudo で編集したものと確認できたら、chown でユーザーに戻してください。
+用 sudo 編輯器、sudo cp、sudo tee 改使用者設定檔，是最常見的原因，毫無惡意。	sudo のエディターや sudo cp、sudo tee でユーザーの設定ファイルを変更するのが最も多い原因で、悪意はまったくありません。
+任何人可寫	誰でも書き込み可能
+其他人可讀或群組可寫	他のユーザーが読み取り可能、またはグループが書き込み可能
+有 %d 個帳號或授權設定檔的權限太寬鬆	アカウントまたは認可の設定ファイルのうち、権限が緩すぎるものが %d 個あります
+passwd、shadow、sudoers 決定誰能登入、誰是 root。一般人能改寫就能新增 root 帳號或給自己 sudo；shadow 被其他人讀到，密碼雜湊就能被離線破解。入侵者常把這些檔案改寬鬆，方便日後再進來。	passwd、shadow、sudoers は、誰がログインでき、誰が root になるかを決めます。一般ユーザーが書き込めると、root アカウントを追加したり、自分に sudo を与えたりできます。shadow が他のユーザーに読み取られると、パスワードハッシュをオフラインで解読できます。侵入者は、あとで再び入りやすくするために、これらのファイルの権限を緩めることがよくあります。
+改回標準權限：passwd／group 644、shadow／gshadow 640（或 600）、sudoers 與 sudoers.d 內的檔案 440；並檢查檔案內容有沒有被動過。	標準の権限に戻してください：passwd/group は 644、shadow/gshadow は 640（または 600）、sudoers と sudoers.d 内のファイルは 440。ファイルの内容が改ざんされていないかも確認してください。
+某些容器映像或舊系統的 shadow 群組設定為 640 屬群組 shadow，這是正常的（本項只在其他人可讀或群組可寫時才報）。	一部のコンテナーイメージや古いシステムでは、shadow をグループ shadow の所有で 640 に設定しており、これは正常です（この項目は、他のユーザーが読み取れる場合、またはグループが書き込める場合にのみ報告されます）。
+任何人或群組可寫	誰でも、またはグループが書き込み可能
+擁有者是一般使用者	所有者は一般ユーザー
+所在資料夾任何人可寫	所在フォルダーを誰でも書き込み可能
+被這裡執行：	実行元：
+單元檔任何人可寫	ユニットファイルを誰でも書き込み可能
+有 %d 個由 root 執行的程式或腳本，一般人也改得動	root が実行するプログラムまたはスクリプトのうち、一般ユーザーでも変更できるものが %d 個あります
+systemd 服務、cron、開機腳本都是以 root 執行的。如果它們執行的檔案（或所在資料夾）一般使用者能改，任何人把內容換成自己的指令，下次服務重啟或排程時間到，就以 root 執行——這是最常見的本機提權之一。	systemd のサービス、cron、起動スクリプトは、すべて root で実行されます。それらが実行するファイル（または所在フォルダー）を一般ユーザーが変更できると、誰でも内容を自分のコマンドに差し替えられ、次にサービスが再起動したりスケジュールの時刻が来たりしたときに、root として実行されます。これは、最もよくあるローカル権限昇格の 1 つです。
+把檔案與所在資料夾改成 root 擁有、其他人不可寫（chown root:root、chmod go-w）；再看內容有沒有被動過。	ファイルと所在フォルダーを root の所有にし、他のユーザーが書き込めないようにしてください（chown root:root、chmod go-w）。そのあと、内容が改ざんされていないか確認してください。
+開發機上把服務指到自己專案資料夾的 ExecStart，會被標出來；正式環境不建議這樣做，改成 root 擁有的安裝目錄。	開発マシンで、サービスの ExecStart を自分のプロジェクトフォルダーに向けていると、検出されます。本番環境ではお勧めできません。root が所有するインストール先フォルダーに変更してください。
+有 %d 項「被攻擊證據」的檢查沒辦法做（沒有權限或沒有資料來源）	「攻撃の証拠」のチェックのうち %d 項目を実行できませんでした（権限がない、またはデータソースがありません）
+「沒辦法檢查」不等於「正常」：沒有看到跡象，是因為根本沒有看。請把下面這些補上（通常是用管理員身分再檢查一次，或開啟對應的日誌）。	「チェックできない」は「正常」と同じではありません。兆候が見つからなかったのは、そもそも確認していないからです。以下を補ってください（通常は、管理者としてもう一度チェックするか、対応するログを有効にします）。
+按「以管理員身分檢查」再跑一次；若系統沒有 journald、auditd 或 rsyslog，這幾項本來就查不到。	「管理者としてチェック」を押してもう一度実行してください。システムに journald、auditd、rsyslog がない場合、これらの項目はもともと調べられません。
+極簡系統、容器、沒有安裝 auditd 的系統，本來就沒有這些資料；這不是問題，只是檢查範圍的說明。	最小構成のシステム、コンテナー、auditd をインストールしていないシステムには、もともとこれらのデータがありません。これは問題ではなく、チェックの対象範囲の説明です。
+部分「被攻擊證據」檢查需要管理員權限或沒有資料來源，見「無法檢查」那一項	「攻撃の証拠」のチェックの一部は、管理者権限が必要か、データソースがありません。「チェックできない」の項目を参照してください
+寫入時複製（copy-on-write）競爭條件：一般使用者可改寫唯讀檔案，直接提權	コピーオンライト（copy-on-write）の競合状態：一般ユーザーが読み取り専用ファイルを書き換えられ、そのまま権限を昇格できます
+ptrace 的 PTRACE_TRACEME 處理錯誤，一般使用者可提權成 root	ptrace の PTRACE_TRACEME の処理の誤りにより、一般ユーザーが root に権限を昇格できます
+netfilter 的 xt_compat 堆積越界寫入，可提權（需要可用 user namespace）	netfilter の xt_compat のヒープ領域外書き込みにより、権限を昇格できます（user namespace が使える必要があります）
+legacy_parse_param 整數溢位，可在 user namespace 內提權	legacy_parse_param の整数オーバーフローにより、user namespace 内で権限を昇格できます
+pipe 緩衝區旗標未初始化：一般使用者可覆寫唯讀檔案（/etc/passwd、setuid 程式），直接提權	pipe バッファーのフラグが初期化されていません：一般ユーザーが読み取り専用ファイル（/etc/passwd、setuid プログラム）を上書きして、そのまま権限を昇格できます
+OverlayFS 複製 setuid 檔案時權限檢查不足，可提權	OverlayFS が setuid ファイルをコピーする際の権限チェックが不十分で、権限を昇格できます
+nf_tables 的 anonymous set 處理 use-after-free，可提權	nf_tables の anonymous set の処理における use-after-free により、権限を昇格できます
+nf_tables 的 verdict 處理 use-after-free，公開利用程式成功率很高，可提權成 root	nf_tables の verdict の処理における use-after-free です。公開されているエクスプロイトの成功率が非常に高く、root に権限を昇格できます
+sudoedit 的堆積緩衝區溢位：任何本機使用者不需密碼就能變 root	sudoedit のヒープバッファーオーバーフロー：ローカルユーザーなら誰でも、パスワードなしで root になれます
+sudo 的 -R／--chroot 選項會從使用者可控的目錄載入 nsswitch.conf：任何本機使用者可變 root	sudo の -R/--chroot オプションが、ユーザーが制御できるフォルダーから nsswitch.conf を読み込みます：ローカルユーザーなら誰でも root になれます
+pkexec 的參數處理越界：任何本機使用者不需密碼就能變 root（2009 年起的版本都受影響）	pkexec の引数処理の範囲外アクセス：ローカルユーザーなら誰でも、パスワードなしで root になれます（2009 年以降のバージョンがすべて影響を受けます）
+polkit 在特定時機中斷 D-Bus 請求，可繞過驗證建立管理員帳號	polkit が特定のタイミングで D-Bus リクエストを中断し、認証を回避して管理者アカウントを作成できます
+動態連結器處理 GLIBC_TUNABLES 環境變數的緩衝區溢位：任何本機使用者可變 root	動的リンカーが GLIBC_TUNABLES 環境変数を処理する際のバッファーオーバーフロー：ローカルユーザーなら誰でも root になれます
+沒有套件資料庫可查版本	バージョンを調べられるパッケージデータベースがありません
+變更紀錄沒有提到修補	変更履歴に修正への言及がありません
+看不到變更紀錄，無法判斷	変更履歴を確認できないため、判断できません
+（發行版核心，修補層級由變更紀錄決定）	（ディストリビューションのカーネル。修正レベルは変更履歴で決まります）
+核心版本號看不懂，沒辦法對照	カーネルのバージョン番号を解釈できないため、照合できません
+有 %d 個已知的本機提權漏洞，軟體版本在受影響範圍（僅供參考）	既知のローカル権限昇格の脆弱性のうち %d 件で、ソフトウェアのバージョンが影響範囲に入っています（参考情報）
+這些漏洞有公開的利用程式：任何能在這台機器執行程式的人（含被入侵的網站帳號）都能變成 root。版本落在範圍內，而套件變更紀錄沒有提到修補——很可能還沒更新。這只是版本對照，發行版有時用別的方式修補，請以發行版安全公告為準。	これらの脆弱性には公開されているエクスプロイトがあり、このマシンでプログラムを実行できる人なら誰でも（侵害された Web サイトのアカウントを含む）root になれます。バージョンが範囲内にあり、パッケージの変更履歴にも修正への言及がないため、まだ更新されていない可能性が高いです。これはバージョンの照合にすぎません。ディストリビューションが別の方法で修正している場合もあるため、ディストリビューションのセキュリティ勧告を優先してください。
+立刻更新套件（apt update && apt upgrade／dnf upgrade）；再到發行版的安全公告（USN、DSA、RHSA）查那個 CVE 編號確認已修補。更新之前，這台機器上的所有本機帳號都視為有提權風險。	すぐにパッケージを更新してください（apt update && apt upgrade/dnf upgrade）。そのあと、ディストリビューションのセキュリティ勧告（USN、DSA、RHSA）でその CVE 番号を調べ、修正済みと確認してください。更新するまでは、このマシンのすべてのローカルアカウントに権限昇格のリスクがあるものとして扱ってください。
+發行版把修補回補進舊版本號，變更紀錄也可能寫得不含 CVE 編號（常見於自行編譯、第三方來源、舊的長期支援版本）；已用發行版公告確認修補的，可標為正常。	ディストリビューションが古いバージョン番号に修正を取り込んでいる場合があり、変更履歴にも CVE 番号が書かれていないことがあります（自分でビルドした場合、サードパーティの提供元、古い長期サポート版でよくあります）。ディストリビューションの勧告で修正を確認済みなら、正常としてマークできます。
+核心版本落在 %d 個已知本機提權漏洞的受影響範圍（僅供參考）	カーネルのバージョンが、既知のローカル権限昇格の脆弱性 %d 件の影響範囲に入っています（参考情報）
+這些核心漏洞有公開的利用程式，一般使用者可以直接提權成 root（Dirty COW、Dirty Pipe、nf_tables…）。這是用核心版本號對內建表格判斷的，不是實際測試；發行版常把修補回補到舊版本號。	これらのカーネルの脆弱性には公開されているエクスプロイトがあり、一般ユーザーがそのまま root に権限を昇格できます（Dirty COW、Dirty Pipe、nf_tables…）。これはカーネルのバージョン番号を内蔵の表と照合して判断したもので、実際にテストしたものではありません。ディストリビューションは古いバージョン番号に修正を取り込むことがよくあります。
+更新核心並重新開機（apt upgrade／dnf upgrade）。暫時降低風險：關閉非特權使用者命名空間（kernel.unprivileged_userns_clone=0 或 user.max_user_namespaces=0），可擋掉一部分 nf_tables／netfilter 類漏洞。	カーネルを更新して再起動してください（apt upgrade/dnf upgrade）。一時的にリスクを下げるには、特権のないユーザー名前空間を無効にします（kernel.unprivileged_userns_clone=0 または user.max_user_namespaces=0）。nf_tables/netfilter 系の脆弱性の一部を防げます。
+用的是發行版核心而版本號看起來舊，通常已經回補修補；請用發行版的安全公告確認。	ディストリビューションのカーネルを使っていてバージョンが古く見える場合は、通常すでに修正が取り込まれています。ディストリビューションのセキュリティ勧告で確認してください。
+核心版本在範圍內，但無法由版本號判斷（發行版會回補修補、穩定分支的修補版不在表裡）	カーネルのバージョンは範囲内ですが、バージョン番号からは判断できません（ディストリビューションは修正を取り込みます。安定ブランチの修正版は表にありません）
+有 %d 個已知本機提權漏洞「無法判斷」有沒有暴露	既知のローカル権限昇格の脆弱性のうち %d 件は、影響を受けているかどうかを「判断できません」
+版本落在範圍內，或沒有套件資料庫可以查版本，也看不到變更紀錄來確認是否已回補。不能說安全，也不能說有問題。	バージョンが範囲内にあるか、バージョンを調べるパッケージデータベースがなく、変更履歴でも修正が取り込まれたか確認できません。安全とも、問題があるとも言えません。
+用發行版的安全公告網頁，以 CVE 編號查你的版本；或直接把套件與核心更新到最新。	ディストリビューションのセキュリティ勧告のウェブサイトで、CVE 番号を使ってお使いのバージョンを調べてください。または、パッケージとカーネルを最新に更新してください。
+Ubuntu、RHEL 系的核心版本號不含真正的修補層級，所以一定會有這一項，不代表有問題。	Ubuntu と RHEL 系のカーネルのバージョン番号には、実際の修正レベルが含まれていません。そのため、この項目は必ず表示されますが、問題があるという意味ではありません。
+提權相關軟體的版本（參考）	権限昇格に関連するソフトウェアのバージョン（参考）
+sudo、polkit（pkexec）、glibc 與核心是本機提權漏洞最常出現的地方；列出版本，方便對照發行版的安全公告。	sudo、polkit（pkexec）、glibc、カーネルは、ローカル権限昇格の脆弱性が最も多く見つかる場所です。ディストリビューションのセキュリティ勧告と照らし合わせやすいよう、バージョンを一覧表示します。
+資訊項目，不是問題。	情報項目であり、問題ではありません。
+# 0.43 處置與自動防護
+# 其他語言：暫以英文代替（待機器翻譯／母語者校對；英文的原文就是下面這一份）
+自動防護（選用、預設關閉）：暴力登入來源暫時封鎖、高風險偵測只通知；開啟與關閉都要確認，非互動環境一定要加 --yes	Auto protection (optional, off by default): temporarily block brute-force login sources and only notify about high-risk detections; enabling and disabling both need confirmation, and non-interactive use must add --yes
+唯讀：入侵檢查的哪些發現可以處置、證據代碼與可處置的對象	Read-only: which intrusion-check findings can be responded to, their evidence codes and the objects that can be acted on
+唯讀：預覽處置會動到什麼、可能的副作用、如何還原	Read-only: preview what a response would touch, its possible side effects and how to undo it
+處置（終止行程、隔離檔案、拿掉 setuid／capability、停用自動啟動項目、鎖定帳號、移除可疑金鑰、暫時封鎖 IP；需要管理員；非互動環境一定要加 --yes）。--respond-undo 記錄代碼 還原，--respond-list 看紀錄	Respond (terminate a process, quarantine a file, remove setuid/capability, disable an autostart item, lock an account, remove a suspicious key, temporarily block an IP; needs administrator; non-interactive use must add --yes). --respond-undo record-code restores, --respond-list shows the records
+已取消（沒有取得管理員權限），沒有做任何事。	Cancelled (administrator permission was not obtained); nothing was done.
+沒有處置：\n	Not carried out:\n
+可以在「處置」頁的「處置紀錄」按「還原」改回來。	You can undo this with "Restore" in the "Response records" on the "Respond" page.
+管理員那一份沒有回應，沒有確認結果；請到「處置」頁看處置紀錄。	The administrator part did not respond, so the result is unconfirmed; check the response records on the "Respond" page.
+確認視窗逾時，沒有做任何事	The confirmation window timed out; nothing was done
+還原：%s	Restore: %s
+要還原的處置：%s\n對象：%s\n記錄代碼：%s\n%s	Response to restore: %s\nObject: %s\nRecord code: %s\n%s
+這個 IP 會恢復可以連線。	This IP will be able to connect again.
+會照備份把檔案、權限、帳號或服務改回處置之前的樣子；處置之後你自己改過的地方不會被蓋掉（遇到就停下來告訴你）。	The files, permissions, account or service are put back the way they were before the response from the backup; anything you changed yourself afterwards is not overwritten (it stops and tells you).
+還原也會寫進稽核日誌。	Restoring is also written to the audit log.
+開啟自動防護	Turn on auto protection
+開啟之後，系統每隔幾分鐘會自動做兩件事（以管理員身分、由 systemd 計時器執行）：\n1. 暴力登入防護：同一個來源在 %d 秒內登入 SSH 失敗 %d 次，就用既有的 Pomelo 防火牆暫時封鎖這個 IP %d 秒，到期自動解除。永遠不封私有網段、你加入白名單的位址，以及現在連線進來的來源。\n2. 高風險偵測只通知：發現高風險的入侵跡象時只發通知，不會自動終止行程、隔離檔案或鎖定帳號（那些都要你自己按按鈕確認）。	Once on, every few minutes the system automatically does two things (as administrator, run by a systemd timer):\n1. Brute-force protection: if, within %d seconds, one source fails SSH login %d times, it is temporarily blocked for %d seconds with the existing Pomelo firewall, and released automatically when time is up. Private networks, addresses you whitelisted and sources currently connected are never blocked.\n2. High-risk detections only notify: when high-risk signs of intrusion are found you only get a notification; no process is terminated, file quarantined or account locked automatically (you must press those buttons and confirm yourself).
+風險：如果有人偽造你的來源位址連續送出失敗登入，你的位址可能被暫時封鎖（所以請把你常用的位址加進白名單：pomelo-doctor --respond enable --allow 位址）。封鎖有時限，不會永久。	Risk: if someone spoofs your source address and sends repeated failed logins, your address may be blocked temporarily (so add the addresses you normally use to the whitelist: pomelo-doctor --respond enable --allow address). Blocks have a time limit and are never permanent.
+隨時可以在這一頁按「全部關閉」；被封鎖的 IP 也可以在處置紀錄按「還原」解除。每次動作都會寫進稽核日誌，稽核日誌不能被關閉。	You can press "Turn everything off" on this page at any time; a blocked IP can also be released with "Restore" in the response records. Every action is written to the audit log, which cannot be disabled.
+關閉自動防護	Turn off auto protection
+停止自動防護的計時器並把設定改成全部關閉。已經封鎖的 IP 會照原定時間到期解除（也可以在處置紀錄按「還原」提早解除）。	Stops the auto protection timer and sets the configuration to everything off. IPs already blocked are released when their time is up (or earlier with "Restore" in the response records).
+關閉之後不會再自動封鎖暴力登入的來源，也不會再發自動防護的通知。	After turning off, brute-force sources are no longer blocked automatically and no auto-protection notifications are sent.
+可以隨時再開啟。	You can turn it on again at any time.
+%d 秒內沒按會自動取消	Cancels automatically if you do not press within %d seconds
+結果	Result
+執行中…	Running…
+這一項現在不能處置	This item cannot be responded to right now
+等待管理員密碼與執行結果…（關掉密碼視窗＝取消，不會做任何事）	Waiting for the administrator password and the result… (closing the password window = cancel; nothing is done)
+可能的副作用	Possible side effects
+如何還原	How to undo
+確定處置	Confirm response
+確定還原	Confirm restore
+確定開啟	Confirm turn on
+確定關閉	Confirm turn off
+處置（先預覽，你確認後才執行；大多可以還原）	Respond (preview first; runs only after you confirm; most can be undone)
+處置紀錄與還原	Response records and restore
+在入侵檢查的卡片上按「處置」做過的事都在這裡；大多可以一鍵還原。稽核日誌 /var/lib/pomelo/respond/audit.log 不能被關閉。	Everything done with "Respond" on an intrusion-check card is listed here; most can be undone in one click. The audit log /var/lib/pomelo/respond/audit.log cannot be disabled.
+還沒有處置過任何項目。	Nothing has been responded to yet.
+已處置	Responded
+已到期解除	Expired and released
+自動防護（選用，預設關閉）	Auto protection (optional, off by default)
+目前：已開啟（暴力登入暫時封鎖：%s；高風險只通知：%s；連續失敗 %d 次、%d 秒內、封鎖 %d 秒）	Now: on (brute-force temporary block: %s; high-risk notify only: %s; %d failures within %d seconds, blocked for %d seconds)
+開	On
+關	Off
+目前：關閉。	Now: off.
+開啟後，系統會自動暫時封鎖暴力登入 SSH 的來源（到期自動解除，不封私有網段、白名單與現在連線的來源），並在發現高風險跡象時通知你。它不會自動終止行程、隔離檔案或鎖定帳號。	When on, the system temporarily blocks sources that brute-force SSH (released automatically; private networks, the whitelist and currently connected sources are never blocked) and notifies you when high-risk signs are found. It never terminates processes, quarantines files or locks accounts by itself.
+全部關閉…	Turn everything off…
+在現在的檢查結果裡找不到這筆證據（它可能已經消失或改變），沒有做任何事。請重新檢查後再處置	This evidence cannot be found in the current check result (it may have disappeared or changed); nothing was done. Run the check again and then respond
+稽核日誌寫不進去，所以不改設定（稽核日誌不能被關閉）	The audit log cannot be written, so the settings are not changed (the audit log cannot be disabled)
+自動防護已開啟	Auto protection is on
+自動防護已全部關閉	Auto protection is now fully off
+失敗次數要在 2～100	The failure count must be between 2 and 100
+計算時間要在 1 分鐘到 24 小時	The counting window must be between 1 minute and 24 hours
+封鎖時間要在 1 分鐘到 30 天	The block time must be between 1 minute and 30 days
+白名單太長	The whitelist is too long
+白名單裡的「%.40s」不是合法的 IP 或 CIDR	"%.40s" in the whitelist is not a valid IP or CIDR
+入侵檢查：發現高風險的被攻擊證據	Intrusion check: high-risk evidence of an attack found
+非互動環境：處置、還原與自動防護的設定需要你明確同意，請加上 --yes（確認你已經看過上面要做的事）。沒有做任何事。	Non-interactive environment: responses, restores and auto-protection settings need your explicit consent; add --yes (confirming you have read what is about to be done above). Nothing was done.
+管理員那一份沒有取得（沒有授權或取消）；只用一般權限的結果。	The administrator part was not obtained (not authorized or cancelled); using only the ordinary-permission result.
+目前沒有可以處置的發現（沒有發現已知跡象，或是需要用 --admin 才看得到）。	There are no findings to respond to right now (no known signs were found, or --admin is needed to see them).
+預覽：pomelo-doctor --respond-plan 動作 代碼；執行：pomelo-doctor --respond-do 動作 代碼 [--obj 對象]（需要管理員密碼與確認）。	Preview: pomelo-doctor --respond-plan action code; run: pomelo-doctor --respond-do action code [--obj object] (needs the administrator password and confirmation).
+會做什麼：	What it will do:
+如何還原：	How to undo:
+這是強制結束：行程沒有機會清理。請確定一般終止（SIGTERM）沒有效果才這樣做。	This is a forced kill: the process gets no chance to clean up. Only do this if the normal termination (SIGTERM) had no effect.
+用法：pomelo-doctor --respond-plan|--respond-do 動作 證據代碼 [--obj 對象] [--deep] [--ttl 秒] [--yes]（動作：kill kill9 quarantine unsuid nocap disable lock remkey blockip）	Usage: pomelo-doctor --respond-plan|--respond-do action evidence-code [--obj object] [--deep] [--ttl seconds] [--yes] (actions: kill kill9 quarantine unsuid nocap disable lock remkey blockip)
+在現在的檢查結果裡找不到這筆證據（可能需要 --deep 或 --admin，或它已經消失）。沒有做任何事。	This evidence cannot be found in the current check result (--deep or --admin may be needed, or it has disappeared). Nothing was done.
+不能處置：	Cannot respond:
+用法：pomelo-doctor --respond-undo 記錄代碼 [--yes]（代碼用 --respond-list 查）	Usage: pomelo-doctor --respond-undo record-code [--yes] (look the code up with --respond-list)
+找不到這筆處置記錄	This response record was not found
+要還原這筆處置：%s　%s　對象：%s\n	Restore this response: %s  %s  object: %s\n
+還沒有處置記錄。	There are no response records yet.
+將寫入 %s 並啟用 systemd 計時器 pomelo-doctor-respond-auto.timer（每 2 分鐘醒來一次，做完就結束，沒有常駐行程）：\n  ・暴力登入來源暫時封鎖：%s（SSH 在 %d 分鐘內失敗 %d 次 → 用 Pomelo 防火牆封鎖該來源 %d 分鐘，到期自動解除）\n      永不封鎖：私有網段與保留位址、你的白名單（%s）、目前連進來的來源與已登入工作階段的來源。一次最多封鎖 20 個來源。\n  ・高風險偵測只通知：%s（入侵檢查發現高風險的 intr.ioc.* 證據時只發通知，不自動終止行程、不自動隔離、不自動鎖帳號，由你決定）\n每一次動作都寫入稽核日誌 /var/lib/pomelo/respond/audit.log（無法關閉；寫不進去就不動作）。隨時可用 pomelo-doctor --respond disable 一鍵關閉，已封鎖的來源到期自動移除。\n	This will write %s and enable the systemd timer pomelo-doctor-respond-auto.timer (it wakes up every 2 minutes, finishes and exits; no resident process):\n  - Brute-force source temporary block: %s (within %d minutes SSH fails %d times -> the source is blocked for %d minutes with the Pomelo firewall, released automatically when time is up)\n      Never blocked: private and reserved addresses, your whitelist (%s), sources currently connected and sources of logged-in sessions. At most 20 sources are blocked at a time.\n  - High-risk detections notify only: %s (when the intrusion check finds high-risk intr.ioc.* evidence it only sends a notification; it does not terminate, quarantine or lock accounts automatically, you decide)\nEvery action is written to the audit log /var/lib/pomelo/respond/audit.log (it cannot be disabled; if it cannot be written nothing is done). You can switch it off in one step with pomelo-doctor --respond disable at any time; blocked sources are removed automatically when they expire.\n
+自動防護：已開啟	Auto protection: on
+自動防護：關閉（預設）	Auto protection: off (default)
+暴力登入來源暫時封鎖	Brute-force source temporary block
+高風險偵測只通知	High-risk detections notify only
+白名單	Whitelist
+目前有效的 IP 封鎖	IP blocks currently in effect
+兩項都關掉等於沒有開啟；要關閉請用 --respond disable	Turning both off is the same as not enabling; to turn it off use --respond disable
+自動防護已開啟。	Auto protection is on.
+沒有成功。	It did not succeed.
+將關閉自動防護：停止計時器、把設定檔改成全部關閉。已經封鎖的來源會在到期時自動移除（或在處置記錄裡一鍵解除）；稽核日誌與處置記錄保留。	This will turn off auto protection: stop the timer and set the configuration to everything off. Sources already blocked are removed automatically when they expire (or released in one step in the response records); the audit log and response records are kept.
+自動防護已關閉。	Auto protection is off.
+用法：pomelo-doctor --respond status|enable|disable [--no-ban] [--no-notify] [--ban-fail 次數] [--ban-window 秒] [--ban-time 秒] [--allow IP,CIDR…] [--yes]	Usage: pomelo-doctor --respond status|enable|disable [--no-ban] [--no-notify] [--ban-fail count] [--ban-window seconds] [--ban-time seconds] [--allow IP,CIDR…] [--yes]
+終止這個行程…	Terminate this process…
+強制結束（SIGKILL）…	Force kill (SIGKILL)…
+隔離這個檔案…	Quarantine this file…
+拿掉 setuid／setgid 位元…	Remove the setuid/setgid bit…
+移除危險的 capability…	Remove dangerous capabilities…
+停用這個自動啟動項目…	Disable this autostart item…
+鎖定這個帳號…	Lock this account…
+移除這把可疑的 SSH 金鑰…	Remove this suspicious SSH key…
+暫時封鎖這個來源 IP…	Temporarily block this source IP…
+路徑不合法（必須是絕對路徑，不含 .. 或連續斜線）	The path is not valid (it must be absolute, without .. or repeated slashes)
+路徑中有符號連結或不是資料夾：%s	There is a symbolic link in the path or it is not a folder: %s
+找不到所在資料夾：%s	The containing folder was not found: %s
+%s 是符號連結，不處理（避免被導到別的檔案）	%s is a symbolic link; not handled (to avoid being redirected to another file)
+找不到 %s（可能已被移走）	%s was not found (it may have been moved)
+%s 不是一般檔案	%s is not a regular file
+請用套件管理員重新安裝這個套件（apt reinstall 或 dnf reinstall）	Reinstall this package with the package manager (apt reinstall or dnf reinstall)
+請改用套件管理員重新安裝：apt reinstall 套件名稱（dpkg -S 路徑 可查套件）	Reinstall with the package manager instead: apt reinstall package-name (dpkg -S path finds the package)
+請改用套件管理員重新安裝：dnf reinstall 套件名稱（rpm -qf 路徑 可查套件）	Reinstall with the package manager instead: dnf reinstall package-name (rpm -qf path finds the package)
+這筆證據不提供這個處置動作	This evidence does not offer this response
+這筆證據指到多個對象，請指定要處理哪一個	This evidence points to several objects; specify which one to handle
+指定的對象不在這筆證據指出的對象裡，拒絕執行	The specified object is not one of the objects this evidence points to; refused
+行程編號不合法	The process number is not valid
+PID %ld 已經不存在（行程已結束），不需要處理	PID %ld no longer exists (the process has ended); nothing to do
+不能結束處理程式自己或它的上層	Cannot terminate the handler itself or its parent
+這是核心執行緒或看不到執行檔的行程，不處理	This is a kernel thread or a process whose executable cannot be seen; not handled
+這是 Pomelo 桌面自己的行程，不處理（避免把你的桌面關掉）	This is a Pomelo desktop process; not handled (so your desktop is not shut down)
+PID %ld 現在的名稱是 %s，與證據記錄的 %s 不同（PID 可能被重用），拒絕	PID %ld is now named %s, which differs from %s in the evidence (the PID may have been reused); refused
+PID %ld 現在的擁有者 uid %d 與證據的 uid %d 不同，拒絕	The owner of PID %ld is now uid %d, which differs from uid %d in the evidence; refused
+PID %ld 的執行檔現在是 %s，與證據的 %s 不同，拒絕	The executable of PID %ld is now %s, which differs from %s in the evidence; refused
+強制結束 PID %ld（%s）	Force kill PID %ld (%s)
+終止 PID %ld（%s）	Terminate PID %ld (%s)
+對 PID %ld 送出 %s。\n名稱：%s　擁有者 uid：%d\n執行檔：%s\n指令列：%.200s\n啟動識別：%s（執行時會再驗證是同一個行程，PID 被別的行程重用就拒絕）	Send %s to PID %ld.\nName: %s  owner uid: %d\nExecutable: %s\nCommand line: %.200s\nStart identifier: %s (it is verified again at execution that this is the same process; refused if the PID was reused by another process)
+行程正在處理的工作會中斷；如果它是你需要的服務（資料庫、網站）會停止服務；被強制結束的行程可能留下不完整的檔案。結束行程不會刪除它的檔案，也不會移除它的自動啟動項目，重新開機或服務重啟後可能又出現。	The work the process is doing is interrupted; if it is a service you need (database, website) that service stops; a force-killed process may leave incomplete files. Ending a process does not delete its files or remove its autostart entries, so it may reappear after a reboot or service restart.
+行程無法還原（結束就是結束）。操作紀錄會保存它的指令列，需要時你可以自己重新啟動。	A process cannot be restored (ended is ended). The operation log keeps its command line so you can start it again yourself if needed.
+缺少確認時的行程識別，拒絕	The process identifier from the confirmation is missing; refused
+PID %ld 已經不是你確認時看到的那個行程（啟動識別 %s → %s，可能已結束並被別的行程重用），拒絕	PID %ld is no longer the process you saw when you confirmed (start identifier %s -> %s; it may have ended and the PID been reused by another process); refused
+PID %ld 在驗證的瞬間已經改變，拒絕	PID %ld changed at the moment of verification; refused
+送出訊號失敗：%s	Sending the signal failed: %s
+PID %ld（%s）已結束	PID %ld (%s) has ended
+PID %ld（%s）收到 %s，但 5 秒後還在執行。要強制結束請再按一次「強制結束」（會再確認一次）	PID %ld (%s) received %s but is still running after 5 seconds. To force it, press "Force kill" once more (you will be asked to confirm again)
+PID %ld（%s）已收到 %s	PID %ld (%s) received %s
+這個位置不處理	This location is not handled
+檔案超過 2 GB，不在這裡隔離	The file is larger than 2 GB; not quarantined here
+%s 是系統套件提供的檔案，隔離會弄壞系統。%s	%s is provided by a system package; quarantining it would break the system. %s
+這是 Pomelo 自己的程式，不處理	This is a Pomelo program itself; not handled
+讀不到檔案內容（可能需要管理員權限，預覽時看不到）	The file content cannot be read (administrator permission may be needed; not visible in the preview)
+隔離檔案 %s	Quarantine file %s
+原檔：%s（%lld 位元組，權限 %s，擁有者 uid %d，SHA-256 %.16s…）\n動作：複製到 %s/<時間>-<雜湊>/ 並驗證雜湊相同；原檔先改成權限 000、root 擁有、移除 capability，再從原位置移走。隔離區的副本權限 0600、資料夾 0700，不可執行；不會刪除任何資料。	Original file: %s (%lld bytes, permissions %s, owner uid %d, SHA-256 %.16s…)\nAction: copy it to %s/<time>-<hash>/ and verify the hash is identical; the original is first changed to permissions 000, owned by root, capabilities removed, and then moved away from its location. The copy in the quarantine has permissions 0600 in a 0700 folder, is not executable, and nothing is deleted.
+如果這個檔案其實是你需要的程式（或某個服務正在用它），那個程式或服務會找不到它而失敗。隔離的是這個路徑的檔案，不會處理正在執行的行程（請另外決定要不要終止它）。	If this file is actually a program you need (or a service is using it), that program or service will fail because it cannot find it. Only the file at this path is quarantined; a running process is not handled (decide separately whether to terminate it).
+在「處置紀錄」按「還原」，或執行 pomelo-doctor --respond-undo 記錄代碼：原檔會以原來的權限、擁有者與位置放回去（原位置已有檔案就拒絕，不覆蓋）。	Press "Restore" in the response records, or run pomelo-doctor --respond-undo record-code: the original is put back with its original permissions, owner and location (refused if something is already at that location; nothing is overwritten).
+檔案內容與你確認時看到的不同（可能被改過），拒絕	The file content differs from what you saw when you confirmed (it may have been changed); refused
+無法建立隔離區（%s）	Cannot create the quarantine (%s)
+無法建立隔離資料夾：%s	Cannot create the quarantine folder: %s
+複製到隔離區失敗：%s（原檔沒有動）	Copying to the quarantine failed: %s (the original was not touched)
+隔離副本的雜湊與原檔不同（檔案在複製時被改動），已放棄，原檔沒有動	The hash of the quarantined copy differs from the original (the file changed while being copied); abandoned, the original was not touched
+無法把原檔改成 root 擁有、權限 000：%s（已有隔離副本 %s；原檔沒有移走）	Cannot change the original to root-owned, permissions 000: %s (a quarantined copy exists in %s; the original was not moved)
+原檔的檔名在處理中被換成別的檔案，沒有移走	The file name of the original was replaced by another file during handling; not moved
+無法移走原檔：%s（原檔已改成權限 000，隔離副本在 %s）	Cannot move the original away: %s (the original was changed to permissions 000; the quarantined copy is in %s)
+已隔離 %s → 隔離區 %s（原檔已移走，隔離副本可還原）	Quarantined %s -> quarantine %s (the original has been moved away; the quarantined copy can be restored)
+記錄裡的路徑不合法	The path in the record is not valid
+備份資料的雜湊與記錄不同（被改過或損壞），拒絕還原	The hash of the backup data differs from the record (changed or damaged); restore refused
+原來的資料夾 %s 不存在或含符號連結，無法還原	The original folder %s does not exist or contains a symbolic link; cannot restore
+%s 已經有東西了，不覆蓋（請先處理它再還原）	Something already exists at %s; not overwritten (deal with it first and then restore)
+讀不到備份資料	The backup data cannot be read
+寫回失敗：%s	Writing back failed: %s
+無法設定權限或擁有者	Cannot set permissions or owner
+記錄不合法	The record is not valid
+%s 現在已經沒有 setuid／setgid 位元	%s no longer has a setuid/setgid bit
+%s 現在已經沒有 capability	%s no longer has a capability
+拿掉 %s 的 setuid／setgid 位元	Remove the setuid/setgid bit from %s
+移除 %s 的 capability	Remove the capability from %s
+檔案：%s（目前權限 %s，擁有者 uid %d）\n動作：權限改成 %s（只拿掉 setuid／setgid 位元，其他權限不變）；記錄原本的權限以便還原。%s	File: %s (current permissions %s, owner uid %d)\nAction: change the permissions to %s (only the setuid/setgid bit is removed; other permissions stay the same); the original permissions are recorded so they can be restored.%s
+\n注意：這是系統套件提供的檔案，拿掉位元後它可能無法正常運作；如果它是被竄改的，建議用套件管理員重新安裝。	\nNote: this is a file provided by a system package; after removing the bit it may stop working properly; if it was tampered with, reinstalling it with the package manager is recommended.
+檔案：%s\n動作：移除檔案的 capability（%s）；記錄原值以便還原。%s	File: %s\nAction: remove the file's capability (%s); the original value is recorded so it can be restored.%s
+\n注意：這是系統套件提供的檔案。	\nNote: this is a file provided by a system package.
+需要靠 setuid 才能運作的程式（例如 sudo、passwd、ping 舊版）會失敗；一般使用者將不能用它提權。只動這一個檔案。	Programs that need setuid to work (for example sudo, passwd, older ping) will fail; ordinary users will no longer be able to use it for privilege escalation. Only this one file is changed.
+靠 capability 運作的程式（例如綁定低編號埠、抓封包）會失敗。只動這一個檔案。	Programs that rely on a capability (for example binding low-numbered ports, capturing packets) will fail. Only this one file is changed.
+在「處置紀錄」按「還原」：把記錄的原權限（或 capability）放回去；如果你之後又自己改過這個檔案的權限，就不覆蓋。	Press "Restore" in the response records: the recorded original permissions (or capability) are put back; if you changed this file's permissions yourself afterwards, they are not overwritten.
+移除 capability 失敗：%s	Removing the capability failed: %s
+已拿掉 %s 的 setuid／setgid（%s → %s）	Removed setuid/setgid from %s (%s -> %s)
+已移除 %s 的 capability	Removed the capability from %s
+這個路徑現在是另一個檔案，不還原	This path is now a different file; not restored
+%s 的權限在處置之後被改過（現在是 %04o），不覆蓋	The permissions of %s were changed after the response (now %04o); not overwritten
+還原權限失敗：%s	Restoring permissions failed: %s
+%s 現在又有 capability 了，不覆蓋	%s has a capability again; not overwritten
+還原 capability 失敗：%s	Restoring the capability failed: %s
+檔案超過 8 MB，不像是自動啟動設定，不處理	The file is larger than 8 MB and does not look like an autostart setting; not handled
+%s 是系統套件提供的檔案，不直接移走。%s	%s is provided by a system package; not moved directly. %s
+讀不到檔案內容（預覽時可能沒有權限）	The file content cannot be read (you may not have permission in the preview)
+單元名稱含有不允許的字元	The unit name contains characters that are not allowed
+這筆證據沒有指出具體的可疑行，不處理（避免整個檔案被停用）；請打開檔案自己處理	This evidence does not point to specific suspicious lines; not handled (so the whole file is not disabled); open the file and handle it yourself
+停用自動啟動項目 %s	Disable autostart item %s
+systemd 單元：%s\n動作：systemctl disable --now %s（記錄原本是否啟用／執行中）；把單元檔移到備份區 %s/records/<代碼>/（不刪除）；執行 daemon-reload。	systemd unit: %s\nAction: systemctl disable --now %s (whether it was enabled/running is recorded); move the unit file to the backup area %s/records/<code>/ (not deleted); run daemon-reload.
+檔案：%s\n動作：先備份整個檔案，再把下列證據指出的行加上「#pomelo-disabled# 」註解（只動完全相同的行，其他行不變）：\n%s	File: %s\nAction: back up the whole file first, then comment out the lines the evidence points to below with "#pomelo-disabled# " (only identical lines are touched; other lines stay the same):\n%s
+檔案：%s（%lld 位元組，權限 %s）\n動作：複製到備份區並驗證雜湊相同，再把原檔從原位置移走（不刪除，可還原）。	File: %s (%lld bytes, permissions %s)\nAction: copy it to the backup area and verify the hash is identical, then move the original away from its location (not deleted; can be restored).
+這個項目原本要做的事（開機啟動、排程、登入時執行）以後不會再做；如果它是你需要的，功能會失效。已經在執行中的行程不會被終止（請另外決定）。	What this item used to do (start at boot, scheduled run, run at login) will no longer happen; if you need it, that function stops working. Processes already running are not terminated (decide separately).
+在「處置紀錄」按「還原」：檔案放回原位置（原樣的權限與擁有者），systemd 單元會恢復原本的啟用與執行狀態。	Press "Restore" in the response records: the file is put back at its original location (with its original permissions and owner), and a systemd unit regains its original enabled and running state.
+無法建立狀態資料夾	Cannot create the state folder
+無法建立備份資料夾：%s	Cannot create the backup folder: %s
+備份失敗或雜湊不符（原檔沒有動）	The backup failed or the hash does not match (the original was not touched)
+檔案裡找不到證據指出的那幾行（內容已不同），沒有改任何東西	The lines the evidence points to were not found in the file (its content is different); nothing was changed
+改寫檔案失敗，原檔沒有動	Rewriting the file failed; the original was not touched
+已停用 %s 裡的 %d 行（加上 #pomelo-disabled# 註解；完整備份已存）	Disabled %d lines in %s (commented with #pomelo-disabled#; a complete backup is saved)
+無法移走原檔：%s	Cannot move the original away: %s
+已停用 %s（原檔已移到備份區，可還原）	Disabled %s (the original has been moved to the backup area and can be restored)
+%s 在處置之後又被改過，不用備份覆蓋（備份在 %s）；請手動把「#pomelo-disabled# 」拿掉	%s was changed again after the response; not overwritten with the backup (the backup is in %s); remove "#pomelo-disabled# " by hand
+備份雜湊不符，拒絕還原	The backup hash does not match; restore refused
+還原失敗，沒有改任何東西	Restoring failed; nothing was changed
+帳號名稱不合法	The account name is not valid
+不鎖定 root（鎖了會讓你失去管理員）；請改用其他方式處理	Root is not locked (locking it would cost you the administrator); handle it another way
+系統裡沒有帳號 %s	There is no account %s on the system
+這是你目前使用的帳號，鎖定會讓你登不進去，拒絕	This is the account you are using now; locking it would lock you out, refused
+看不到這個帳號的密碼狀態（/etc/shadow），拒絕	The password state of this account cannot be seen (/etc/shadow); refused
+帳號 %s 的密碼已經是鎖定（或沒有密碼）的狀態，鎖定不會有任何效果。如果擔心金鑰登入，請移除它的可疑 SSH 金鑰	The password of account %s is already locked (or has no password), so locking has no effect. If you worry about key logins, remove its suspicious SSH key
+鎖定帳號 %s	Lock account %s
+帳號：%s（uid %d，shell %s）\n動作：usermod -L（等同 passwd -l，在密碼雜湊前加上 !）；記錄原本的狀態。不刪除帳號、不改家目錄、不終止它正在執行的行程。	Account: %s (uid %d, shell %s)\nAction: usermod -L (the same as passwd -l, adds ! in front of the password hash); the original state is recorded. The account is not deleted, the home folder is not changed and its running processes are not terminated.
+這個帳號不能再用密碼登入（本機、SSH、sudo、su 都不行）。注意：鎖定密碼不會擋住 SSH 金鑰登入（依 sshd 設定而定），也不會中斷已經登入的工作階段；請另外檢查它的 authorized_keys。	This account can no longer log in with a password (local, SSH, sudo and su all fail). Note: locking the password does not block SSH key login (depends on the sshd configuration) and does not end sessions that are already logged in; check its authorized_keys separately.
+在「處置紀錄」按「還原」：usermod -U 解除鎖定（只有現在仍是我們鎖的狀態才解除）。	Press "Restore" in the response records: usermod -U unlocks it (only if it is still in the state we locked).
+鎖定沒有成功（usermod 結束碼 %d）：%.150s	Locking did not succeed (usermod exit code %d): %.150s
+已鎖定帳號 %s	Locked account %s
+帳號 %s 現在不是鎖定狀態（或已不存在），不處理	Account %s is not locked now (or no longer exists); not handled
+解除鎖定失敗（結束碼 %d）：%.150s	Unlocking failed (exit code %d): %.150s
+金鑰識別不合法	The key identifier is not valid
+找不到帳號 %s 的家目錄	The home folder of account %s was not found
+在 %s 的 authorized_keys 找不到這把金鑰（%s），可能已被移除	This key (%s) was not found in the authorized_keys of %s; it may already have been removed
+authorized_keys 裡有 %d 行指紋相同的金鑰，不做模糊處理，請手動處理	authorized_keys has %d lines with the same fingerprint; no fuzzy handling, please handle it by hand
+移除 %s 的可疑 SSH 金鑰	Remove the suspicious SSH key of %s
+檔案：%s\n金鑰指紋：%s\n那一行：%s\n動作：備份整個 authorized_keys，再改寫成不含這一行的版本（其餘各行原封不動；檔案權限與擁有者不變）。	File: %s\nKey fingerprint: %s\nThat line: %s\nAction: back up the whole authorized_keys, then rewrite it without that line (all other lines untouched; file permissions and owner unchanged).
+持有這把私鑰的人（可能是你自己的另一台電腦）將不能再用金鑰登入這個帳號。已經登入的工作階段不會被中斷。只動這一行。	Whoever holds the private key (possibly another computer of your own) can no longer log in to this account with the key. Sessions already logged in are not interrupted. Only this one line is changed.
+在「處置紀錄」按「還原」：把這一行放回去（檔案之後被你改過也只補回這一行，不覆蓋你的修改）。	Press "Restore" in the response records: the line is put back (even if you changed the file afterwards only that line is added back; your changes are not overwritten).
+authorized_keys 的擁有者不是這個帳號也不是 root，不處理	The owner of authorized_keys is neither this account nor root; not handled
+找不到那一行，沒有改任何東西	That line was not found; nothing was changed
+備份失敗（原檔沒有動）	The backup failed (the original was not touched)
+改寫失敗，原檔沒有動	Rewriting failed; the original was not touched
+已從 %s 移除金鑰 %s（原檔已備份）	Removed key %s from %s (the original was backed up)
+檔案已經是處置前的內容，不需要還原	The file already has its pre-response content; nothing to restore
+那一行已經在檔案裡了，不需要還原	That line is already in the file; nothing to restore
+位址格式不合法	The address format is not valid
+%s 是私有、本機或保留位址，不封鎖（避免封到區網或自己）	%s is a private, local or reserved address; not blocked (to avoid blocking the LAN or yourself)
+%s 在你的白名單裡，不封鎖	%s is in your whitelist; not blocked
+%s 目前正連線到這台電腦（或有登入的工作階段），封鎖會把你或正在用的人擋在外面，拒絕	%s is currently connected to this computer (or has a logged-in session); blocking would lock you or whoever is using it out; refused
+封鎖時間要在 1 分鐘到 30 天之間	The block time must be between 1 minute and 30 days
+暫時封鎖來源 %s	Temporarily block source %s
+來源位址：%s\n動作：用 Pomelo 防火牆的封鎖清單（pomelo-firewall-helper ban）暫時封鎖進來的連線，時間 %d 小時（預設 24 小時），到期自動解除；封鎖前先做防火牆規則備份。只封鎖這一個位址。	Source address: %s\nAction: temporarily block incoming connections with the Pomelo firewall block list (pomelo-firewall-helper ban) for %d hours (default 24 hours), released automatically when time is up; the firewall rules are backed up first. Only this one address is blocked.
+這個位址到這台電腦的新連線會被丟棄。如果它其實是你的雲端服務、公司出口或家裡的對外位址（動態 IP 被別人用到），那一方也會暫時連不上。已經建立的連線不一定立刻中斷。	New connections from this address to this computer are dropped. If it is actually your cloud service, company exit or home address (a dynamic IP that someone else now uses), that side is also temporarily unable to connect. Connections already established are not necessarily cut at once.
+在「處置紀錄」按「還原」（解除封鎖），或用 pomelo-firewall --unban 位址；沒有動作也會在到期時自動移除。	Press "Restore" in the response records (releases the block), or use pomelo-firewall --unban address; even if you do nothing it is removed when it expires.
+找不到 Pomelo 防火牆的輔助程式（pomelo-firewall），沒有封鎖。請先安裝 Pomelo 防火牆	The Pomelo firewall helper (pomelo-firewall) was not found; nothing was blocked. Install the Pomelo firewall first
+防火牆封鎖失敗（可能沒有 iptables 或 ipset），沒有封鎖	Blocking in the firewall failed (iptables or ipset may be missing); nothing was blocked
+已封鎖 %s，%d 小時後自動解除	Blocked %s; released automatically in %d hours
+解除封鎖失敗（結束碼 %d）	Releasing the block failed (exit code %d)
+不認得的動作	Unknown action
+稽核日誌寫不進去，所以不執行任何處置（稽核日誌不能被關閉）	The audit log cannot be written, so no response is carried out (the audit log cannot be disabled)
+動作已完成，但無法寫入處置記錄（還原資訊遺失）	The action was completed but the response record could not be written (restore information lost)
+記錄代碼不合法	The record code is not valid
+這筆記錄的狀態是 %s，不能再還原	The state of this record is %s; it cannot be restored again
+這個處置無法還原（行程結束就是結束）	This response cannot be restored (a process that ended has ended)
+稽核日誌寫不進去，所以不執行	The audit log cannot be written, so nothing is carried out
+不認得的記錄	Unknown record
+到期，已解除封鎖	Expired; block released
